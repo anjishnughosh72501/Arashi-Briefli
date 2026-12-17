@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test';
 
-test('end-to-end BriefReady flow: example, highlight, edit brief, copy questions, reply loop', async ({
+test('end-to-end Briefli flow: example, highlight, edit brief, copy questions, reply loop', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto('/demo/freelancer');
 
   // 1. Click Try an example
   await page.getByRole('button', { name: 'Try an example' }).click();

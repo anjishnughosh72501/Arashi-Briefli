@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnalysisPane } from './components/AnalysisPane';
+import { NotFoundView } from './components/NotFoundView';
 import { OriginalPane } from './components/OriginalPane';
 import { ReplyLoopPanel } from './components/ReplyLoopPanel';
 import { analyzeRequest } from './engine/analyze';
@@ -12,18 +13,42 @@ import {
   type VersionEntry,
 } from './engine/reply';
 import type { Analysis, Question } from './engine/types';
+import { navigateTo, parseRoute, ROUTES, type AppRoute } from './navigation/routes';
 
-const STORAGE_KEY = 'briefready_draft_v1';
+const STORAGE_KEY = 'briefli_draft_v1';
+const LEGACY_STORAGE_KEY = 'briefready_draft_v1';
 const EXAMPLE_REQUEST = 'Build a modern website quickly.';
 
-export function App() {
-  const [draftText, setDraftText] = useState<string>(() => {
-    try {
-      return localStorage.getItem(STORAGE_KEY) ?? '';
-    } catch {
-      return '';
+function loadInitialDraft(): string {
+  try {
+    const current = localStorage.getItem(STORAGE_KEY);
+    if (current !== null) return current;
+    const legacy = localStorage.getItem(LEGACY_STORAGE_KEY);
+    if (legacy !== null) {
+      localStorage.setItem(STORAGE_KEY, legacy);
+      return legacy;
     }
-  });
+    return '';
+  } catch {
+    return '';
+  }
+}
+
+export function App() {
+  const [pathname, setPathname] = useState<string>(() =>
+    typeof window !== 'undefined' ? window.location.pathname : '/'
+  );
+  const route: AppRoute = parseRoute(pathname);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      setPathname(window.location.pathname);
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const [draftText, setDraftText] = useState<string>(loadInitialDraft);
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const [brief, setBrief] = useState<GeneratedBrief | null>(null);
   const [questions, setQuestions] = useState<Question[]>([]);
@@ -94,6 +119,7 @@ export function App() {
     setAnnouncement('Draft cleared.');
     try {
       localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(LEGACY_STORAGE_KEY);
     } catch {
       // Ignore storage errors
     }
@@ -123,6 +149,8 @@ export function App() {
     setAnnouncement('Proposal rejected.');
   };
 
+  const isDemoRoute = route === 'demo' || route === 'freelancer' || route === 'client';
+
   return (
     <div className="app-shell">
       <div className="sr-only" aria-live="polite" aria-atomic="true">
@@ -131,58 +159,217 @@ export function App() {
 
       <header className="app-header no-print">
         <div className="brand-group">
-          <h1 className="brand-title">BriefReady</h1>
-          <span className="brand-badge">NO-GUESS SCOPING</span>
+          <button
+            type="button"
+            className="brand-link"
+            onClick={() => navigateTo(ROUTES.landing)}
+            aria-label="Briefli home"
+          >
+            <span className="brand-mark" aria-hidden="true">
+              B
+            </span>
+            <span className="brand-title">Briefli</span>
+          </button>
+          <span className="brand-badge">FROM VAGUE REQUESTS TO CLEAR AGREEMENTS</span>
         </div>
-        <p style={{ margin: 0, fontSize: '0.9rem', fontWeight: 600 }}>
-          100% local rules engine · Zero API key required
-        </p>
+
+        <nav className="header-nav" aria-label="Primary navigation">
+          {route === 'freelancer' && (
+            <span className="role-pill role-pill--freelancer">ROLE: FREELANCER</span>
+          )}
+          {route === 'client' && (
+            <span className="role-pill role-pill--client">ROLE: CLIENT</span>
+          )}
+          {isDemoRoute ? (
+            <>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => navigateTo(ROUTES.demo)}
+              >
+                Switch role
+              </button>
+              <button
+                type="button"
+                className="nav-link"
+                onClick={() => navigateTo(ROUTES.landing)}
+              >
+                Landing page
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              onClick={() => navigateTo(ROUTES.demo)}
+            >
+              Enter demo
+            </button>
+          )}
+        </nav>
       </header>
 
-      <main className="workspace">
-        <div className="no-print">
-          <OriginalPane
-            draftText={draftText}
-            onDraftChange={setDraftText}
-            analysis={analysis}
-            isEditing={isEditing}
-            onAnalyze={() => void handleAnalyze()}
-            onEditRequest={() => setIsEditing(true)}
-            onTryExample={handleTryExample}
-            onClear={handleClear}
-            selectedItemId={selectedItemId}
-            aiAssistEnabled={aiAssistEnabled}
-            onToggleAiAssist={setAiAssistEnabled}
-          />
+      {isDemoRoute && (
+        <div className="demo-banner no-print" role="note">
+          <span>
+            DEMO ENVIRONMENT — NO REAL ACCOUNT REQUIRED. Data stays in your browser.
+          </span>
+          <span>100% local rules engine · Zero API key required</span>
         </div>
-        <div className="right-column">
-          <AnalysisPane
-            analysis={analysis}
-            brief={brief}
-            questions={questions}
-            isLoading={isLoading}
-            aiNotice={aiNotice}
-            selectedItemId={selectedItemId}
-            onSelectItem={(id) => setSelectedItemId(id)}
-            onChangeBrief={setBrief}
-            onChangeQuestions={setQuestions}
-            onAnnounce={setAnnouncement}
-          />
-          {analysis && (
-            <div className="no-print">
-              <ReplyLoopPanel
-                replyText={replyText}
-                onReplyTextChange={setReplyText}
-                proposals={proposals}
-                versionHistory={versionHistory}
-                onFindProposals={handleFindProposals}
-                onAcceptProposal={handleAcceptProposal}
-                onRejectProposal={handleRejectProposal}
-              />
+      )}
+
+      {route === 'landing' && (
+        <main className="shell-container">
+          <section className="panel" aria-labelledby="landing-placeholder-title">
+            <span className="brand-badge">BRIEFLI</span>
+            <h1
+              id="landing-placeholder-title"
+              style={{ marginTop: '0.75rem', fontSize: '2rem' }}
+            >
+              STOP GUESSING WHAT YOUR CLIENT MEANS.
+            </h1>
+            <p style={{ maxWidth: '640px', color: 'var(--ink-muted)' }}>
+              Turn vague project requests into structured briefs, verified requirements
+              and questions worth asking before you quote.
+            </p>
+            <div className="not-found-actions" style={{ marginTop: '1rem' }}>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => navigateTo(ROUTES.demo)}
+              >
+                Get started — it&apos;s free
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => navigateTo(ROUTES.freelancer)}
+              >
+                Open Freelancer workspace
+              </button>
             </div>
-          )}
+          </section>
+        </main>
+      )}
+
+      {route === 'demo' && (
+        <main className="shell-container">
+          <section className="panel" aria-labelledby="demo-selector-placeholder">
+            <h1 id="demo-selector-placeholder" style={{ fontSize: '1.75rem' }}>
+              Welcome to Briefli.
+            </h1>
+            <p style={{ color: 'var(--ink-muted)' }}>
+              Choose how you&apos;d like to experience the project.
+            </p>
+            <div className="not-found-actions" style={{ marginTop: '1rem' }}>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => navigateTo(ROUTES.freelancer)}
+              >
+                LOGIN AS FREELANCER
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => navigateTo(ROUTES.client)}
+              >
+                LOGIN AS CLIENT
+              </button>
+            </div>
+          </section>
+        </main>
+      )}
+
+      {route === 'freelancer' && (
+        <main className="workspace">
+          <div className="no-print">
+            <OriginalPane
+              draftText={draftText}
+              onDraftChange={setDraftText}
+              analysis={analysis}
+              isEditing={isEditing}
+              onAnalyze={() => void handleAnalyze()}
+              onEditRequest={() => setIsEditing(true)}
+              onTryExample={handleTryExample}
+              onClear={handleClear}
+              selectedItemId={selectedItemId}
+              aiAssistEnabled={aiAssistEnabled}
+              onToggleAiAssist={setAiAssistEnabled}
+            />
+          </div>
+          <div className="right-column">
+            <AnalysisPane
+              analysis={analysis}
+              brief={brief}
+              questions={questions}
+              isLoading={isLoading}
+              aiNotice={aiNotice}
+              selectedItemId={selectedItemId}
+              onSelectItem={(id) => setSelectedItemId(id)}
+              onChangeBrief={setBrief}
+              onChangeQuestions={setQuestions}
+              onAnnounce={setAnnouncement}
+            />
+            {analysis && (
+              <div className="no-print">
+                <ReplyLoopPanel
+                  replyText={replyText}
+                  onReplyTextChange={setReplyText}
+                  proposals={proposals}
+                  versionHistory={versionHistory}
+                  onFindProposals={handleFindProposals}
+                  onAcceptProposal={handleAcceptProposal}
+                  onRejectProposal={handleRejectProposal}
+                />
+              </div>
+            )}
+          </div>
+        </main>
+      )}
+
+      {route === 'client' && (
+        <main className="shell-container">
+          <section className="panel" aria-labelledby="client-placeholder-title">
+            <span className="role-pill role-pill--client">CLIENT PORTAL</span>
+            <h1
+              id="client-placeholder-title"
+              style={{ marginTop: '0.75rem', fontSize: '1.75rem' }}
+            >
+              Client Portal (Coming in Phase 4)
+            </h1>
+            <p style={{ color: 'var(--ink-muted)' }}>
+              This view will display the published brief, clarification questions, and
+              response simulator connected to the shared local demo project.
+            </p>
+            <div className="not-found-actions" style={{ marginTop: '1rem' }}>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => navigateTo(ROUTES.freelancer)}
+              >
+                Switch to Freelancer
+              </button>
+            </div>
+          </section>
+        </main>
+      )}
+
+      {route === 'not-found' && (
+        <NotFoundView pathname={pathname} onNavigate={navigateTo} />
+      )}
+
+      <footer className="site-footer no-print">
+        <div className="site-footer-inner">
+          <div>
+            <strong>Briefli</strong> — From vague requests to clear agreements.
+          </div>
+          <div>
+            Demonstration environment · Local browser state only · Drafting aid, not legal
+            advice.
+          </div>
         </div>
-      </main>
+      </footer>
     </div>
   );
 }

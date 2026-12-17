@@ -1,17 +1,27 @@
 :root {
   /* Neo-Brutalist Palette */
-  --bg-canvas: #f5f0e6;
-  --bg-surface: #ffffff;
+  --color-cream: #f5f0e6;
+  --color-black: #171717;
+  --color-white: #ffffff;
+  --color-yellow: #ffe66d;
+  --color-blue: #6c8cff;
+  --color-green: #b7e4c7;
+  --color-orange: #ffad73;
+  --color-red: #ff8b8b;
+
+  /* Semantic Surfaces & Ink */
+  --bg-canvas: var(--color-cream);
+  --bg-surface: var(--color-white);
   --bg-subtle: #ede6d8;
-  --ink: #171717;
+  --ink: var(--color-black);
   --ink-muted: #404040;
 
-  /* Accents */
-  --accent-yellow: #ffe66d;
-  --accent-blue: #6c8cff;
-  --status-confirmed: #b7e4c7;
-  --status-unclear: #ffad73;
-  --status-missing: #ff8b8b;
+  /* Accents & Statuses */
+  --accent-yellow: var(--color-yellow);
+  --accent-blue: var(--color-blue);
+  --status-confirmed: var(--color-green);
+  --status-unclear: var(--color-orange);
+  --status-missing: var(--color-red);
 
   /* Borders & Shadows */
   --border-width: 2px;
@@ -20,10 +30,11 @@
   --border-strong: var(--border-width-strong) solid var(--ink);
   --shadow-sm: 3px 3px 0 var(--ink);
   --shadow-md: 5px 5px 0 var(--ink);
+  --shadow-lg: 8px 8px 0 var(--ink);
   --radius-sm: 2px;
   --radius-md: 4px;
 
-  /* Typography */
+  /* Local / System Typography (100% offline-capable) */
   --font-display: 'Space Grotesk', 'Segoe UI', system-ui, -apple-system, sans-serif;
   --font-body: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -35,6 +46,11 @@
   --space-4: 1rem;
   --space-5: 1.5rem;
   --space-6: 2rem;
+  --space-8: 3rem;
+
+  /* Layout */
+  --container-max: 1240px;
+  --workspace-max: 1440px;
 
   /* Focus ring */
   --focus-ring: 3px solid var(--accent-blue);
