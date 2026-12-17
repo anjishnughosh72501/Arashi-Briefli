@@ -8,6 +8,7 @@ This file lists every library, template, dataset, AI model, and AI coding tool u
 - **Vite** (`vite` ^6.2.1, `@vitejs/plugin-react` ^4.3.4) — Build tool and dev server (MIT)
 - **TypeScript** (`typescript` ^5.8.2) — Static type checking (Apache-2.0)
 - **Vitest** (`vitest` ^3.0.8) — Unit test runner (MIT)
+- **Playwright** (`@playwright/test`) — End-to-end browser testing (Apache-2.0)
 - **ESLint** (`eslint`, `@eslint/js`, `typescript-eslint`, `eslint-plugin-react-hooks`, `eslint-plugin-react-refresh`) — Linting (MIT)
 - **Prettier** (`prettier` ^3.5.3) — Code formatting (MIT)
 
@@ -21,7 +22,7 @@ This file lists every library, template, dataset, AI model, and AI coding tool u
 
 ## AI Models & Runtime AI
 
-- None active in Phase 1 (the app runs 100% locally via deterministic rules).
+- **Optional AI Assist (`/api/analyse`):** Off by default. When configured by the user/deployer via `ANTHROPIC_API_KEY` and `AI_MODEL` environment variables, calls the Anthropic Messages API (`https://api.anthropic.com/v1/messages`) and passes all returned candidates through `verifyEvidence`. No model or API key is hardcoded, and the app is 100% functional without it.
 
 ## AI Coding Tools
 
