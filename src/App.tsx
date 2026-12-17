@@ -67,7 +67,14 @@ export function App() {
   // Client reply loop state
   const [replyText, setReplyText] = useState<string>('');
   const [proposals, setProposals] = useState<ReplyProposal[]>([]);
+  const [hasSearchedReplies, setHasSearchedReplies] = useState<boolean>(false);
   const [reviewReport, setReviewReport] = useState<BriefReviewReport | null>(null);
+  const [statusBanner, setStatusBanner] = useState<string | null>(null);
+
+  const notify = (msg: string) => {
+    setAnnouncement(msg);
+    setStatusBanner(msg);
+  };
 
   const handleDraftChange = (text: string) => {
     const updated = updateProject(project, { originalRequest: text });
@@ -93,9 +100,10 @@ export function App() {
     setIsEditing(false);
     setSelectedItemId(null);
     setProposals([]);
+    setHasSearchedReplies(false);
     setReviewReport(null);
     setAiNotice(null);
-    setAnnouncement(
+    notify(
       `Analysis complete: ${baseResult.items.filter((i) => i.status === 'confirmed').length} confirmed, ${baseResult.items.filter((i) => i.status === 'unclear').length} unclear, ${baseResult.items.filter((i) => i.status === 'missing').length} missing.`
     );
 
@@ -142,9 +150,10 @@ export function App() {
     setSelectedItemId(null);
     setReplyText('');
     setProposals([]);
+    setHasSearchedReplies(false);
     setReviewReport(null);
     setAiNotice(null);
-    setAnnouncement('Draft cleared.');
+    notify('Draft cleared.');
   };
 
   const handleSelectScenario = (scenarioId: string) => {
@@ -154,9 +163,10 @@ export function App() {
     setSelectedItemId(null);
     setReplyText('');
     setProposals([]);
+    setHasSearchedReplies(false);
     setReviewReport(null);
     setAiNotice(null);
-    setAnnouncement(`Loaded scenario: ${nextState.project.name}.`);
+    notify(`Loaded scenario: ${nextState.project.name}.`);
   };
 
   const handleResetDemo = () => {
@@ -166,9 +176,10 @@ export function App() {
     setSelectedItemId(null);
     setReplyText('');
     setProposals([]);
+    setHasSearchedReplies(false);
     setReviewReport(null);
     setAiNotice(null);
-    setAnnouncement('Demo reset to initial scenario state.');
+    notify('Demo reset to initial scenario state.');
   };
 
   const handlePublishToClient = () => {
@@ -176,7 +187,7 @@ export function App() {
     const msg = formatClientQuestionsMessage(project.questions);
     const published = publishBrief(project, msg);
     setDemoState((prev) => ({ ...prev, project: published }));
-    setAnnouncement('Brief and clarification questions published to Client Portal.');
+    notify('Brief and clarification questions published to Client Portal.');
   };
 
   const handleChangeBrief = (updatedBrief: GeneratedBrief) => {
@@ -193,7 +204,8 @@ export function App() {
     if (!project.analysis || !replyText.trim()) return;
     const found = proposeReplyResolutions(project.analysis, replyText);
     setProposals(found);
-    setAnnouncement(`Found ${found.length} proposed resolution(s) from client reply.`);
+    setHasSearchedReplies(true);
+    notify(`Found ${found.length} proposed resolution(s) from client reply.`);
   };
 
   const handleAcceptProposal = (proposal: ReplyProposal) => {
@@ -217,7 +229,7 @@ export function App() {
     });
     setDemoState((prev) => ({ ...prev, project: updated }));
     setProposals((prev) => prev.filter((p) => p.id !== proposal.id));
-    setAnnouncement(`Accepted resolution for ${proposal.itemTitle}.`);
+    notify(`Accepted resolution for ${proposal.itemTitle}.`);
   };
 
   const handleRejectProposal = (proposalId: string) => {
@@ -246,9 +258,8 @@ export function App() {
     if (project.analysis) {
       const found = proposeReplyResolutions(project.analysis, reply.text);
       setProposals(found);
-      setAnnouncement(
-        `Loaded client reply and found ${found.length} proposed resolution(s).`
-      );
+      setHasSearchedReplies(true);
+      notify(`Loaded client reply and found ${found.length} proposed resolution(s).`);
     }
   };
 
@@ -366,8 +377,31 @@ export function App() {
 
       {demoState.loadError && isDemoRoute && (
         <div className="shell-container" style={{ paddingBottom: 0 }}>
-          <div className="alert-banner" role="alert">
-            {demoState.loadError}
+          <div className="alert-banner alert-banner--row" role="alert">
+            <span>{demoState.loadError}</span>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={handleResetDemo}
+            >
+              Reset demo
+            </button>
+          </div>
+        </div>
+      )}
+
+      {statusBanner && isDemoRoute && (
+        <div className="shell-container no-print" style={{ paddingBottom: 0 }}>
+          <div className="status-toast" role="status">
+            <span>{statusBanner}</span>
+            <button
+              type="button"
+              className="btn btn-sm"
+              onClick={() => setStatusBanner(null)}
+              aria-label="Dismiss notification"
+            >
+              Dismiss
+            </button>
           </div>
         </div>
       )}
@@ -432,10 +466,14 @@ export function App() {
                   <div className="no-print">
                     <ReplyLoopPanel
                       replyText={replyText}
-                      onReplyTextChange={setReplyText}
+                      onReplyTextChange={(val) => {
+                        setReplyText(val);
+                        setHasSearchedReplies(false);
+                      }}
                       incomingReplies={project.replies}
                       onLoadIncomingReply={handleLoadIncomingReply}
                       proposals={proposals}
+                      hasSearched={hasSearchedReplies}
                       versionHistory={project.versionHistory}
                       onFindProposals={handleFindProposals}
                       onAcceptProposal={handleAcceptProposal}

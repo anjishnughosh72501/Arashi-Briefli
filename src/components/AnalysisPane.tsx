@@ -200,9 +200,15 @@ export function AnalysisPane({
       </div>
 
       <div aria-live="polite">
-        {isLoading ? (
-          <div className="empty-state" role="status">
-            Analysing request…
+        {isLoading && !analysis ? (
+          <div className="skeleton-stack" role="status" aria-label="Analysing request">
+            <div className="skeleton-status-text">
+              Reading request · Extracting requirements · Checking evidence · Preparing
+              brief
+            </div>
+            <div className="skeleton-line skeleton-line--lg" />
+            <div className="skeleton-line" />
+            <div className="skeleton-line skeleton-line--sm" />
           </div>
         ) : errorMessage ? (
           <div className="alert-banner" role="alert">
@@ -216,6 +222,11 @@ export function AnalysisPane({
           </div>
         ) : (
           <>
+            {isLoading && (
+              <div className="ai-notice-banner" role="status">
+                Running optional AI assist (local rules result already shown below)...
+              </div>
+            )}
             {aiNotice && (
               <div className="ai-notice-banner" role="status">
                 {aiNotice}

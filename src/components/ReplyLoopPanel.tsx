@@ -8,6 +8,7 @@ interface ReplyLoopPanelProps {
   incomingReplies?: DemoReply[];
   onLoadIncomingReply?: (reply: DemoReply) => void;
   proposals: ReplyProposal[];
+  hasSearched?: boolean;
   versionHistory: VersionEntry[];
   onFindProposals: () => void;
   onAcceptProposal: (proposal: ReplyProposal) => void;
@@ -20,6 +21,7 @@ export function ReplyLoopPanel({
   incomingReplies = [],
   onLoadIncomingReply,
   proposals,
+  hasSearched = false,
   versionHistory,
   onFindProposals,
   onAcceptProposal,
@@ -129,6 +131,13 @@ export function ReplyLoopPanel({
               Find resolutions
             </button>
           </div>
+
+          {hasSearched && proposals.length === 0 && (
+            <div className="empty-state" style={{ marginTop: '0.75rem' }} role="status">
+              No matching clarifications found in this reply. Try including concrete
+              pages, features, a deadline, or a budget.
+            </div>
+          )}
 
           {proposals.length > 0 && (
             <div className="reply-proposals">

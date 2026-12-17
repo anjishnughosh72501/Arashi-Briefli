@@ -1661,3 +1661,57 @@ h4 {
   border-top: var(--border);
   padding-top: var(--space-2);
 }
+
+/* Phase 7: Skeletons, Status Toasts & Error Recovery */
+.skeleton-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: var(--border);
+  background: var(--bg-canvas);
+}
+
+.skeleton-status-text {
+  font-family: var(--font-mono);
+  font-size: 0.825rem;
+  font-weight: 700;
+}
+
+.skeleton-line {
+  height: 18px;
+  background: var(--bg-subtle);
+  border: var(--border);
+  width: 85%;
+}
+
+.skeleton-line--lg {
+  height: 26px;
+  width: 65%;
+}
+
+.skeleton-line--sm {
+  width: 55%;
+}
+
+.alert-banner--row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.status-toast {
+  background: var(--status-confirmed);
+  border: var(--border);
+  box-shadow: var(--shadow-sm);
+  padding: var(--space-2) var(--space-3);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
