@@ -377,3 +377,160 @@ h4 {
   border: var(--border);
   padding: var(--space-4);
 }
+
+/* Phase 3: Clickable Item Buttons, Brief Editor & Questions */
+.item-card-btn {
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+  color: inherit;
+}
+
+.btn-sm {
+  min-height: 32px;
+  padding: 0.25rem 0.65rem;
+  font-size: 0.8125rem;
+}
+
+.btn-copied {
+  background: var(--status-confirmed);
+}
+
+.brief-workspace,
+.questions-workspace {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.brief-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  background: var(--bg-subtle);
+  border: var(--border);
+  padding: var(--space-3);
+}
+
+.brief-header-line {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.brief-footer-line {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--ink-muted);
+  border-top: var(--border);
+  padding-top: var(--space-3);
+  margin: 0;
+}
+
+.brief-sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.brief-section-card,
+.question-card {
+  background: var(--bg-surface);
+  border: var(--border);
+  padding: var(--space-3);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.brief-section-top,
+.question-card-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.brief-section-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1rem;
+  margin: 0;
+}
+
+.brief-textarea,
+.question-textarea {
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--bg-canvas);
+  border: var(--border);
+  border-radius: var(--radius-sm);
+  resize: vertical;
+}
+
+.checklist-list,
+.question-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.checklist-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.checklist-checkbox {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--ink);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.checklist-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.35rem 0.6rem;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  color: var(--ink);
+  background: var(--bg-canvas);
+  border: var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.question-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.question-number {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.priority-badge--p1 {
+  background: var(--status-missing);
+}
+
+.priority-badge--p2 {
+  background: var(--status-unclear);
+}
+
+.priority-badge--p3 {
+  background: var(--accent-yellow);
+}
