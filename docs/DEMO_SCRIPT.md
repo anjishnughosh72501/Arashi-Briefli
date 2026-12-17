@@ -1,22 +1,24 @@
-# BriefReady — 60-Second Judge Demo Script
+# Briefli — Judge Demo Script
 
-1. **Open the app** (no sign-up, no API key).
-2. **Click `Try an example`** (`"Build a modern website quickly."`):
-   - Left pane switches to read-only original text with highlighted evidence.
-   - Right pane `Review` tab shows:
-     - **Confirmed:** `Deliverable: website` (`"website"`).
-     - **Unclear:** `"modern"` and `"quickly"` with reasons.
-     - **Missing:** `Pages or screens`, `Core features`, `Deadline & milestones`, `Budget or pricing basis`, `Content owner & format`, `Definition of done`, etc.
-3. **Click `Deliverable: website`** in `Review`:
-   - Left pane scrolls to and outlines `"website"` (Evidence trace).
-4. **Open the `Brief` tab:**
-   - Show header `Draft built from confirmed details only.` and footer `Drafting aid, not a contract or legal advice.`
-   - Point out `Deliverables` has `"website"`, while unsettled fields read `To be confirmed`.
-   - Edit `Overview` in place and click `Copy Markdown` (shows `Copied` confirmation).
-5. **Open the `Questions` tab:**
-   - Show prioritised `P1`/`P2`/`P3` questions (max 12 + `Show all` toggle).
-   - Click `Copy all questions` to copy a ready-to-send client message.
-6. **Open `Paste client reply` (collapsible panel):**
-   - Paste: `"We need 5 pages with a contact form. Launch by 15 March, budget is $2,500."`
-   - Click `Find resolutions`, then `Accept` a proposal.
-   - Show the Quote-readiness meter score increase, open questions shrink, and Version history log the change.
+1. **Landing Page (`/`)**:
+   - Point out the tagline `"From vague requests to clear agreements."` and the live evidence-verified preview of `"Build a modern website quickly."`.
+   - Click **Get started — it's free** to open `/demo`.
+2. **Demo Role Selector (`/demo`)**:
+   - Highlight the `"DEMO ENVIRONMENT — NO REAL ACCOUNT REQUIRED."` banner.
+   - Click **LOGIN AS FREELANCER** (`/demo/freelancer`).
+3. **Freelancer Analysis & Evidence Trace (`/demo/freelancer`)**:
+   - Select **Website redesign** and click **Analyse request**.
+   - Show **Confirmed** (`Deliverable: website`), **Unclear** (`"modern"`, `"quickly"`), and **Missing** (`Pages or screens`, `Core features`, `Deadline`, `Budget`, etc.).
+   - Click `Deliverable: website` to highlight `"website"` in the original request.
+   - Open **Brief** to show editable sections with `To be confirmed` for unsettled fields, then open **Questions** and click **Publish to Client Portal**.
+4. **Client Portal & Response Simulator (`/demo/client`)**:
+   - Click **Switch role** → **LOGIN AS CLIENT**.
+   - Show the non-technical proposed brief (unsettled items marked `Awaiting clarification` / `To be confirmed`) and open questions.
+   - Under **Try a demo response**, select **Complete response** and click **Send response**.
+   - Click **Looks good** under Draft review actions.
+5. **Reply Review, Automated QA & Send-Ready Pack (`/demo/freelancer`)**:
+   - Switch back to Freelancer (**Open Freelancer view**).
+   - Click **Inspect & match resolutions** on the pending reply, then **Accept** a proposal to watch the Brief, Questions, Quote Readiness, and Version History update.
+   - Click **Run review** in **Briefli Quality Review** to inspect deterministic QA findings and jump to evidence.
+   - Confirm **Client feedback (1)** appears.
+   - Click **Send-ready pack** to preview and copy the Markdown/plain-text/PDF-ready project pack, then click **Reset demo** to restore the initial state.

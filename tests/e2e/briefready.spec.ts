@@ -44,3 +44,97 @@ test('end-to-end Briefli flow: example, highlight, edit brief, copy questions, r
   // Version history appears after accepting
   await expect(page.getByText(/Version history/i)).toBeVisible();
 });
+
+test('complete Briefli demo workflow: landing, role switch, client simulator, QA, feedback, send-ready pack, reset', async ({
+  page,
+}) => {
+  // 1. Open the landing page
+  await page.goto('/');
+  await expect(page.getByText('STOP GUESSING WHAT YOUR CLIENT MEANS.')).toBeVisible();
+
+  // 2. Navigate to demo login
+  await page.getByRole('button', { name: "Get started — it's free" }).click();
+  await expect(page.getByText('Welcome to Briefli.')).toBeVisible();
+  await expect(
+    page.getByText('DEMO ENVIRONMENT — NO REAL ACCOUNT REQUIRED.', { exact: true })
+  ).toBeVisible();
+
+  // 3. Enter as Freelancer
+  await page.getByRole('button', { name: 'LOGIN AS FREELANCER' }).click();
+  await expect(page.getByText('ROLE: FREELANCER')).toBeVisible();
+
+  // 4. Select the website scenario
+  await page.getByLabel('Demo scenario').selectOption('website-redesign');
+
+  // 5. Analyse the request
+  await page.getByRole('button', { name: 'Analyse request' }).click();
+
+  // 6. Verify Confirmed, Unclear, and Missing groups
+  await expect(page.getByText('Deliverable: website')).toBeVisible();
+  await expect(page.getByText('Unclear term: "modern"')).toBeVisible();
+  await expect(page.getByText('Pages or screens')).toBeVisible();
+
+  // 7-8. Click an evidence item and verify original quote highlights
+  await page.getByRole('button', { name: /Deliverable: website/i }).click();
+  await expect(page.locator('mark.evidence-mark--active')).toHaveText('website');
+
+  // 9. Edit a brief field
+  await page.getByRole('tab', { name: 'Brief' }).click();
+  await page.getByLabel('Overview').fill('Confirmed scope: website redesign.');
+
+  // 10. Prepare and publish the client questions
+  await page.getByRole('tab', { name: /Questions/i }).click();
+  await page.getByRole('button', { name: 'Publish to Client Portal' }).first().click();
+
+  // 11. Switch to Client
+  await page.getByRole('button', { name: 'Switch role' }).click();
+  await page.getByRole('button', { name: 'LOGIN AS CLIENT' }).click();
+  await expect(page.getByText('ROLE: CLIENT')).toBeVisible();
+
+  // 12. Verify published project is visible
+  await expect(page.getByText('Published for review')).toBeVisible();
+
+  // 13-14. Use predefined complete response and submit it
+  await page.getByRole('button', { name: 'Complete response' }).click();
+  await page.getByRole('button', { name: 'Send response' }).click();
+  await expect(
+    page.getByText('Response received and queued as pending freelancer review.')
+  ).toBeVisible();
+
+  // 15. Switch back to Freelancer
+  await page.getByRole('button', { name: 'Open Freelancer view' }).click();
+  await expect(page.getByText('1 pending review')).toBeVisible();
+
+  // 16-18. Review incoming reply, accept one valid proposal, verify update
+  await page.getByRole('button', { name: 'Inspect & match resolutions' }).first().click();
+  await page.getByRole('button', { name: 'Accept' }).first().click();
+  await expect(page.getByText(/Version history/i)).toBeVisible();
+
+  // 19-20. Run automated QA and inspect a remaining blocker
+  await page.getByRole('button', { name: 'Run review' }).click();
+  await expect(page.getByText(/QA Checks Passed:/i)).toBeVisible();
+  await page.getByRole('button', { name: 'Expand finding' }).first().click();
+  await expect(page.getByText(/Recommended action:/i)).toBeVisible();
+
+  // 21-22. Open Client again and submit feedback
+  await page.getByRole('button', { name: 'Switch role' }).click();
+  await page.getByRole('button', { name: 'LOGIN AS CLIENT' }).click();
+  await page.getByRole('button', { name: 'Looks good' }).click();
+  await expect(page.getByText(/Feedback recorded\. Your freelancer/i)).toBeVisible();
+
+  // 23-24. Return to Freelancer and confirm feedback appears
+  await page.getByRole('button', { name: 'Open Freelancer view' }).click();
+  await expect(page.getByText('Client feedback (1)')).toBeVisible();
+
+  // 25-26. Open send-ready project pack and test copy functionality
+  await page.getByRole('button', { name: 'Send-ready pack' }).click();
+  const packDialog = page.getByRole('dialog');
+  await expect(packDialog).toBeVisible();
+  await packDialog.getByRole('button', { name: 'Copy Markdown' }).click();
+  await expect(packDialog.getByRole('button', { name: /Copied/i })).toBeVisible();
+  await packDialog.getByRole('button', { name: 'Close' }).click();
+
+  // 27. Reset demo and verify original state is restored
+  await page.getByRole('button', { name: 'Reset demo' }).click();
+  await expect(page.getByText('Client feedback (0)')).toBeVisible();
+});

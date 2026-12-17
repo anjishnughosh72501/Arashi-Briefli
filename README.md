@@ -1,10 +1,12 @@
-# BriefReady
+# Briefli
 
-BriefReady turns one pasted client project request (chat or email) into an honest, editable draft brief in under a minute—without ever presenting an assumption as a fact.
+**From vague requests to clear agreements.**
 
-Every **Confirmed** or **Unclear** item carries a verbatim substring quote with exact start/end offsets into the original text. Everything unsettled is marked **Missing** and turned into a prioritised client question. Unconfirmed brief fields read `To be confirmed`.
+Briefli helps freelancers turn incomplete client project requests into structured, evidence-backed project briefs, prioritised clarification questions, and send-ready project packs—without ever presenting an assumption as a fact.
 
-## How to Run
+Every **Confirmed** or **Unclear** item carries a verbatim substring quote with exact start/end offsets into the original request or client reply (`source.slice(start, end) === evidence.text`). Everything unsettled is marked **Missing** (`evidence === null`) and turned into a prioritised `P1`/`P2`/`P3` client question. Unconfirmed brief fields read `To be confirmed`.
+
+## How to Install and Run
 
 ### Prerequisites
 
@@ -17,49 +19,65 @@ npm install
 npm run dev
 ```
 
-No API key, database, or network connection is required after load.
+No account, API key, database, or network connection is required after load.
 
-### Verification & Evaluation
+### Testing & Verification
 
 ```bash
 npm run check      # Runs ESLint, TypeScript, Vitest unit tests, and 20-fixture eval
 npm run build      # Production build (dist/)
-npm run test:e2e   # Playwright end-to-end test (requires Playwright browsers)
+npm run test:e2e   # Playwright end-to-end tests (requires Playwright browsers)
 ```
 
-### Optional AI Assist
+## Demo Login & Workflows
 
-AI assist is **off by default**. To enable `/api/analyse` on Vercel/Netlify:
+Briefli provides a **demo role selector** at `/demo` (no real authentication, passwords, or server sessions). Both roles operate on the same locally persisted `DemoProject` in `localStorage`:
 
-- Set `ANTHROPIC_API_KEY` and `AI_MODEL` as server environment variables.
-- Never hardcode keys or model names in client code.
-- All AI suggestions pass through `verifyEvidence(original, item)` before reaching the UI, and carry an `AI-suggested` tag.
+1. **Landing Page (`/`)**: Overview, live evidence-verified preview, workflow stages, and benefits.
+2. **Demo Role Selector (`/demo`)**: Choose **Continue as Freelancer** (`/demo/freelancer`) or **Continue as Client** (`/demo/client`). Switching roles never resets the project automatically.
+3. **Freelancer Workflow (`/demo/freelancer`)**:
+   - Select one of three seeded scenarios (`Website redesign`, `Ecommerce project`, `Mobile application`) or paste any request (up to 8,000 characters).
+   - Analyse the request with the deterministic local engine.
+   - Inspect **Confirmed**, **Unclear**, and **Missing** items; click any quoted item to highlight its exact span in the original request.
+   - Edit the 7-section brief and deliverables checklist (`To be confirmed` preserved for unsettled fields).
+   - Preview and publish prioritised client questions to the Client Portal.
+   - Review incoming client replies (`Inspect & match resolutions`) and manually **Accept** or **Reject** proposed updates.
+   - Run **Briefli Quality Review** (`Run review`) for automated drafting QA.
+   - Track weighted **Quote Readiness** (`P1=3, P2=2, P3=1`; `Ready to quote` gated on all `P1` settled).
+   - Open the **Send-Ready Project Pack** to copy Markdown, copy plain text, or Print / Save PDF.
+4. **Client Portal (`/demo/client`)**:
+   - Non-technical view of the original request, published brief (unsettled fields labelled `Awaiting clarification` / `To be confirmed`), and open questions.
+   - **Try a demo response** simulator (`Complete response`, `Partial response`, `Change request`, or `Custom response`) backed by local scenario fixtures.
+   - Draft review actions (`Looks good`, `Approve current draft`, `Request changes`, `Add comment`) and `DEMO SIMULATION` feedback presets.
 
-## Architecture
+## Product Architecture
 
 - `src/engine/` — Pure, deterministic TypeScript analysis engine (no DOM):
-  - `segment.ts`: Sentence and clause splitter preserving exact offsets on untouched input.
+  - `segment.ts`: Sentence/clause splitter preserving exact character offsets.
   - `lexicons/vague.ts`: 28-entry vague-term lexicon with reasons, questions, and priorities.
   - `extractors.ts`: Deliverable nouns, stated counts, features, constraints, concrete dates, and responsibilities.
   - `decisions.ts`: 12-key decision checklist (`P1` quote blockers, `P2` build blockers, `P3` post-launch).
   - `verify.ts`: `verifyEvidence(original, item, replyText?)` enforcing the 100% verbatim substring invariant.
-  - `brief.ts`: Confirmed-only 7-section brief + deliverables checklist (Markdown & plain text).
+  - `brief.ts`: Confirmed-only 7-section brief + deliverables checklist.
   - `reply.ts`: Client reply-loop matcher (`Evidence.doc = 'reply'`) with manual accept/reject and version history.
-  - `readiness.ts`: Weighted quote-readiness score (`P1=3, P2=2, P3=1`) and `Ready to quote` gate.
-- `src/components/` — Neo-Brutalist React UI (`OriginalPane`, `AnalysisPane`, `BriefTab`, `QuestionsTab`, `ReadinessMeter`, `ReplyLoopPanel`, `CopyButton`, `StatusBadge`).
-- `api/analyse.ts` — Optional serverless endpoint for AI-assisted extraction with 15s timeout and graceful fallback.
+  - `readiness.ts`: Weighted quote-readiness score and `Ready to quote` gate.
+- `src/demo/` — Local demonstration state and QA:
+  - `types.ts`, `scenarios.ts`, `demoStore.ts` (`localStorage` persistence under `briefli_demo_project_v1`, cross-tab `storage` sync, legacy `briefready_draft_v1` migration, in-memory fallback), `projectStatus.ts`, `questionFormat.ts`, and `reviewEngine.ts` (8-check deterministic **Briefli Quality Review**).
+- `src/components/` — Neo-Brutalist React UI (`LandingPage`, `DemoRoleSelector`, `FreelancerDashboardHeader`, `OriginalPane`, `AnalysisPane`, `BriefTab`, `QuestionsTab`, `ReadinessMeter`, `ReplyLoopPanel`, `ClientFeedbackPanel`, `QualityReviewPanel`, `ClientPortal`, `SendReadyPackModal`, `NotFoundView`).
+- `api/analyse.ts` — Optional serverless endpoint for AI-assisted extraction.
 
-## Key Decisions
+## Automated Review Explanation
 
-- **Trust over fluency:** A brief with `To be confirmed` is safer than a polished brief full of invented scope.
-- **Deterministic core:** All core features work 100% offline with zero API keys.
-- **Pasted text as data:** Rendered strictly as React text nodes (never `dangerouslySetInnerHTML`).
+**Briefli Quality Review** (`src/demo/reviewEngine.ts`) runs 8 deterministic checks—Evidence integrity, Scope completeness, Ambiguous requirements, Deliverable coverage, Feature coverage, Responsibility clarity, Deadline and budget, and Critical blockers—against the verified analysis and brief. It is independent from Quote Readiness, never mutates analysis or invents Confirmed items, and is a drafting aid rather than legal or contractual approval.
 
-## Limitations
+## Local Storage & AI Privacy
 
-- English-first lexicons and date/responsibility patterns.
-- Single-request paste (multi-message thread import is deferred to [docs/ROADMAP.md](docs/ROADMAP.md)).
+- **Local storage:** Demo project state is stored locally in `localStorage` (`briefli_demo_project_v1`), with automatic migration from legacy `briefready_draft_v1` drafts and an in-memory fallback if `localStorage` is unavailable. No project data is transmitted to a server.
+- **Optional AI Assist:** Off by default. When enabled and configured on the server via `ANTHROPIC_API_KEY` and `AI_MODEL` environment variables, only the request text is sent to `/api/analyse` (15s timeout, zero request logging, graceful fallback to local rules). All AI candidates pass through `verifyEvidence`.
 
-## Roadmap
+## Known Limitations
 
-See [docs/ROADMAP.md](docs/ROADMAP.md) for post-hackathon ideas.
+- English-first lexicons and date/responsibility extraction patterns.
+- Demonstration environment with simulated local client/freelancer roles (no real authentication, database, email, or external integrations).
+- Drafting aid only—not a contract or legal advice.
+- See [docs/ROADMAP.md](docs/ROADMAP.md) for out-of-scope and post-hackathon ideas.

@@ -1,6 +1,6 @@
 # Disclosures
 
-This file lists every library, template, dataset, AI model, and AI coding tool used in BriefReady, updated in the same commit that adds it.
+This file lists every library, template, dataset, AI model, and AI coding tool used in Briefli, updated in the same commit that adds it.
 
 ## Libraries & Frameworks
 
@@ -14,16 +14,17 @@ This file lists every library, template, dataset, AI model, and AI coding tool u
 
 ## Templates & Design Systems
 
-- None. All CSS tokens and Neo-Brutalist components are authored in-repo.
+- None. All CSS tokens and Neo-Brutalist components are authored in-repo using local/system font stacks.
 
 ## Datasets & Fixtures
 
 - `tests/fixtures/requests.json` — 20 synthetic, anonymised project requests drafted in-repo for deterministic evaluation of extractors, vague-term detection, decision checklist coverage, and the evidence invariant.
+- `src/demo/scenarios.ts` — 3 synthetic demo scenarios (`website-redesign`, `ecommerce-store`, `mobile-app`) with seeded client reply fixtures (`complete`, `partial`, `changeRequest`) and simulated feedback fixtures (`DEMO SIMULATION`), drafted in-repo.
 
 ## AI Models & Runtime AI
 
-- **Optional AI Assist (`/api/analyse`):** Off by default. When configured by the user/deployer via `ANTHROPIC_API_KEY` and `AI_MODEL` environment variables, calls the Anthropic Messages API (`https://api.anthropic.com/v1/messages`) and passes all returned candidates through `verifyEvidence`. No model or API key is hardcoded, and the app is 100% functional without it.
+- **Optional AI Assist (`/api/analyse`):** Off by default. When configured by the user/deployer via `ANTHROPIC_API_KEY` and `AI_MODEL` environment variables, calls the Anthropic Messages API (`https://api.anthropic.com/v1/messages`) with a 15-second timeout and passes all returned candidates through `verifyEvidence`. No model or API key is hardcoded, and the app is 100% functional without it.
 
 ## AI Coding Tools
 
-- **Antigravity** (AI coding assistant) — Used during the official build window to scaffold, implement, and test under human review.
+- **Antigravity** (AI coding assistant) — Used during the build to scaffold, implement, refactor, and test under human review.
