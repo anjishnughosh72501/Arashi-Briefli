@@ -1,10 +1,24 @@
 import { useEffect, useState } from 'react';
 import { AnalysisPane } from './components/AnalysisPane';
+import { ClientPortal } from './components/ClientPortal';
 import { DemoRoleSelector } from './components/DemoRoleSelector';
+import { FreelancerDashboardHeader } from './components/FreelancerDashboardHeader';
 import { LandingPage } from './components/LandingPage';
 import { NotFoundView } from './components/NotFoundView';
 import { OriginalPane } from './components/OriginalPane';
 import { ReplyLoopPanel } from './components/ReplyLoopPanel';
+import {
+  addActivityEntry,
+  addFeedback,
+  addReply,
+  loadDemoState,
+  publishBrief,
+  resetDemo,
+  subscribeToDemoStorage,
+  updateProject,
+} from './demo/demoStore';
+import { getScenarioById } from './demo/scenarios';
+import type { DemoFeedback, DemoStoreState } from './demo/types';
 import { analyzeRequest } from './engine/analyze';
 import { fetchAiAssist, mergeAiItems } from './engine/ai';
 import { generateBrief, type GeneratedBrief } from './engine/brief';
@@ -12,29 +26,10 @@ import {
   applyAcceptedProposal,
   proposeReplyResolutions,
   type ReplyProposal,
-  type VersionEntry,
 } from './engine/reply';
-import type { Analysis, Question } from './engine/types';
+import type { Question } from './engine/types';
 import { navigateTo, parseRoute, ROUTES, type AppRoute } from './navigation/routes';
-
-const STORAGE_KEY = 'briefli_draft_v1';
-const LEGACY_STORAGE_KEY = 'briefready_draft_v1';
-const EXAMPLE_REQUEST = 'Build a modern website quickly.';
-
-function loadInitialDraft(): string {
-  try {
-    const current = localStorage.getItem(STORAGE_KEY);
-    if (current !== null) return current;
-    const legacy = localStorage.getItem(LEGACY_STORAGE_KEY);
-    if (legacy !== null) {
-      localStorage.setItem(STORAGE_KEY, legacy);
-      return legacy;
-    }
-    return '';
-  } catch {
-    return '';
-  }
-}
+import { formatClientQuestionsMessage } from './demo/questionFormat';
 
 export function App() {
   const [pathname, setPathname] = useState<string>(() =>
@@ -50,11 +45,16 @@ export function App() {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  const [draftText, setDraftText] = useState<string>(loadInitialDraft);
-  const [analysis, setAnalysis] = useState<Analysis | null>(null);
-  const [brief, setBrief] = useState<GeneratedBrief | null>(null);
-  const [questions, setQuestions] = useState<Question[]>([]);
-  const [isEditing, setIsEditing] = useState<boolean>(true);
+  const [demoState, setDemoState] = useState<DemoStoreState>(() => loadDemoState());
+  const project = demoState.project;
+
+  useEffect(() => {
+    return subscribeToDemoStorage((nextState) => {
+      setDemoState(nextState);
+    });
+  }, []);
+
+  const [isEditing, setIsEditing] = useState<boolean>(() => !project.analysis);
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState<string>('');
   const [aiAssistEnabled, setAiAssistEnabled] = useState<boolean>(false);
@@ -64,26 +64,31 @@ export function App() {
   // Client reply loop state
   const [replyText, setReplyText] = useState<string>('');
   const [proposals, setProposals] = useState<ReplyProposal[]>([]);
-  const [versionHistory, setVersionHistory] = useState<VersionEntry[]>([]);
 
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, draftText);
-    } catch {
-      // Ignore storage quota / private mode errors
-    }
-  }, [draftText]);
+  const handleDraftChange = (text: string) => {
+    const updated = updateProject(project, { originalRequest: text });
+    setDemoState((prev) => ({ ...prev, project: updated }));
+  };
 
-  const handleAnalyze = async (textToAnalyze = draftText) => {
+  const handleAnalyze = async (textToAnalyze = project.originalRequest) => {
     if (!textToAnalyze.trim() || textToAnalyze.length > 8000) return;
     const baseResult = analyzeRequest(textToAnalyze);
-    setAnalysis(baseResult);
-    setBrief(generateBrief(baseResult));
-    setQuestions(baseResult.questions);
+    const nextBrief = generateBrief(baseResult);
+    const withActivity = addActivityEntry(
+      project,
+      'freelancer',
+      'Analysed client project request.'
+    );
+    const updated = updateProject(withActivity, {
+      originalRequest: textToAnalyze,
+      analysis: baseResult,
+      brief: nextBrief,
+      questions: baseResult.questions,
+    });
+    setDemoState((prev) => ({ ...prev, project: updated }));
     setIsEditing(false);
     setSelectedItemId(null);
     setProposals([]);
-    setVersionHistory([]);
     setAiNotice(null);
     setAnnouncement(
       `Analysis complete: ${baseResult.items.filter((i) => i.status === 'confirmed').length} confirmed, ${baseResult.items.filter((i) => i.status === 'unclear').length} unclear, ${baseResult.items.filter((i) => i.status === 'missing').length} missing.`
@@ -96,59 +101,132 @@ export function App() {
       if (aiRes.notice) setAiNotice(aiRes.notice);
       if (aiRes.items.length > 0) {
         const merged = mergeAiItems(baseResult, aiRes.items);
-        setAnalysis(merged);
-        setBrief(generateBrief(merged));
+        const mergedBrief = generateBrief(merged);
+        const updatedAi = updateProject(updated, {
+          analysis: merged,
+          brief: mergedBrief,
+        });
+        setDemoState((prev) => ({ ...prev, project: updatedAi }));
       }
     }
   };
 
   const handleTryExample = () => {
-    setDraftText(EXAMPLE_REQUEST);
-    void handleAnalyze(EXAMPLE_REQUEST);
+    const scenario = getScenarioById(project.scenarioId);
+    void handleAnalyze(scenario.originalRequest);
   };
 
   const handleClear = () => {
-    setDraftText('');
-    setAnalysis(null);
-    setBrief(null);
-    setQuestions([]);
+    const withActivity = addActivityEntry(
+      project,
+      'freelancer',
+      'Cleared project draft.'
+    );
+    const cleared = updateProject(withActivity, {
+      originalRequest: '',
+      analysis: null,
+      brief: null,
+      questions: [],
+      publishedToClient: false,
+      replies: [],
+      feedback: [],
+      versionHistory: [],
+    });
+    setDemoState((prev) => ({ ...prev, project: cleared }));
     setIsEditing(true);
     setSelectedItemId(null);
     setReplyText('');
     setProposals([]);
-    setVersionHistory([]);
     setAiNotice(null);
     setAnnouncement('Draft cleared.');
-    try {
-      localStorage.removeItem(STORAGE_KEY);
-      localStorage.removeItem(LEGACY_STORAGE_KEY);
-    } catch {
-      // Ignore storage errors
-    }
+  };
+
+  const handleSelectScenario = (scenarioId: string) => {
+    const nextState = resetDemo(scenarioId);
+    setDemoState(nextState);
+    setIsEditing(true);
+    setSelectedItemId(null);
+    setReplyText('');
+    setProposals([]);
+    setAiNotice(null);
+    setAnnouncement(`Loaded scenario: ${nextState.project.name}.`);
+  };
+
+  const handleResetDemo = () => {
+    const nextState = resetDemo(project.scenarioId);
+    setDemoState(nextState);
+    setIsEditing(true);
+    setSelectedItemId(null);
+    setReplyText('');
+    setProposals([]);
+    setAiNotice(null);
+    setAnnouncement('Demo reset to initial scenario state.');
+  };
+
+  const handlePublishToClient = () => {
+    if (!project.analysis || !project.brief) return;
+    const msg = formatClientQuestionsMessage(project.questions);
+    const published = publishBrief(project, msg);
+    setDemoState((prev) => ({ ...prev, project: published }));
+    setAnnouncement('Brief and clarification questions published to Client Portal.');
+  };
+
+  const handleChangeBrief = (updatedBrief: GeneratedBrief) => {
+    const updated = updateProject(project, { brief: updatedBrief });
+    setDemoState((prev) => ({ ...prev, project: updated }));
+  };
+
+  const handleChangeQuestions = (updatedQuestions: Question[]) => {
+    const updated = updateProject(project, { questions: updatedQuestions });
+    setDemoState((prev) => ({ ...prev, project: updated }));
   };
 
   const handleFindProposals = () => {
-    if (!analysis || !replyText.trim()) return;
-    const found = proposeReplyResolutions(analysis, replyText);
+    if (!project.analysis || !replyText.trim()) return;
+    const found = proposeReplyResolutions(project.analysis, replyText);
     setProposals(found);
     setAnnouncement(`Found ${found.length} proposed resolution(s) from client reply.`);
   };
 
   const handleAcceptProposal = (proposal: ReplyProposal) => {
-    if (!analysis) return;
-    const applied = applyAcceptedProposal(analysis, proposal, replyText);
+    if (!project.analysis) return;
+    const applied = applyAcceptedProposal(project.analysis, proposal, replyText);
     if (!applied) return;
-    setAnalysis(applied.analysis);
-    setBrief(generateBrief(applied.analysis));
-    setQuestions(applied.analysis.questions);
+    const nextBrief = generateBrief(applied.analysis);
+    const withActivity = addActivityEntry(
+      project,
+      'freelancer',
+      `Accepted client clarification for ${proposal.itemTitle}.`
+    );
+    const updated = updateProject(withActivity, {
+      analysis: applied.analysis,
+      brief: nextBrief,
+      questions: applied.analysis.questions,
+      versionHistory: [applied.versionEntry, ...project.versionHistory],
+      replies: project.replies.map((r) =>
+        r.text === replyText ? { ...r, status: 'reviewed' as const } : r
+      ),
+    });
+    setDemoState((prev) => ({ ...prev, project: updated }));
     setProposals((prev) => prev.filter((p) => p.id !== proposal.id));
-    setVersionHistory((prev) => [applied.versionEntry, ...prev]);
     setAnnouncement(`Accepted resolution for ${proposal.itemTitle}.`);
   };
 
   const handleRejectProposal = (proposalId: string) => {
     setProposals((prev) => prev.filter((p) => p.id !== proposalId));
     setAnnouncement('Proposal rejected.');
+  };
+
+  const handleClientSubmitReply = (text: string) => {
+    const updated = addReply(project, text);
+    setDemoState((prev) => ({ ...prev, project: updated }));
+    setAnnouncement('Client response submitted.');
+  };
+
+  const handleClientSubmitFeedback = (type: DemoFeedback['type'], text: string) => {
+    const updated = addFeedback(project, type, text, false);
+    setDemoState((prev) => ({ ...prev, project: updated }));
+    setAnnouncement('Client feedback recorded.');
   };
 
   const isDemoRoute = route === 'demo' || route === 'freelancer' || route === 'client';
@@ -231,94 +309,93 @@ export function App() {
           <span>
             DEMO ENVIRONMENT — NO REAL ACCOUNT REQUIRED. Data stays in your browser.
           </span>
-          <span>100% local rules engine · Zero API key required</span>
+          <span>
+            {!demoState.storageAvailable
+              ? 'In-memory mode (localStorage unavailable)'
+              : '100% local rules engine · Zero API key required'}
+          </span>
+        </div>
+      )}
+
+      {demoState.loadError && isDemoRoute && (
+        <div className="shell-container" style={{ paddingBottom: 0 }}>
+          <div className="alert-banner" role="alert">
+            {demoState.loadError}
+          </div>
         </div>
       )}
 
       {route === 'landing' && <LandingPage onNavigate={navigateTo} />}
 
       {route === 'demo' && (
-        <DemoRoleSelector
-          onNavigate={navigateTo}
-          onResetDemo={() => {
-            handleClear();
-            setAnnouncement('Demo state reset.');
-          }}
-        />
+        <DemoRoleSelector onNavigate={navigateTo} onResetDemo={handleResetDemo} />
       )}
 
       {route === 'freelancer' && (
-        <main className="workspace">
-          <div className="no-print">
-            <OriginalPane
-              draftText={draftText}
-              onDraftChange={setDraftText}
-              analysis={analysis}
-              isEditing={isEditing}
-              onAnalyze={() => void handleAnalyze()}
-              onEditRequest={() => setIsEditing(true)}
-              onTryExample={handleTryExample}
-              onClear={handleClear}
-              selectedItemId={selectedItemId}
-              aiAssistEnabled={aiAssistEnabled}
-              onToggleAiAssist={setAiAssistEnabled}
-            />
-          </div>
-          <div className="right-column">
-            <AnalysisPane
-              analysis={analysis}
-              brief={brief}
-              questions={questions}
-              isLoading={isLoading}
-              aiNotice={aiNotice}
-              selectedItemId={selectedItemId}
-              onSelectItem={(id) => setSelectedItemId(id)}
-              onChangeBrief={setBrief}
-              onChangeQuestions={setQuestions}
-              onAnnounce={setAnnouncement}
-            />
-            {analysis && (
-              <div className="no-print">
-                <ReplyLoopPanel
-                  replyText={replyText}
-                  onReplyTextChange={setReplyText}
-                  proposals={proposals}
-                  versionHistory={versionHistory}
-                  onFindProposals={handleFindProposals}
-                  onAcceptProposal={handleAcceptProposal}
-                  onRejectProposal={handleRejectProposal}
-                />
-              </div>
-            )}
-          </div>
-        </main>
+        <div className="freelancer-page">
+          <FreelancerDashboardHeader
+            project={project}
+            onSelectScenario={handleSelectScenario}
+            onPublishToClient={handlePublishToClient}
+            onResetDemo={handleResetDemo}
+          />
+          <main className="workspace">
+            <div className="no-print">
+              <OriginalPane
+                draftText={project.originalRequest}
+                onDraftChange={handleDraftChange}
+                analysis={project.analysis}
+                isEditing={isEditing}
+                onAnalyze={() => void handleAnalyze()}
+                onEditRequest={() => setIsEditing(true)}
+                onTryExample={handleTryExample}
+                onClear={handleClear}
+                selectedItemId={selectedItemId}
+                aiAssistEnabled={aiAssistEnabled}
+                onToggleAiAssist={setAiAssistEnabled}
+              />
+            </div>
+            <div className="right-column">
+              <AnalysisPane
+                analysis={project.analysis}
+                brief={project.brief}
+                questions={project.questions}
+                isLoading={isLoading}
+                aiNotice={aiNotice}
+                selectedItemId={selectedItemId}
+                onSelectItem={(id) => setSelectedItemId(id)}
+                onChangeBrief={handleChangeBrief}
+                onChangeQuestions={handleChangeQuestions}
+                onAnnounce={setAnnouncement}
+                onPublishToClient={handlePublishToClient}
+                publishedToClient={project.publishedToClient}
+              />
+              {project.analysis && (
+                <div className="no-print">
+                  <ReplyLoopPanel
+                    replyText={replyText}
+                    onReplyTextChange={setReplyText}
+                    proposals={proposals}
+                    versionHistory={project.versionHistory}
+                    onFindProposals={handleFindProposals}
+                    onAcceptProposal={handleAcceptProposal}
+                    onRejectProposal={handleRejectProposal}
+                  />
+                </div>
+              )}
+            </div>
+          </main>
+        </div>
       )}
 
       {route === 'client' && (
-        <main className="shell-container">
-          <section className="panel" aria-labelledby="client-placeholder-title">
-            <span className="role-pill role-pill--client">CLIENT PORTAL</span>
-            <h1
-              id="client-placeholder-title"
-              style={{ marginTop: '0.75rem', fontSize: '1.75rem' }}
-            >
-              Client Portal (Coming in Phase 4)
-            </h1>
-            <p style={{ color: 'var(--ink-muted)' }}>
-              This view will display the published brief, clarification questions, and
-              response simulator connected to the shared local demo project.
-            </p>
-            <div className="not-found-actions" style={{ marginTop: '1rem' }}>
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => navigateTo(ROUTES.freelancer)}
-              >
-                Switch to Freelancer
-              </button>
-            </div>
-          </section>
-        </main>
+        <ClientPortal
+          project={project}
+          onSubmitReply={handleClientSubmitReply}
+          onSubmitFeedback={handleClientSubmitFeedback}
+          onNavigate={navigateTo}
+          onResetDemo={handleResetDemo}
+        />
       )}
 
       {route === 'not-found' && (

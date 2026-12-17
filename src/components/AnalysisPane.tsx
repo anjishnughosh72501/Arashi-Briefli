@@ -23,6 +23,8 @@ interface AnalysisPaneProps {
   onChangeBrief: (updated: GeneratedBrief) => void;
   onChangeQuestions: (updated: Question[]) => void;
   onAnnounce: (message: string) => void;
+  onPublishToClient?: () => void;
+  publishedToClient?: boolean;
 }
 
 const STATUS_GROUPS: Array<{ status: Status; heading: string }> = [
@@ -43,6 +45,8 @@ export function AnalysisPane({
   onChangeBrief,
   onChangeQuestions,
   onAnnounce,
+  onPublishToClient,
+  publishedToClient = false,
 }: AnalysisPaneProps) {
   const [activeTab, setActiveTab] = useState<TabId>('review');
 
@@ -60,8 +64,19 @@ export function AnalysisPane({
   };
 
   const renderReview = (data: Analysis) => {
+    const confirmedCount = data.items.filter((i) => i.status === 'confirmed').length;
+    const unclearCount = data.items.filter((i) => i.status === 'unclear').length;
+    const missingCount = data.items.filter((i) => i.status === 'missing').length;
+
     return (
       <div>
+        <div className="review-summary-strip" aria-label="Analysis status counts">
+          <span className="status-badge status-confirmed">
+            Confirmed: {confirmedCount}
+          </span>
+          <span className="status-badge status-unclear">Unclear: {unclearCount}</span>
+          <span className="status-badge status-missing">Missing: {missingCount}</span>
+        </div>
         {STATUS_GROUPS.map(({ status, heading }) => {
           const items: Item[] = data.items.filter((item) => item.status === status);
           return (
@@ -227,6 +242,8 @@ export function AnalysisPane({
                   questions={questions}
                   onChangeQuestions={onChangeQuestions}
                   onAnnounce={onAnnounce}
+                  onPublishToClient={onPublishToClient}
+                  publishedToClient={publishedToClient}
                 />
               </div>
             )}
