@@ -13,7 +13,8 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check": "npm run lint && npm run typecheck && npm test"
+    "eval": "node scripts/eval.ts",
+    "check": "npm run lint && npm run typecheck && npm test && npm run eval"
   },
   "dependencies": {
     "react": "^19.0.0",

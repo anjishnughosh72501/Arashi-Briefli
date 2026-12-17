@@ -17,7 +17,7 @@ This file lists every library, template, dataset, AI model, and AI coding tool u
 
 ## Datasets & Fixtures
 
-- None yet (Phase 2 will add `tests/fixtures/requests.json`).
+- `tests/fixtures/requests.json` — 20 synthetic, anonymised project requests drafted in-repo for deterministic evaluation of extractors, vague-term detection, decision checklist coverage, and the evidence invariant.
 
 ## AI Models & Runtime AI
 

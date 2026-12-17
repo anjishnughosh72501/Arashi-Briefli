@@ -1,0 +1,232 @@
+[
+  {
+    "id": "req-01",
+    "text": "Build a modern website quickly.",
+    "expectedVagueTerms": ["modern", "quickly"],
+    "expectedConfirmedQuotes": ["website"],
+    "expectedMissingDecisions": [
+      "pages",
+      "features",
+      "deadline",
+      "budget",
+      "content_owner",
+      "definition_of_done"
+    ]
+  },
+  {
+    "id": "req-02",
+    "text": "Need a clean landing page for our new product launch by 15 January. Budget is $1,500.",
+    "expectedVagueTerms": ["clean"],
+    "expectedConfirmedQuotes": ["landing page", "15 January"],
+    "expectedMissingDecisions": [
+      "pages",
+      "features",
+      "content_owner",
+      "definition_of_done"
+    ]
+  },
+  {
+    "id": "req-03",
+    "text": "Can you make us a simple ecommerce store with Stripe checkout and search? We want it ASAP.",
+    "expectedVagueTerms": ["simple", "ASAP"],
+    "expectedConfirmedQuotes": ["ecommerce store", "Stripe", "search"],
+    "expectedMissingDecisions": [
+      "pages",
+      "deadline",
+      "budget",
+      "content_owner",
+      "definition_of_done"
+    ]
+  },
+  {
+    "id": "req-04",
+    "text": "Looking for a sleek web app like Airbnb with booking, login, and user profiles. Something affordable.",
+    "expectedVagueTerms": ["sleek", "like Airbnb", "affordable"],
+    "expectedConfirmedQuotes": ["web app", "booking", "login"],
+    "expectedMissingDecisions": [
+      "pages",
+      "deadline",
+      "budget",
+      "content_owner",
+      "definition_of_done"
+    ]
+  },
+  {
+    "id": "req-05",
+    "text": "We need a 5 pages website in WordPress with a contact form. I will provide the copy and images. Launch in 2 weeks.",
+    "expectedVagueTerms": [],
+    "expectedConfirmedQuotes": ["website", "5 pages", "contact form", "in 2 weeks"],
+    "expectedMissingDecisions": ["budget", "definition_of_done"]
+  },
+  {
+    "id": "req-06",
+    "text": "Build a dashboard for our sales team using React. Needs analytics and file upload. Must be scalable and secure.",
+    "expectedVagueTerms": ["scalable", "secure"],
+    "expectedConfirmedQuotes": ["dashboard", "analytics", "file upload"],
+    "expectedMissingDecisions": [
+      "pages",
+      "deadline",
+      "budget",
+      "content_owner",
+      "definition_of_done"
+    ]
+  },
+  {
+    "id": "req-07",
+    "text": "Hi! Can you design a nice logo and brand kit? Need it soon, nothing too expensive, maybe a few concepts.",
+    "expectedVagueTerms": ["nice", "soon", "a few"],
+    "expectedConfirmedQuotes": ["logo", "brand kit"],
+    "expectedMissingDecisions": [
+      "pages",
+      "features",
+      "deadline",
+      "budget",
+      "definition_of_done"
+    ]
+  },
+  {
+    "id": "req-08",
+    "text": "We want a mobile app for clinic appointments with calendar booking and notifications. Budget is $8,000, launch by March 10.",
+    "expectedVagueTerms": [],
+    "expectedConfirmedQuotes": ["mobile app", "calendar", "notifications", "March 10"],
+    "expectedMissingDecisions": ["pages", "content_owner", "definition_of_done"]
+  },
+  {
+    "id": "req-09",
+    "text": "Need a basic blog with dark mode, newsletter signup, etc. Keep it minimal.",
+    "expectedVagueTerms": ["basic", "etc", "minimal"],
+    "expectedConfirmedQuotes": ["blog", "dark mode", "newsletter"],
+    "expectedMissingDecisions": [
+      "pages",
+      "deadline",
+      "budget",
+      "content_owner",
+      "definition_of_done"
+    ]
+  },
+  {
+    "id": "req-10",
+    "text": "Create an API and admin panel for our inventory. Must handle 1000 items, built with Node.js, ready by Friday.",
+    "expectedVagueTerms": [],
+    "expectedConfirmedQuotes": ["API", "admin panel", "by Friday"],
+    "expectedMissingDecisions": ["pages", "budget", "content_owner", "definition_of_done"]
+  },
+  {
+    "id": "req-11",
+    "text": "Looking for a professional portfolio website, similar to Studio XYZ, with 4 pages and a contact form. Budget around £1,200.",
+    "expectedVagueTerms": ["professional", "similar to"],
+    "expectedConfirmedQuotes": ["portfolio", "website", "4 pages", "contact form"],
+    "expectedMissingDecisions": ["deadline", "content_owner", "definition_of_done"]
+  },
+  {
+    "id": "req-12",
+    "text": "We need a fast, user-friendly portal for students to upload assignments and chat with tutors.",
+    "expectedVagueTerms": ["fast", "user-friendly"],
+    "expectedConfirmedQuotes": ["portal", "upload", "chat"],
+    "expectedMissingDecisions": [
+      "pages",
+      "deadline",
+      "budget",
+      "content_owner",
+      "definition_of_done"
+    ]
+  },
+  {
+    "id": "req-13",
+    "text": "Build a CRM web app with search, filters, and 2 rounds of revisions. Client supplies all text. Target is end of month.",
+    "expectedVagueTerms": [],
+    "expectedConfirmedQuotes": [
+      "CRM",
+      "web app",
+      "search",
+      "2 rounds of revisions",
+      "end of month"
+    ],
+    "expectedMissingDecisions": ["pages", "budget", "definition_of_done"]
+  },
+  {
+    "id": "req-14",
+    "text": "Urgent: need a good-looking landing page with payment integration. Very cheap please, standard layout is fine.",
+    "expectedVagueTerms": ["Urgent", "good-looking", "cheap", "standard"],
+    "expectedConfirmedQuotes": ["landing page", "payment"],
+    "expectedMissingDecisions": [
+      "pages",
+      "deadline",
+      "budget",
+      "content_owner",
+      "definition_of_done"
+    ]
+  },
+  {
+    "id": "req-15",
+    "text": "Can you build a multi-language website in Webflow? We need three screens, login, and some animations, and so on.",
+    "expectedVagueTerms": ["some", "and so on"],
+    "expectedConfirmedQuotes": ["multi-language", "website", "three screens", "login"],
+    "expectedMissingDecisions": [
+      "deadline",
+      "budget",
+      "content_owner",
+      "definition_of_done"
+    ]
+  },
+  {
+    "id": "req-16",
+    "text": "We need a robust ecommerce store on Shopify with 20 products, checkout, and email alerts. Deadline is 2026-04-01.",
+    "expectedVagueTerms": ["robust"],
+    "expectedConfirmedQuotes": [
+      "ecommerce store",
+      "20 products",
+      "checkout",
+      "email alerts",
+      "2026-04-01"
+    ],
+    "expectedMissingDecisions": ["pages", "budget", "content_owner", "definition_of_done"]
+  },
+  {
+    "id": "req-17",
+    "text": "Make an intuitive mobile app for fitness tracking. Needs authentication and analytics. We'll provide the branding.",
+    "expectedVagueTerms": ["intuitive"],
+    "expectedConfirmedQuotes": ["mobile app", "authentication", "analytics"],
+    "expectedMissingDecisions": ["pages", "deadline", "budget", "definition_of_done"]
+  },
+  {
+    "id": "req-18",
+    "text": "Need a website redesign. Make it modern, clean, and fast. Hosted on Vercel, domain is example.com.",
+    "expectedVagueTerms": ["modern", "clean", "fast"],
+    "expectedConfirmedQuotes": ["website"],
+    "expectedMissingDecisions": [
+      "pages",
+      "features",
+      "deadline",
+      "budget",
+      "content_owner",
+      "definition_of_done"
+    ]
+  },
+  {
+    "id": "req-19",
+    "text": "Looking for a simple newsletter template and a 1 page website with a contact form. Ready in 3 days, budget $600.",
+    "expectedVagueTerms": ["simple"],
+    "expectedConfirmedQuotes": [
+      "newsletter",
+      "1 page",
+      "website",
+      "contact form",
+      "in 3 days"
+    ],
+    "expectedMissingDecisions": ["content_owner", "definition_of_done"]
+  },
+  {
+    "id": "req-20",
+    "text": "Build a web app with booking, Stripe subscriptions, and admin dashboard. Launch by Q2. Reference: https://example.com/ref. Maintenance retainer needed after launch.",
+    "expectedVagueTerms": [],
+    "expectedConfirmedQuotes": [
+      "web app",
+      "booking",
+      "Stripe",
+      "admin dashboard",
+      "by Q2"
+    ],
+    "expectedMissingDecisions": ["pages", "budget", "content_owner", "definition_of_done"]
+  }
+]
