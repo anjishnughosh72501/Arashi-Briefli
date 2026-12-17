@@ -1,4 +1,4 @@
-import type { Item } from './types';
+import type { Item } from './types.ts';
 
 /**
  * Enforces the core BriefReady evidence invariant on every item:
