@@ -1,0 +1,177 @@
+import { useEffect, useRef } from 'react';
+import type { Analysis, Item } from '../engine/types';
+
+export const MAX_REQUEST_LENGTH = 8000;
+
+interface OriginalPaneProps {
+  draftText: string;
+  onDraftChange: (value: string) => void;
+  analysis: Analysis | null;
+  isEditing: boolean;
+  onAnalyze: () => void;
+  onEditRequest: () => void;
+  onTryExample: () => void;
+  onClear: () => void;
+  selectedItemId: string | null;
+}
+
+interface HighlightSegment {
+  start: number;
+  end: number;
+  item: Item;
+}
+
+function buildNonOverlappingSegments(items: Item[]): HighlightSegment[] {
+  const candidates: HighlightSegment[] = [];
+  for (const item of items) {
+    if (
+      (item.status === 'confirmed' || item.status === 'unclear') &&
+      item.evidence &&
+      item.evidence.doc === 'request'
+    ) {
+      candidates.push({
+        start: item.evidence.start,
+        end: item.evidence.end,
+        item,
+      });
+    }
+  }
+  candidates.sort((a, b) => a.start - b.start || b.end - a.end);
+
+  const nonOverlapping: HighlightSegment[] = [];
+  let cursor = 0;
+  for (const seg of candidates) {
+    if (seg.start >= cursor) {
+      nonOverlapping.push(seg);
+      cursor = seg.end;
+    }
+  }
+  return nonOverlapping;
+}
+
+export function OriginalPane({
+  draftText,
+  onDraftChange,
+  analysis,
+  isEditing,
+  onAnalyze,
+  onEditRequest,
+  onTryExample,
+  onClear,
+  selectedItemId,
+}: OriginalPaneProps) {
+  const activeMarkRef = useRef<HTMLElement | null>(null);
+  const isTooLong = draftText.length > MAX_REQUEST_LENGTH;
+  const isEmpty = draftText.trim().length === 0;
+  const showReadOnly = analysis !== null && !isEditing;
+
+  useEffect(() => {
+    if (selectedItemId && activeMarkRef.current) {
+      activeMarkRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, [selectedItemId]);
+
+  const renderHighlightedText = (text: string, items: Item[]) => {
+    const segments = buildNonOverlappingSegments(items);
+    const nodes: React.ReactNode[] = [];
+    let pos = 0;
+
+    for (const seg of segments) {
+      if (seg.start > pos) {
+        nodes.push(<span key={`t-${pos}`}>{text.slice(pos, seg.start)}</span>);
+      }
+      const isSelected = seg.item.id === selectedItemId;
+      nodes.push(
+        <mark
+          key={`m-${seg.item.id}`}
+          ref={isSelected ? activeMarkRef : null}
+          className={`evidence-mark evidence-mark--${seg.item.status}${
+            isSelected ? ' evidence-mark--active' : ''
+          }`}
+        >
+          {text.slice(seg.start, seg.end)}
+        </mark>
+      );
+      pos = seg.end;
+    }
+
+    if (pos < text.length) {
+      nodes.push(<span key={`t-${pos}`}>{text.slice(pos)}</span>);
+    }
+
+    return nodes;
+  };
+
+  return (
+    <section className="panel" aria-labelledby="original-pane-heading">
+      <div className="panel-header">
+        <h2 id="original-pane-heading" className="panel-title">
+          Original request
+        </h2>
+        <div className="header-actions">
+          <button type="button" className="btn btn-secondary" onClick={onTryExample}>
+            Try an example
+          </button>
+          {showReadOnly ? (
+            <button type="button" className="btn" onClick={onEditRequest}>
+              Edit request
+            </button>
+          ) : null}
+          <button
+            type="button"
+            className="btn"
+            onClick={onClear}
+            disabled={isEmpty && analysis === null}
+          >
+            Clear
+          </button>
+        </div>
+      </div>
+
+      {showReadOnly ? (
+        <div>
+          <p className="field-label">
+            Read-only original wording (click any Confirmed or Unclear item to highlight)
+          </p>
+          <div className="original-readonly" aria-label="Original request text">
+            {renderHighlightedText(analysis.original, analysis.items)}
+          </div>
+        </div>
+      ) : (
+        <div>
+          <label htmlFor="request-input" className="field-label">
+            Paste one client request (chat or email)
+          </label>
+          <textarea
+            id="request-input"
+            className="request-textarea"
+            value={draftText}
+            onChange={(e) => onDraftChange(e.target.value)}
+            placeholder="e.g. Build a modern website quickly."
+          />
+          <div className="char-counter">
+            {draftText.length} / {MAX_REQUEST_LENGTH} characters
+          </div>
+
+          {isTooLong && (
+            <div className="alert-banner" role="alert">
+              Request is over {MAX_REQUEST_LENGTH} characters. Please shorten it before
+              analysing.
+            </div>
+          )}
+
+          <div style={{ marginTop: '1rem' }}>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={onAnalyze}
+              disabled={isEmpty || isTooLong}
+            >
+              Analyse request
+            </button>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
