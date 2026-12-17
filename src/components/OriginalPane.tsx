@@ -13,6 +13,8 @@ interface OriginalPaneProps {
   onTryExample: () => void;
   onClear: () => void;
   selectedItemId: string | null;
+  aiAssistEnabled: boolean;
+  onToggleAiAssist: (enabled: boolean) => void;
 }
 
 interface HighlightSegment {
@@ -59,6 +61,8 @@ export function OriginalPane({
   onTryExample,
   onClear,
   selectedItemId,
+  aiAssistEnabled,
+  onToggleAiAssist,
 }: OriginalPaneProps) {
   const activeMarkRef = useRef<HTMLElement | null>(null);
   const isTooLong = draftText.length > MAX_REQUEST_LENGTH;
@@ -159,6 +163,24 @@ export function OriginalPane({
               analysing.
             </div>
           )}
+
+          <div className="ai-toggle-box">
+            <label className="ai-toggle-label">
+              <input
+                type="checkbox"
+                checked={aiAssistEnabled}
+                onChange={(e) => onToggleAiAssist(e.target.checked)}
+              />
+              <span>Optional AI assist (off by default)</span>
+            </label>
+            {aiAssistEnabled && (
+              <p className="ai-privacy-notice">
+                When enabled, your request text is sent to the configured AI provider via{' '}
+                <code>/api/analyse</code>. All suggestions are still checked by the quote
+                verifier.
+              </p>
+            )}
+          </div>
 
           <div style={{ marginTop: '1rem' }}>
             <button

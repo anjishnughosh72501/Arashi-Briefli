@@ -17,6 +17,7 @@ interface AnalysisPaneProps {
   questions: Question[];
   isLoading?: boolean;
   errorMessage?: string | null;
+  aiNotice?: string | null;
   selectedItemId: string | null;
   onSelectItem: (itemId: string) => void;
   onChangeBrief: (updated: GeneratedBrief) => void;
@@ -36,6 +37,7 @@ export function AnalysisPane({
   questions,
   isLoading = false,
   errorMessage = null,
+  aiNotice = null,
   selectedItemId,
   onSelectItem,
   onChangeBrief,
@@ -89,9 +91,16 @@ export function AnalysisPane({
                           >
                             <div className="item-card-top">
                               <span className="item-title">{item.title}</span>
-                              {item.priority ? (
-                                <span className="status-badge">P{item.priority}</span>
-                              ) : null}
+                              <div className="header-actions">
+                                {item.source === 'ai' && (
+                                  <span className="status-badge ai-badge">
+                                    AI-suggested
+                                  </span>
+                                )}
+                                {item.priority ? (
+                                  <span className="status-badge">P{item.priority}</span>
+                                ) : null}
+                              </div>
                             </div>
                             <div className="item-quote">“{item.evidence!.text}”</div>
                             {item.reason ? (
@@ -102,9 +111,16 @@ export function AnalysisPane({
                           <div className="item-card">
                             <div className="item-card-top">
                               <span className="item-title">{item.title}</span>
-                              {item.priority ? (
-                                <span className="status-badge">P{item.priority}</span>
-                              ) : null}
+                              <div className="header-actions">
+                                {item.source === 'ai' && (
+                                  <span className="status-badge ai-badge">
+                                    AI-suggested
+                                  </span>
+                                )}
+                                {item.priority ? (
+                                  <span className="status-badge">P{item.priority}</span>
+                                ) : null}
+                              </div>
                             </div>
                             <div className="item-quote">To be confirmed</div>
                           </div>
@@ -185,6 +201,11 @@ export function AnalysisPane({
           </div>
         ) : (
           <>
+            {aiNotice && (
+              <div className="ai-notice-banner" role="status">
+                {aiNotice}
+              </div>
+            )}
             <ReadinessMeter readiness={calculateReadiness(analysis)} />
             {activeTab === 'review' && (
               <div id="panel-review" role="tabpanel" aria-labelledby="tab-review">

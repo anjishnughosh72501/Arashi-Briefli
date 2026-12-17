@@ -3,6 +3,7 @@ import { AnalysisPane } from './components/AnalysisPane';
 import { OriginalPane } from './components/OriginalPane';
 import { ReplyLoopPanel } from './components/ReplyLoopPanel';
 import { analyzeRequest } from './engine/analyze';
+import { fetchAiAssist, mergeAiItems } from './engine/ai';
 import { generateBrief, type GeneratedBrief } from './engine/brief';
 import {
   applyAcceptedProposal,
@@ -29,6 +30,9 @@ export function App() {
   const [isEditing, setIsEditing] = useState<boolean>(true);
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState<string>('');
+  const [aiAssistEnabled, setAiAssistEnabled] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [aiNotice, setAiNotice] = useState<string | null>(null);
 
   // Client reply loop state
   const [replyText, setReplyText] = useState<string>('');
@@ -43,24 +47,37 @@ export function App() {
     }
   }, [draftText]);
 
-  const handleAnalyze = (textToAnalyze = draftText) => {
+  const handleAnalyze = async (textToAnalyze = draftText) => {
     if (!textToAnalyze.trim() || textToAnalyze.length > 8000) return;
-    const result = analyzeRequest(textToAnalyze);
-    setAnalysis(result);
-    setBrief(generateBrief(result));
-    setQuestions(result.questions);
+    const baseResult = analyzeRequest(textToAnalyze);
+    setAnalysis(baseResult);
+    setBrief(generateBrief(baseResult));
+    setQuestions(baseResult.questions);
     setIsEditing(false);
     setSelectedItemId(null);
     setProposals([]);
     setVersionHistory([]);
+    setAiNotice(null);
     setAnnouncement(
-      `Analysis complete: ${result.items.filter((i) => i.status === 'confirmed').length} confirmed, ${result.items.filter((i) => i.status === 'unclear').length} unclear, ${result.items.filter((i) => i.status === 'missing').length} missing.`
+      `Analysis complete: ${baseResult.items.filter((i) => i.status === 'confirmed').length} confirmed, ${baseResult.items.filter((i) => i.status === 'unclear').length} unclear, ${baseResult.items.filter((i) => i.status === 'missing').length} missing.`
     );
+
+    if (aiAssistEnabled) {
+      setIsLoading(true);
+      const aiRes = await fetchAiAssist(textToAnalyze);
+      setIsLoading(false);
+      if (aiRes.notice) setAiNotice(aiRes.notice);
+      if (aiRes.items.length > 0) {
+        const merged = mergeAiItems(baseResult, aiRes.items);
+        setAnalysis(merged);
+        setBrief(generateBrief(merged));
+      }
+    }
   };
 
   const handleTryExample = () => {
     setDraftText(EXAMPLE_REQUEST);
-    handleAnalyze(EXAMPLE_REQUEST);
+    void handleAnalyze(EXAMPLE_REQUEST);
   };
 
   const handleClear = () => {
@@ -73,6 +90,7 @@ export function App() {
     setReplyText('');
     setProposals([]);
     setVersionHistory([]);
+    setAiNotice(null);
     setAnnouncement('Draft cleared.');
     try {
       localStorage.removeItem(STORAGE_KEY);
@@ -128,11 +146,13 @@ export function App() {
             onDraftChange={setDraftText}
             analysis={analysis}
             isEditing={isEditing}
-            onAnalyze={() => handleAnalyze()}
+            onAnalyze={() => void handleAnalyze()}
             onEditRequest={() => setIsEditing(true)}
             onTryExample={handleTryExample}
             onClear={handleClear}
             selectedItemId={selectedItemId}
+            aiAssistEnabled={aiAssistEnabled}
+            onToggleAiAssist={setAiAssistEnabled}
           />
         </div>
         <div className="right-column">
@@ -140,6 +160,8 @@ export function App() {
             analysis={analysis}
             brief={brief}
             questions={questions}
+            isLoading={isLoading}
+            aiNotice={aiNotice}
             selectedItemId={selectedItemId}
             onSelectItem={(id) => setSelectedItemId(id)}
             onChangeBrief={setBrief}
