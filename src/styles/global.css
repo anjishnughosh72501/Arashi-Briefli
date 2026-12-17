@@ -534,3 +534,136 @@ h4 {
 .priority-badge--p3 {
   background: var(--accent-yellow);
 }
+
+/* Phase 4: Right Column, Readiness Meter, Reply Loop & Print Styles */
+.right-column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.readiness-card {
+  background: var(--bg-canvas);
+  border: var(--border);
+  padding: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.readiness-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.readiness-score-group {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.readiness-percentage {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.readiness-label {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.readiness-bar-track {
+  height: 16px;
+  background: var(--bg-surface);
+  border: var(--border);
+  overflow: hidden;
+}
+
+.readiness-bar-fill {
+  height: 100%;
+  background: var(--accent-yellow);
+  border-right: var(--border);
+  transition: width 150ms ease;
+}
+
+.readiness-bar-fill--ready {
+  background: var(--status-confirmed);
+}
+
+.readiness-formula {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  margin: var(--space-2) 0 0;
+}
+
+.reply-loop-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.reply-loop-subtitle {
+  margin: 0.25rem 0 0;
+  font-size: 0.875rem;
+  color: var(--ink-muted);
+}
+
+.reply-loop-body {
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: var(--border);
+}
+
+.reply-proposals,
+.version-history {
+  margin-top: var(--space-4);
+}
+
+.version-item {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  background: var(--bg-subtle);
+  border: var(--border);
+  padding: var(--space-2) var(--space-3);
+}
+
+@media print {
+  body {
+    background: #ffffff;
+  }
+
+  .no-print,
+  .tab-list,
+  .header-actions,
+  .btn,
+  .panel-header {
+    display: none !important;
+  }
+
+  .workspace {
+    display: block;
+    padding: 0;
+  }
+
+  .panel,
+  .brief-section-card,
+  .readiness-card {
+    box-shadow: none;
+    border-width: 1px;
+  }
+
+  .brief-textarea,
+  .checklist-input {
+    border: none;
+    background: transparent;
+    padding: 0;
+  }
+}

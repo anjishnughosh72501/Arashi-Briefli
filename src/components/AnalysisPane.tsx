@@ -1,8 +1,10 @@
 import { useState, type KeyboardEvent } from 'react';
 import type { GeneratedBrief } from '../engine/brief';
+import { calculateReadiness } from '../engine/readiness';
 import type { Analysis, Item, Question, Status } from '../engine/types';
 import { BriefTab } from './BriefTab';
 import { QuestionsTab } from './QuestionsTab';
+import { ReadinessMeter } from './ReadinessMeter';
 import { StatusBadge } from './StatusBadge';
 
 type TabId = 'review' | 'brief' | 'questions';
@@ -183,6 +185,7 @@ export function AnalysisPane({
           </div>
         ) : (
           <>
+            <ReadinessMeter readiness={calculateReadiness(analysis)} />
             {activeTab === 'review' && (
               <div id="panel-review" role="tabpanel" aria-labelledby="tab-review">
                 {renderReview(analysis)}

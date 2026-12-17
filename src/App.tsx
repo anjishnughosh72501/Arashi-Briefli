@@ -1,8 +1,15 @@
 import { useEffect, useState } from 'react';
 import { AnalysisPane } from './components/AnalysisPane';
 import { OriginalPane } from './components/OriginalPane';
+import { ReplyLoopPanel } from './components/ReplyLoopPanel';
 import { analyzeRequest } from './engine/analyze';
 import { generateBrief, type GeneratedBrief } from './engine/brief';
+import {
+  applyAcceptedProposal,
+  proposeReplyResolutions,
+  type ReplyProposal,
+  type VersionEntry,
+} from './engine/reply';
 import type { Analysis, Question } from './engine/types';
 
 const STORAGE_KEY = 'briefready_draft_v1';
@@ -23,6 +30,11 @@ export function App() {
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState<string>('');
 
+  // Client reply loop state
+  const [replyText, setReplyText] = useState<string>('');
+  const [proposals, setProposals] = useState<ReplyProposal[]>([]);
+  const [versionHistory, setVersionHistory] = useState<VersionEntry[]>([]);
+
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, draftText);
@@ -39,6 +51,8 @@ export function App() {
     setQuestions(result.questions);
     setIsEditing(false);
     setSelectedItemId(null);
+    setProposals([]);
+    setVersionHistory([]);
     setAnnouncement(
       `Analysis complete: ${result.items.filter((i) => i.status === 'confirmed').length} confirmed, ${result.items.filter((i) => i.status === 'unclear').length} unclear, ${result.items.filter((i) => i.status === 'missing').length} missing.`
     );
@@ -56,6 +70,9 @@ export function App() {
     setQuestions([]);
     setIsEditing(true);
     setSelectedItemId(null);
+    setReplyText('');
+    setProposals([]);
+    setVersionHistory([]);
     setAnnouncement('Draft cleared.');
     try {
       localStorage.removeItem(STORAGE_KEY);
@@ -64,13 +81,37 @@ export function App() {
     }
   };
 
+  const handleFindProposals = () => {
+    if (!analysis || !replyText.trim()) return;
+    const found = proposeReplyResolutions(analysis, replyText);
+    setProposals(found);
+    setAnnouncement(`Found ${found.length} proposed resolution(s) from client reply.`);
+  };
+
+  const handleAcceptProposal = (proposal: ReplyProposal) => {
+    if (!analysis) return;
+    const applied = applyAcceptedProposal(analysis, proposal, replyText);
+    if (!applied) return;
+    setAnalysis(applied.analysis);
+    setBrief(generateBrief(applied.analysis));
+    setQuestions(applied.analysis.questions);
+    setProposals((prev) => prev.filter((p) => p.id !== proposal.id));
+    setVersionHistory((prev) => [applied.versionEntry, ...prev]);
+    setAnnouncement(`Accepted resolution for ${proposal.itemTitle}.`);
+  };
+
+  const handleRejectProposal = (proposalId: string) => {
+    setProposals((prev) => prev.filter((p) => p.id !== proposalId));
+    setAnnouncement('Proposal rejected.');
+  };
+
   return (
     <div className="app-shell">
       <div className="sr-only" aria-live="polite" aria-atomic="true">
         {announcement}
       </div>
 
-      <header className="app-header">
+      <header className="app-header no-print">
         <div className="brand-group">
           <h1 className="brand-title">BriefReady</h1>
           <span className="brand-badge">NO-GUESS SCOPING</span>
@@ -81,27 +122,44 @@ export function App() {
       </header>
 
       <main className="workspace">
-        <OriginalPane
-          draftText={draftText}
-          onDraftChange={setDraftText}
-          analysis={analysis}
-          isEditing={isEditing}
-          onAnalyze={() => handleAnalyze()}
-          onEditRequest={() => setIsEditing(true)}
-          onTryExample={handleTryExample}
-          onClear={handleClear}
-          selectedItemId={selectedItemId}
-        />
-        <AnalysisPane
-          analysis={analysis}
-          brief={brief}
-          questions={questions}
-          selectedItemId={selectedItemId}
-          onSelectItem={(id) => setSelectedItemId(id)}
-          onChangeBrief={setBrief}
-          onChangeQuestions={setQuestions}
-          onAnnounce={setAnnouncement}
-        />
+        <div className="no-print">
+          <OriginalPane
+            draftText={draftText}
+            onDraftChange={setDraftText}
+            analysis={analysis}
+            isEditing={isEditing}
+            onAnalyze={() => handleAnalyze()}
+            onEditRequest={() => setIsEditing(true)}
+            onTryExample={handleTryExample}
+            onClear={handleClear}
+            selectedItemId={selectedItemId}
+          />
+        </div>
+        <div className="right-column">
+          <AnalysisPane
+            analysis={analysis}
+            brief={brief}
+            questions={questions}
+            selectedItemId={selectedItemId}
+            onSelectItem={(id) => setSelectedItemId(id)}
+            onChangeBrief={setBrief}
+            onChangeQuestions={setQuestions}
+            onAnnounce={setAnnouncement}
+          />
+          {analysis && (
+            <div className="no-print">
+              <ReplyLoopPanel
+                replyText={replyText}
+                onReplyTextChange={setReplyText}
+                proposals={proposals}
+                versionHistory={versionHistory}
+                onFindProposals={handleFindProposals}
+                onAcceptProposal={handleAcceptProposal}
+                onRejectProposal={handleRejectProposal}
+              />
+            </div>
+          )}
+        </div>
       </main>
     </div>
   );

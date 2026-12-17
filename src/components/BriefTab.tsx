@@ -64,6 +64,9 @@ export function BriefTab({ brief, onChangeBrief, onAnnounce }: BriefTabProps) {
             className="btn btn-secondary"
             onCopied={onAnnounce}
           />
+          <button type="button" className="btn no-print" onClick={() => window.print()}>
+            Print / Save PDF
+          </button>
         </div>
       </div>
 
