@@ -1715,3 +1715,105 @@ h4 {
   font-size: 0.875rem;
   font-weight: 700;
 }
+
+/* Phase 8: Send-Ready Project Pack Modal & Print / Responsive Polish */
+.pack-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(23, 23, 23, 0.72);
+  z-index: 1000;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: var(--space-5);
+  overflow-y: auto;
+}
+
+.pack-modal {
+  max-width: 920px;
+  width: 100%;
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.pack-modal-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: var(--border);
+}
+
+.pack-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.pack-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.pack-meta-card {
+  border: var(--border);
+  background: var(--bg-canvas);
+  padding: var(--space-3);
+  font-size: 0.9rem;
+}
+
+.pack-section {
+  border: var(--border);
+  padding: var(--space-3);
+  background: var(--bg-surface);
+}
+
+.pack-section h3 {
+  font-size: 1rem;
+  margin-bottom: var(--space-1);
+}
+
+.pack-section p {
+  margin: 0;
+  white-space: pre-wrap;
+  font-size: 0.925rem;
+}
+
+.pack-list {
+  margin: var(--space-1) 0 0;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 720px) {
+  .pack-modal-backdrop {
+    padding: var(--space-2);
+  }
+
+  .pack-meta-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  .pack-modal-backdrop {
+    position: static;
+    background: #ffffff;
+    padding: 0;
+  }
+
+  .pack-modal {
+    max-width: 100%;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+  }
+}

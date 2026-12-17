@@ -6,6 +6,7 @@ interface FreelancerDashboardHeaderProps {
   project: DemoProject;
   onSelectScenario: (scenarioId: string) => void;
   onPublishToClient: () => void;
+  onOpenSendPack: () => void;
   onResetDemo: () => void;
 }
 
@@ -13,6 +14,7 @@ export function FreelancerDashboardHeader({
   project,
   onSelectScenario,
   onPublishToClient,
+  onOpenSendPack,
   onResetDemo,
 }: FreelancerDashboardHeaderProps) {
   const status = deriveProjectStatus(project);
@@ -73,6 +75,15 @@ export function FreelancerDashboardHeader({
             {project.publishedToClient
               ? 'Update Client Portal'
               : 'Publish to Client Portal'}
+          </button>
+
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            disabled={!project.analysis || !project.brief}
+            onClick={onOpenSendPack}
+          >
+            Send-ready pack
           </button>
 
           <button

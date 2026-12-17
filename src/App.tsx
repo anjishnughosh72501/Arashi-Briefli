@@ -9,6 +9,7 @@ import { NotFoundView } from './components/NotFoundView';
 import { OriginalPane } from './components/OriginalPane';
 import { QualityReviewPanel } from './components/QualityReviewPanel';
 import { ReplyLoopPanel } from './components/ReplyLoopPanel';
+import { SendReadyPackModal } from './components/SendReadyPackModal';
 import {
   addActivityEntry,
   addFeedback,
@@ -69,6 +70,7 @@ export function App() {
   const [proposals, setProposals] = useState<ReplyProposal[]>([]);
   const [hasSearchedReplies, setHasSearchedReplies] = useState<boolean>(false);
   const [reviewReport, setReviewReport] = useState<BriefReviewReport | null>(null);
+  const [showSendPack, setShowSendPack] = useState<boolean>(false);
   const [statusBanner, setStatusBanner] = useState<string | null>(null);
 
   const notify = (msg: string) => {
@@ -418,9 +420,10 @@ export function App() {
             project={project}
             onSelectScenario={handleSelectScenario}
             onPublishToClient={handlePublishToClient}
+            onOpenSendPack={() => setShowSendPack(true)}
             onResetDemo={handleResetDemo}
           />
-          <main className="workspace">
+          <main className={`workspace${showSendPack ? ' no-print' : ''}`}>
             <div className="no-print">
               <OriginalPane
                 draftText={project.originalRequest}
@@ -507,6 +510,15 @@ export function App() {
 
       {route === 'not-found' && (
         <NotFoundView pathname={pathname} onNavigate={navigateTo} />
+      )}
+
+      {showSendPack && (
+        <SendReadyPackModal
+          project={project}
+          reviewReport={reviewReport}
+          onClose={() => setShowSendPack(false)}
+          onAnnounce={notify}
+        />
       )}
 
       <footer className="site-footer no-print">
