@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AnalysisPane } from './components/AnalysisPane';
+import { DemoRoleSelector } from './components/DemoRoleSelector';
+import { LandingPage } from './components/LandingPage';
 import { NotFoundView } from './components/NotFoundView';
 import { OriginalPane } from './components/OriginalPane';
 import { ReplyLoopPanel } from './components/ReplyLoopPanel';
@@ -170,10 +172,25 @@ export function App() {
             </span>
             <span className="brand-title">Briefli</span>
           </button>
-          <span className="brand-badge">FROM VAGUE REQUESTS TO CLEAR AGREEMENTS</span>
+          {isDemoRoute && (
+            <span className="brand-badge">FROM VAGUE REQUESTS TO CLEAR AGREEMENTS</span>
+          )}
         </div>
 
         <nav className="header-nav" aria-label="Primary navigation">
+          {route === 'landing' && (
+            <>
+              <a className="nav-link" href="#how-it-works">
+                How it works
+              </a>
+              <a className="nav-link" href="#features">
+                Features
+              </a>
+              <a className="nav-link" href="#about">
+                About
+              </a>
+            </>
+          )}
           {route === 'freelancer' && (
             <span className="role-pill role-pill--freelancer">ROLE: FREELANCER</span>
           )}
@@ -218,67 +235,16 @@ export function App() {
         </div>
       )}
 
-      {route === 'landing' && (
-        <main className="shell-container">
-          <section className="panel" aria-labelledby="landing-placeholder-title">
-            <span className="brand-badge">BRIEFLI</span>
-            <h1
-              id="landing-placeholder-title"
-              style={{ marginTop: '0.75rem', fontSize: '2rem' }}
-            >
-              STOP GUESSING WHAT YOUR CLIENT MEANS.
-            </h1>
-            <p style={{ maxWidth: '640px', color: 'var(--ink-muted)' }}>
-              Turn vague project requests into structured briefs, verified requirements
-              and questions worth asking before you quote.
-            </p>
-            <div className="not-found-actions" style={{ marginTop: '1rem' }}>
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => navigateTo(ROUTES.demo)}
-              >
-                Get started — it&apos;s free
-              </button>
-              <button
-                type="button"
-                className="btn btn-secondary"
-                onClick={() => navigateTo(ROUTES.freelancer)}
-              >
-                Open Freelancer workspace
-              </button>
-            </div>
-          </section>
-        </main>
-      )}
+      {route === 'landing' && <LandingPage onNavigate={navigateTo} />}
 
       {route === 'demo' && (
-        <main className="shell-container">
-          <section className="panel" aria-labelledby="demo-selector-placeholder">
-            <h1 id="demo-selector-placeholder" style={{ fontSize: '1.75rem' }}>
-              Welcome to Briefli.
-            </h1>
-            <p style={{ color: 'var(--ink-muted)' }}>
-              Choose how you&apos;d like to experience the project.
-            </p>
-            <div className="not-found-actions" style={{ marginTop: '1rem' }}>
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => navigateTo(ROUTES.freelancer)}
-              >
-                LOGIN AS FREELANCER
-              </button>
-              <button
-                type="button"
-                className="btn btn-secondary"
-                onClick={() => navigateTo(ROUTES.client)}
-              >
-                LOGIN AS CLIENT
-              </button>
-            </div>
-          </section>
-        </main>
+        <DemoRoleSelector
+          onNavigate={navigateTo}
+          onResetDemo={() => {
+            handleClear();
+            setAnnouncement('Demo state reset.');
+          }}
+        />
       )}
 
       {route === 'freelancer' && (
@@ -360,13 +326,29 @@ export function App() {
       )}
 
       <footer className="site-footer no-print">
-        <div className="site-footer-inner">
+        <div className="site-footer-grid">
           <div>
-            <strong>Briefli</strong> — From vague requests to clear agreements.
+            <div className="site-footer-title">Briefli</div>
+            <p style={{ margin: 0 }}>
+              From vague requests to clear agreements. Evidence-backed project scoping for
+              freelancers and clients.
+            </p>
           </div>
           <div>
-            Demonstration environment · Local browser state only · Drafting aid, not legal
-            advice.
+            <div className="site-footer-title">Privacy &amp; Demo Disclaimer</div>
+            <p style={{ margin: 0 }}>
+              Demonstration environment — no real accounts or server-side project storage.
+              Project data stays in your browser&apos;s localStorage. Optional AI assist
+              is off by default.
+            </p>
+          </div>
+          <div>
+            <div className="site-footer-title">Limitations &amp; Notice</div>
+            <p style={{ margin: 0 }}>
+              English-first analysis rules. Drafting aid, not a contract or legal advice.
+              <br />
+              &copy; 2026 Briefli.
+            </p>
           </div>
         </div>
       </footer>
