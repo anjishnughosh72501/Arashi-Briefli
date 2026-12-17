@@ -1,0 +1,137 @@
+import {
+  renderBriefMarkdown,
+  renderBriefPlainText,
+  TBC,
+  type ChecklistEntry,
+  type GeneratedBrief,
+} from '../engine/brief';
+import { CopyButton } from './CopyButton';
+
+interface BriefTabProps {
+  brief: GeneratedBrief;
+  onChangeBrief: (updated: GeneratedBrief) => void;
+  onAnnounce: (message: string) => void;
+}
+
+export function BriefTab({ brief, onChangeBrief, onAnnounce }: BriefTabProps) {
+  const handleSectionChange = (sectionId: string, newContent: string) => {
+    onChangeBrief({
+      ...brief,
+      sections: brief.sections.map((s) =>
+        s.id === sectionId ? { ...s, content: newContent } : s
+      ),
+    });
+  };
+
+  const handleChecklistToggle = (entryId: string) => {
+    onChangeBrief({
+      ...brief,
+      checklist: brief.checklist.map((c) =>
+        c.id === entryId ? { ...c, checked: !c.checked } : c
+      ),
+    });
+  };
+
+  const handleChecklistLabelChange = (entryId: string, newLabel: string) => {
+    onChangeBrief({
+      ...brief,
+      checklist: brief.checklist.map((c) =>
+        c.id === entryId ? { ...c, label: newLabel } : c
+      ),
+    });
+  };
+
+  const checklistText = (entries: ChecklistEntry[]) =>
+    entries.map((e) => `- [${e.checked ? 'x' : ' '}] ${e.label}`).join('\n');
+
+  const markdownOutput = renderBriefMarkdown(brief);
+  const plainTextOutput = renderBriefPlainText(brief);
+
+  return (
+    <div className="brief-workspace">
+      <div className="brief-banner">
+        <p className="brief-header-line">{brief.header}</p>
+        <div className="header-actions">
+          <CopyButton
+            text={markdownOutput}
+            label="Copy Markdown"
+            className="btn btn-primary"
+            onCopied={onAnnounce}
+          />
+          <CopyButton
+            text={plainTextOutput}
+            label="Copy Plain Text"
+            className="btn btn-secondary"
+            onCopied={onAnnounce}
+          />
+        </div>
+      </div>
+
+      <div className="brief-sections">
+        {brief.sections.map((section) => (
+          <div key={section.id} className="brief-section-card">
+            <div className="brief-section-top">
+              <label htmlFor={`brief-${section.id}`} className="brief-section-title">
+                {section.title}
+              </label>
+              <CopyButton
+                text={`${section.title}\n${section.content}`}
+                label="Copy"
+                className="btn btn-sm"
+                onCopied={onAnnounce}
+              />
+            </div>
+            <textarea
+              id={`brief-${section.id}`}
+              className="brief-textarea"
+              rows={Math.max(2, section.content.split('\n').length)}
+              value={section.content}
+              placeholder={TBC}
+              onChange={(e) => handleSectionChange(section.id, e.target.value)}
+            />
+          </div>
+        ))}
+      </div>
+
+      <div className="brief-section-card">
+        <div className="brief-section-top">
+          <h3 className="brief-section-title">Deliverables Checklist</h3>
+          <CopyButton
+            text={checklistText(brief.checklist)}
+            label="Copy checklist"
+            className="btn btn-sm"
+            onCopied={onAnnounce}
+          />
+        </div>
+
+        {brief.checklist.length === 0 ? (
+          <p className="empty-state">{TBC}</p>
+        ) : (
+          <ul className="checklist-list">
+            {brief.checklist.map((entry) => (
+              <li key={entry.id} className="checklist-item">
+                <input
+                  id={`chk-box-${entry.id}`}
+                  type="checkbox"
+                  className="checklist-checkbox"
+                  checked={entry.checked}
+                  onChange={() => handleChecklistToggle(entry.id)}
+                  aria-label={`Toggle checklist item: ${entry.label}`}
+                />
+                <input
+                  type="text"
+                  className="checklist-input"
+                  value={entry.label}
+                  onChange={(e) => handleChecklistLabelChange(entry.id, e.target.value)}
+                  aria-label="Edit checklist item text"
+                />
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <p className="brief-footer-line">{brief.footer}</p>
+    </div>
+  );
+}
