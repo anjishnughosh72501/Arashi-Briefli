@@ -1596,3 +1596,68 @@ h4 {
   padding-top: var(--space-3);
   border-top: var(--border);
 }
+
+/* Phase 6: Briefli Quality Review */
+.qa-body {
+  margin-top: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.qa-score-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--bg-canvas);
+  border: var(--border);
+}
+
+.qa-score-main {
+  font-family: var(--font-display);
+  font-size: 1rem;
+}
+
+.qa-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.qa-formula-note {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+.qa-finding-explanation {
+  margin: var(--space-2) 0 0;
+  font-size: 0.9rem;
+}
+
+.qa-finding-actions {
+  margin-top: var(--space-2);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.qa-recommendation {
+  margin-top: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--bg-canvas);
+  border: var(--border);
+  font-size: 0.875rem;
+}
+
+.qa-disclaimer {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--ink-muted);
+  border-top: var(--border);
+  padding-top: var(--space-2);
+}

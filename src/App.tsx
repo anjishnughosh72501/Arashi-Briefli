@@ -7,6 +7,7 @@ import { FreelancerDashboardHeader } from './components/FreelancerDashboardHeade
 import { LandingPage } from './components/LandingPage';
 import { NotFoundView } from './components/NotFoundView';
 import { OriginalPane } from './components/OriginalPane';
+import { QualityReviewPanel } from './components/QualityReviewPanel';
 import { ReplyLoopPanel } from './components/ReplyLoopPanel';
 import {
   addActivityEntry,
@@ -19,6 +20,7 @@ import {
   updateProject,
 } from './demo/demoStore';
 import { getScenarioById } from './demo/scenarios';
+import { runBriefQualityReview, type BriefReviewReport } from './demo/reviewEngine';
 import type { DemoFeedback, DemoReply, DemoStoreState } from './demo/types';
 import { analyzeRequest } from './engine/analyze';
 import { fetchAiAssist, mergeAiItems } from './engine/ai';
@@ -65,6 +67,7 @@ export function App() {
   // Client reply loop state
   const [replyText, setReplyText] = useState<string>('');
   const [proposals, setProposals] = useState<ReplyProposal[]>([]);
+  const [reviewReport, setReviewReport] = useState<BriefReviewReport | null>(null);
 
   const handleDraftChange = (text: string) => {
     const updated = updateProject(project, { originalRequest: text });
@@ -90,6 +93,7 @@ export function App() {
     setIsEditing(false);
     setSelectedItemId(null);
     setProposals([]);
+    setReviewReport(null);
     setAiNotice(null);
     setAnnouncement(
       `Analysis complete: ${baseResult.items.filter((i) => i.status === 'confirmed').length} confirmed, ${baseResult.items.filter((i) => i.status === 'unclear').length} unclear, ${baseResult.items.filter((i) => i.status === 'missing').length} missing.`
@@ -138,6 +142,7 @@ export function App() {
     setSelectedItemId(null);
     setReplyText('');
     setProposals([]);
+    setReviewReport(null);
     setAiNotice(null);
     setAnnouncement('Draft cleared.');
   };
@@ -149,6 +154,7 @@ export function App() {
     setSelectedItemId(null);
     setReplyText('');
     setProposals([]);
+    setReviewReport(null);
     setAiNotice(null);
     setAnnouncement(`Loaded scenario: ${nextState.project.name}.`);
   };
@@ -160,6 +166,7 @@ export function App() {
     setSelectedItemId(null);
     setReplyText('');
     setProposals([]);
+    setReviewReport(null);
     setAiNotice(null);
     setAnnouncement('Demo reset to initial scenario state.');
   };
@@ -254,6 +261,19 @@ export function App() {
         `Checked client feedback and found ${found.length} proposed resolution(s).`
       );
     }
+  };
+
+  const handleRunQualityReview = () => {
+    if (!project.analysis) return;
+    const report = runBriefQualityReview(
+      project.analysis,
+      project.brief,
+      project.replies.map((r) => r.text)
+    );
+    setReviewReport(report);
+    setAnnouncement(
+      `Quality review complete: ${report.passCount} of ${report.findings.length} checks passed.`
+    );
   };
 
   const isDemoRoute = route === 'demo' || route === 'freelancer' || route === 'client';
@@ -398,19 +418,31 @@ export function App() {
                 publishedToClient={project.publishedToClient}
               />
               {project.analysis && (
-                <div className="no-print">
-                  <ReplyLoopPanel
-                    replyText={replyText}
-                    onReplyTextChange={setReplyText}
-                    incomingReplies={project.replies}
-                    onLoadIncomingReply={handleLoadIncomingReply}
-                    proposals={proposals}
-                    versionHistory={project.versionHistory}
-                    onFindProposals={handleFindProposals}
-                    onAcceptProposal={handleAcceptProposal}
-                    onRejectProposal={handleRejectProposal}
-                  />
-                </div>
+                <>
+                  <div className="no-print">
+                    <QualityReviewPanel
+                      report={reviewReport}
+                      onRunReview={handleRunQualityReview}
+                      onJumpToItem={(id) => {
+                        setSelectedItemId(id);
+                        setAnnouncement('Jumped to related item.');
+                      }}
+                    />
+                  </div>
+                  <div className="no-print">
+                    <ReplyLoopPanel
+                      replyText={replyText}
+                      onReplyTextChange={setReplyText}
+                      incomingReplies={project.replies}
+                      onLoadIncomingReply={handleLoadIncomingReply}
+                      proposals={proposals}
+                      versionHistory={project.versionHistory}
+                      onFindProposals={handleFindProposals}
+                      onAcceptProposal={handleAcceptProposal}
+                      onRejectProposal={handleRejectProposal}
+                    />
+                  </div>
+                </>
               )}
               <div className="no-print">
                 <ClientFeedbackPanel
