@@ -1,0 +1,77 @@
+import type { GeneratedBrief } from '../engine/brief';
+import type { VersionEntry } from '../engine/reply';
+import type { Analysis, Question } from '../engine/types';
+
+export type DemoRole = 'freelancer' | 'client';
+
+export interface DemoReply {
+  id: string;
+  text: string;
+  createdAt: string;
+  status: 'pending' | 'reviewed';
+}
+
+export interface DemoFeedback {
+  id: string;
+  type: 'approved' | 'changes_requested' | 'comment';
+  text: string;
+  createdAt: string;
+  isSimulated?: boolean;
+}
+
+export interface DemoActivityEntry {
+  id: string;
+  actor: 'freelancer' | 'client' | 'system';
+  summary: string;
+  createdAt: string;
+}
+
+export interface DemoProject {
+  id: string;
+  scenarioId: string;
+  name: string;
+  clientName: string;
+  freelancerName: string;
+  originalRequest: string;
+  analysis: Analysis | null;
+  brief: GeneratedBrief | null;
+  questions: Question[];
+  publishedToClient: boolean;
+  publishedQuestionsMessage?: string;
+  replies: DemoReply[];
+  feedback: DemoFeedback[];
+  versionHistory: VersionEntry[];
+  activityLog: DemoActivityEntry[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface DemoScenarioReplies {
+  complete: string;
+  partial: string;
+  changeRequest: string;
+}
+
+export interface DemoScenarioFeedbackFixture {
+  id: string;
+  label: string;
+  type: DemoFeedback['type'];
+  text: string;
+}
+
+export interface DemoScenario {
+  id: string;
+  label: string;
+  projectName: string;
+  clientName: string;
+  freelancerName: string;
+  originalRequest: string;
+  replies: DemoScenarioReplies;
+  feedbackFixtures: DemoScenarioFeedbackFixture[];
+}
+
+export interface DemoStoreState {
+  project: DemoProject;
+  storageAvailable: boolean;
+  loadError: string | null;
+}
