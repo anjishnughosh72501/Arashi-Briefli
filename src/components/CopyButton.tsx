@@ -24,10 +24,18 @@ export function CopyButton({
   }, [copied]);
 
   const handleCopy = async () => {
+    let success = false;
     try {
       if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
         await navigator.clipboard.writeText(text);
-      } else {
+        success = true;
+      }
+    } catch {
+      success = false;
+    }
+
+    if (!success) {
+      try {
         const el = document.createElement('textarea');
         el.value = text;
         el.setAttribute('readonly', '');
@@ -35,12 +43,17 @@ export function CopyButton({
         el.style.left = '-9999px';
         document.body.appendChild(el);
         el.select();
-        document.execCommand('copy');
+        success = document.execCommand('copy');
         document.body.removeChild(el);
+      } catch {
+        success = false;
       }
+    }
+
+    if (success) {
       setCopied(true);
       onCopied?.(`${label} copied to clipboard.`);
-    } catch {
+    } else {
       onCopied?.('Could not copy to clipboard.');
     }
   };
