@@ -1,13 +1,25 @@
-import { useState } from 'react';
-import type { Analysis, Item, Status } from '../engine/types';
+import { useState, type KeyboardEvent } from 'react';
+import type { GeneratedBrief } from '../engine/brief';
+import type { Analysis, Item, Question, Status } from '../engine/types';
+import { BriefTab } from './BriefTab';
+import { QuestionsTab } from './QuestionsTab';
 import { StatusBadge } from './StatusBadge';
 
 type TabId = 'review' | 'brief' | 'questions';
 
+const TAB_ORDER: TabId[] = ['review', 'brief', 'questions'];
+
 interface AnalysisPaneProps {
   analysis: Analysis | null;
+  brief: GeneratedBrief | null;
+  questions: Question[];
+  isLoading?: boolean;
+  errorMessage?: string | null;
   selectedItemId: string | null;
   onSelectItem: (itemId: string) => void;
+  onChangeBrief: (updated: GeneratedBrief) => void;
+  onChangeQuestions: (updated: Question[]) => void;
+  onAnnounce: (message: string) => void;
 }
 
 const STATUS_GROUPS: Array<{ status: Status; heading: string }> = [
@@ -18,10 +30,30 @@ const STATUS_GROUPS: Array<{ status: Status; heading: string }> = [
 
 export function AnalysisPane({
   analysis,
+  brief,
+  questions,
+  isLoading = false,
+  errorMessage = null,
   selectedItemId,
   onSelectItem,
+  onChangeBrief,
+  onChangeQuestions,
+  onAnnounce,
 }: AnalysisPaneProps) {
   const [activeTab, setActiveTab] = useState<TabId>('review');
+
+  const handleTabKeyDown = (e: KeyboardEvent<HTMLButtonElement>, current: TabId) => {
+    const idx = TAB_ORDER.indexOf(current);
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      const next = TAB_ORDER[(idx + 1) % TAB_ORDER.length]!;
+      setActiveTab(next);
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      const prev = TAB_ORDER[(idx - 1 + TAB_ORDER.length) % TAB_ORDER.length]!;
+      setActiveTab(prev);
+    }
+  };
 
   const renderReview = (data: Analysis) => {
     return (
@@ -44,27 +76,37 @@ export function AnalysisPane({
                     const hasQuote = item.evidence !== null;
                     const isSelected = item.id === selectedItemId;
                     return (
-                      <li
-                        key={item.id}
-                        className={`item-card${hasQuote ? ' item-card--clickable' : ''}${
-                          isSelected ? ' item-card--selected' : ''
-                        }`}
-                        onClick={hasQuote ? () => onSelectItem(item.id) : undefined}
-                      >
-                        <div className="item-card-top">
-                          <span className="item-title">{item.title}</span>
-                          {item.priority ? (
-                            <span className="status-badge">P{item.priority}</span>
-                          ) : null}
-                        </div>
-                        {item.evidence ? (
-                          <div className="item-quote">“{item.evidence.text}”</div>
+                      <li key={item.id}>
+                        {hasQuote ? (
+                          <button
+                            type="button"
+                            className={`item-card item-card--clickable item-card-btn${
+                              isSelected ? ' item-card--selected' : ''
+                            }`}
+                            onClick={() => onSelectItem(item.id)}
+                          >
+                            <div className="item-card-top">
+                              <span className="item-title">{item.title}</span>
+                              {item.priority ? (
+                                <span className="status-badge">P{item.priority}</span>
+                              ) : null}
+                            </div>
+                            <div className="item-quote">“{item.evidence!.text}”</div>
+                            {item.reason ? (
+                              <p className="item-reason">{item.reason}</p>
+                            ) : null}
+                          </button>
                         ) : (
-                          <div className="item-quote">To be confirmed</div>
+                          <div className="item-card">
+                            <div className="item-card-top">
+                              <span className="item-title">{item.title}</span>
+                              {item.priority ? (
+                                <span className="status-badge">P{item.priority}</span>
+                              ) : null}
+                            </div>
+                            <div className="item-quote">To be confirmed</div>
+                          </div>
                         )}
-                        {item.reason ? (
-                          <p className="item-reason">{item.reason}</p>
-                        ) : null}
                       </li>
                     );
                   })}
@@ -73,41 +115,6 @@ export function AnalysisPane({
             </div>
           );
         })}
-      </div>
-    );
-  };
-
-  const renderBriefPlaceholder = (data: Analysis) => {
-    const confirmed = data.items.filter((i) => i.status === 'confirmed');
-    return (
-      <div className="empty-state">
-        <p>
-          <strong>Draft built from confirmed details only.</strong>
-        </p>
-        <p>
-          Confirmed items: {confirmed.length}. Full brief and checklist generation with
-          inline editing will be completed in Phase 2 &amp; Phase 3.
-        </p>
-      </div>
-    );
-  };
-
-  const renderQuestionsPlaceholder = (data: Analysis) => {
-    return (
-      <div>
-        <p className="field-label">
-          Prioritised client questions ({data.questions.length})
-        </p>
-        <ul className="item-list">
-          {data.questions.map((q) => (
-            <li key={q.id} className="item-card">
-              <div className="item-card-top">
-                <span className="status-badge">P{q.priority}</span>
-              </div>
-              <p style={{ margin: 0 }}>{q.text}</p>
-            </li>
-          ))}
-        </ul>
       </div>
     );
   };
@@ -122,36 +129,53 @@ export function AnalysisPane({
 
       <div className="tab-list" role="tablist" aria-label="Analysis views">
         <button
+          id="tab-review"
           type="button"
           role="tab"
           aria-selected={activeTab === 'review'}
+          aria-controls="panel-review"
           className="tab-btn"
           onClick={() => setActiveTab('review')}
+          onKeyDown={(e) => handleTabKeyDown(e, 'review')}
         >
           Review
         </button>
         <button
+          id="tab-brief"
           type="button"
           role="tab"
           aria-selected={activeTab === 'brief'}
+          aria-controls="panel-brief"
           className="tab-btn"
           onClick={() => setActiveTab('brief')}
+          onKeyDown={(e) => handleTabKeyDown(e, 'brief')}
         >
           Brief
         </button>
         <button
+          id="tab-questions"
           type="button"
           role="tab"
           aria-selected={activeTab === 'questions'}
+          aria-controls="panel-questions"
           className="tab-btn"
           onClick={() => setActiveTab('questions')}
+          onKeyDown={(e) => handleTabKeyDown(e, 'questions')}
         >
-          Questions
+          Questions ({questions.length})
         </button>
       </div>
 
       <div aria-live="polite">
-        {!analysis ? (
+        {isLoading ? (
+          <div className="empty-state" role="status">
+            Analysing request…
+          </div>
+        ) : errorMessage ? (
+          <div className="alert-banner" role="alert">
+            {errorMessage}
+          </div>
+        ) : !analysis || !brief ? (
           <div className="empty-state">
             Paste a project request on the left and click <strong>Analyse request</strong>{' '}
             (or click <strong>Try an example</strong>) to see Confirmed, Unclear, and
@@ -159,9 +183,29 @@ export function AnalysisPane({
           </div>
         ) : (
           <>
-            {activeTab === 'review' && renderReview(analysis)}
-            {activeTab === 'brief' && renderBriefPlaceholder(analysis)}
-            {activeTab === 'questions' && renderQuestionsPlaceholder(analysis)}
+            {activeTab === 'review' && (
+              <div id="panel-review" role="tabpanel" aria-labelledby="tab-review">
+                {renderReview(analysis)}
+              </div>
+            )}
+            {activeTab === 'brief' && (
+              <div id="panel-brief" role="tabpanel" aria-labelledby="tab-brief">
+                <BriefTab
+                  brief={brief}
+                  onChangeBrief={onChangeBrief}
+                  onAnnounce={onAnnounce}
+                />
+              </div>
+            )}
+            {activeTab === 'questions' && (
+              <div id="panel-questions" role="tabpanel" aria-labelledby="tab-questions">
+                <QuestionsTab
+                  questions={questions}
+                  onChangeQuestions={onChangeQuestions}
+                  onAnnounce={onAnnounce}
+                />
+              </div>
+            )}
           </>
         )}
       </div>
