@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnalysisPane } from './components/AnalysisPane';
+import { ClientFeedbackPanel } from './components/ClientFeedbackPanel';
 import { ClientPortal } from './components/ClientPortal';
 import { DemoRoleSelector } from './components/DemoRoleSelector';
 import { FreelancerDashboardHeader } from './components/FreelancerDashboardHeader';
@@ -18,7 +19,7 @@ import {
   updateProject,
 } from './demo/demoStore';
 import { getScenarioById } from './demo/scenarios';
-import type { DemoFeedback, DemoStoreState } from './demo/types';
+import type { DemoFeedback, DemoReply, DemoStoreState } from './demo/types';
 import { analyzeRequest } from './engine/analyze';
 import { fetchAiAssist, mergeAiItems } from './engine/ai';
 import { generateBrief, type GeneratedBrief } from './engine/brief';
@@ -223,10 +224,36 @@ export function App() {
     setAnnouncement('Client response submitted.');
   };
 
-  const handleClientSubmitFeedback = (type: DemoFeedback['type'], text: string) => {
-    const updated = addFeedback(project, type, text, false);
+  const handleClientSubmitFeedback = (
+    type: DemoFeedback['type'],
+    text: string,
+    isSimulated = false
+  ) => {
+    const updated = addFeedback(project, type, text, isSimulated);
     setDemoState((prev) => ({ ...prev, project: updated }));
     setAnnouncement('Client feedback recorded.');
+  };
+
+  const handleLoadIncomingReply = (reply: DemoReply) => {
+    setReplyText(reply.text);
+    if (project.analysis) {
+      const found = proposeReplyResolutions(project.analysis, reply.text);
+      setProposals(found);
+      setAnnouncement(
+        `Loaded client reply and found ${found.length} proposed resolution(s).`
+      );
+    }
+  };
+
+  const handleUseFeedbackAsReply = (text: string) => {
+    setReplyText(text);
+    if (project.analysis) {
+      const found = proposeReplyResolutions(project.analysis, text);
+      setProposals(found);
+      setAnnouncement(
+        `Checked client feedback and found ${found.length} proposed resolution(s).`
+      );
+    }
   };
 
   const isDemoRoute = route === 'demo' || route === 'freelancer' || route === 'client';
@@ -375,6 +402,8 @@ export function App() {
                   <ReplyLoopPanel
                     replyText={replyText}
                     onReplyTextChange={setReplyText}
+                    incomingReplies={project.replies}
+                    onLoadIncomingReply={handleLoadIncomingReply}
                     proposals={proposals}
                     versionHistory={project.versionHistory}
                     onFindProposals={handleFindProposals}
@@ -383,6 +412,14 @@ export function App() {
                   />
                 </div>
               )}
+              <div className="no-print">
+                <ClientFeedbackPanel
+                  feedback={project.feedback}
+                  onUseFeedbackAsReply={
+                    project.analysis ? handleUseFeedbackAsReply : undefined
+                  }
+                />
+              </div>
             </div>
           </main>
         </div>

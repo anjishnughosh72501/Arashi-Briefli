@@ -1,9 +1,12 @@
 import { useState } from 'react';
+import type { DemoReply } from '../demo/types';
 import type { ReplyProposal, VersionEntry } from '../engine/reply';
 
 interface ReplyLoopPanelProps {
   replyText: string;
   onReplyTextChange: (text: string) => void;
+  incomingReplies?: DemoReply[];
+  onLoadIncomingReply?: (reply: DemoReply) => void;
   proposals: ReplyProposal[];
   versionHistory: VersionEntry[];
   onFindProposals: () => void;
@@ -14,6 +17,8 @@ interface ReplyLoopPanelProps {
 export function ReplyLoopPanel({
   replyText,
   onReplyTextChange,
+  incomingReplies = [],
+  onLoadIncomingReply,
   proposals,
   versionHistory,
   onFindProposals,
@@ -21,16 +26,34 @@ export function ReplyLoopPanel({
   onRejectProposal,
 }: ReplyLoopPanelProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const pendingCount = incomingReplies.filter((r) => r.status === 'pending').length;
+
+  const handleLoadReply = (reply: DemoReply) => {
+    setIsOpen(true);
+    if (onLoadIncomingReply) {
+      onLoadIncomingReply(reply);
+    } else {
+      onReplyTextChange(reply.text);
+    }
+  };
 
   return (
     <section className="panel reply-loop-panel" aria-labelledby="reply-loop-heading">
       <div className="reply-loop-header">
         <div>
-          <h2 id="reply-loop-heading" className="panel-title">
-            Client reply loop
-          </h2>
+          <div className="dashboard-title-row">
+            <h2 id="reply-loop-heading" className="panel-title">
+              Incoming replies &amp; reply loop
+            </h2>
+            {pendingCount > 0 && (
+              <span className="status-badge status-unclear">
+                {pendingCount} pending review
+              </span>
+            )}
+          </div>
           <p className="reply-loop-subtitle">
-            Paste a client reply to propose resolutions (never auto-accepted)
+            Review client responses or paste a reply to propose verified resolutions
+            (never auto-accepted)
           </p>
         </div>
         <button
@@ -43,6 +66,45 @@ export function ReplyLoopPanel({
           {isOpen ? 'Hide reply loop' : 'Paste client reply'}
         </button>
       </div>
+
+      {incomingReplies.length > 0 && (
+        <div className="incoming-replies-box" aria-label="Incoming client replies">
+          <div className="field-label">
+            Incoming client replies ({incomingReplies.length})
+          </div>
+          <ul className="item-list">
+            {incomingReplies.map((reply) => (
+              <li key={reply.id} className="item-card">
+                <div className="item-card-top">
+                  <span
+                    className={`status-badge ${
+                      reply.status === 'pending' ? 'status-unclear' : 'status-confirmed'
+                    }`}
+                  >
+                    {reply.status === 'pending' ? 'Pending review' : 'Reviewed'}
+                  </span>
+                  <span className="feedback-time">
+                    {new Date(reply.createdAt).toLocaleTimeString([], {
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })}
+                  </span>
+                </div>
+                <p className="feedback-body-text">“{reply.text}”</p>
+                <div style={{ marginTop: '0.5rem' }}>
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    onClick={() => handleLoadReply(reply)}
+                  >
+                    Inspect &amp; match resolutions
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {isOpen && (
         <div id="reply-loop-body" className="reply-loop-body">
@@ -78,9 +140,26 @@ export function ReplyLoopPanel({
                   <li key={prop.id} className="item-card">
                     <div className="item-card-top">
                       <span className="item-title">{prop.itemTitle}</span>
-                      <span className="status-badge status-badge--unclear">PROPOSED</span>
+                      <div className="header-actions">
+                        {prop.decisionKey && (
+                          <span className="status-badge status-pill--neutral">
+                            {prop.decisionKey}
+                          </span>
+                        )}
+                        <span className="status-badge status-badge--unclear">
+                          PROPOSED
+                        </span>
+                      </div>
                     </div>
-                    <div className="item-quote">Reply quote: “{prop.evidence.text}”</div>
+                    <div className="item-quote">
+                      Reply quote: “{prop.evidence.text}”{' '}
+                      <span className="offset-tag">
+                        (reply[{prop.evidence.start}:{prop.evidence.end}])
+                      </span>
+                    </div>
+                    <p className="item-reason">
+                      Suggested value: <strong>{prop.proposedDetail}</strong>
+                    </p>
                     <div className="header-actions" style={{ marginTop: '0.75rem' }}>
                       <button
                         type="button"

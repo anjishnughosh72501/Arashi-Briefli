@@ -1510,3 +1510,89 @@ h4 {
     grid-template-columns: 1fr;
   }
 }
+
+/* Phase 5: Response Simulator, Incoming Replies & Client Feedback */
+.incoming-replies-box {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.offset-tag {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+}
+
+.feedback-time {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+}
+
+.feedback-body-text {
+  margin: var(--space-2) 0 0;
+  font-size: 0.9rem;
+}
+
+.simulator-box {
+  margin-top: var(--space-4);
+  padding: var(--space-3);
+  background: var(--bg-canvas);
+  border: var(--border-strong);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.simulator-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.simulator-title {
+  font-size: 1rem;
+}
+
+.simulator-hint {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+}
+
+.simulator-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.simulator-preview {
+  background: var(--bg-surface);
+  border: var(--border);
+  padding: var(--space-2) var(--space-3);
+}
+
+.simulator-preview-text {
+  margin: 0.25rem 0 0;
+  font-size: 0.875rem;
+}
+
+.simulator-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.simulator-feedback-box {
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: var(--border);
+}

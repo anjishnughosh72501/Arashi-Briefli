@@ -1,15 +1,22 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { deriveProjectStatus } from '../demo/projectStatus';
+import { getScenarioById } from '../demo/scenarios';
 import type { DemoFeedback, DemoProject } from '../demo/types';
 import { ROUTES } from '../navigation/routes';
 
 interface ClientPortalProps {
   project: DemoProject;
   onSubmitReply: (text: string) => void;
-  onSubmitFeedback: (type: DemoFeedback['type'], text: string) => void;
+  onSubmitFeedback: (
+    type: DemoFeedback['type'],
+    text: string,
+    isSimulated?: boolean
+  ) => void;
   onNavigate: (path: string) => void;
   onResetDemo: () => void;
 }
+
+type SimulatorPresetKey = 'complete' | 'partial' | 'changeRequest' | 'custom';
 
 export function ClientPortal({
   project,
@@ -18,27 +25,64 @@ export function ClientPortal({
   onNavigate,
   onResetDemo,
 }: ClientPortalProps) {
+  const scenario = getScenarioById(project.scenarioId);
+  const [selectedPreset, setSelectedPreset] = useState<SimulatorPresetKey>('complete');
   const [replyDraft, setReplyDraft] = useState('');
   const [feedbackDraft, setFeedbackDraft] = useState('');
   const [replyConfirmation, setReplyConfirmation] = useState<string | null>(null);
   const [feedbackConfirmation, setFeedbackConfirmation] = useState<string | null>(null);
+  const replyInputRef = useRef<HTMLTextAreaElement | null>(null);
 
   const status = deriveProjectStatus(project);
   const latestActivity = project.activityLog[0];
   const brief = project.brief;
 
-  const handleReplySubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!replyDraft.trim()) return;
-    onSubmitReply(replyDraft.trim());
-    setReplyDraft('');
-    setReplyConfirmation('Your response has been sent to the freelancer for review.');
+  const presetTextMap: Record<Exclude<SimulatorPresetKey, 'custom'>, string> = {
+    complete: scenario.replies.complete,
+    partial: scenario.replies.partial,
+    changeRequest: scenario.replies.changeRequest,
   };
 
-  const handleFeedbackAction = (type: DemoFeedback['type'], defaultText: string) => {
-    const text = feedbackDraft.trim() || defaultText;
-    onSubmitFeedback(type, text);
-    setFeedbackDraft('');
+  const handleUseResponse = () => {
+    if (selectedPreset === 'custom') {
+      setReplyDraft('');
+      replyInputRef.current?.focus();
+      return;
+    }
+    setReplyDraft(presetTextMap[selectedPreset]);
+    setReplyConfirmation(null);
+  };
+
+  const handleEditResponse = () => {
+    if (selectedPreset !== 'custom' && !replyDraft.trim()) {
+      setReplyDraft(presetTextMap[selectedPreset]);
+    }
+    replyInputRef.current?.focus();
+  };
+
+  const handleSendResponse = (textToSend?: string) => {
+    const finalText = (textToSend ?? replyDraft).trim();
+    if (!finalText) return;
+    onSubmitReply(finalText);
+    setReplyDraft('');
+    setReplyConfirmation('Response received and queued as pending freelancer review.');
+  };
+
+  const handleReplySubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    handleSendResponse();
+  };
+
+  const handleFeedbackAction = (
+    type: DemoFeedback['type'],
+    defaultText: string,
+    isSimulated = false
+  ) => {
+    const text = isSimulated ? defaultText : feedbackDraft.trim() || defaultText;
+    onSubmitFeedback(type, text, isSimulated);
+    if (!isSimulated) {
+      setFeedbackDraft('');
+    }
     setFeedbackConfirmation(
       'Feedback recorded. Your freelancer will review it in their workspace.'
     );
@@ -167,7 +211,7 @@ export function ClientPortal({
           </section>
         </div>
 
-        {/* Right Column: Questions, Response Form & Review Actions */}
+        {/* Right Column: Questions, Response Simulator & Review Actions */}
         <div className="client-column">
           <section className="panel" aria-labelledby="client-questions-heading">
             <h2 id="client-questions-heading" className="panel-title">
@@ -192,11 +236,98 @@ export function ClientPortal({
               </ol>
             )}
 
+            {/* Try a demo response simulator */}
+            <div className="simulator-box" aria-labelledby="demo-response-title">
+              <div className="simulator-header">
+                <h3 id="demo-response-title" className="simulator-title">
+                  Try a demo response
+                </h3>
+                <span className="status-badge status-pill--yellow">LOCAL FIXTURE</span>
+              </div>
+              <p className="simulator-hint">
+                Select a predefined client reply for this scenario or write your own
+                custom response.
+              </p>
+
+              <div
+                className="simulator-presets"
+                role="group"
+                aria-label="Response presets"
+              >
+                {(
+                  [
+                    ['complete', 'Complete response'],
+                    ['partial', 'Partial response'],
+                    ['changeRequest', 'Change request'],
+                    ['custom', 'Custom response'],
+                  ] as const
+                ).map(([key, label]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    className={`btn btn-sm ${
+                      selectedPreset === key ? 'btn-primary' : 'btn-secondary'
+                    }`}
+                    onClick={() => {
+                      setSelectedPreset(key);
+                      if (key === 'custom') {
+                        setReplyDraft('');
+                      } else {
+                        setReplyDraft(presetTextMap[key]);
+                      }
+                    }}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+
+              {selectedPreset !== 'custom' && (
+                <div className="simulator-preview">
+                  <div className="field-label">Preset preview</div>
+                  <p className="simulator-preview-text">
+                    {presetTextMap[selectedPreset]}
+                  </p>
+                </div>
+              )}
+
+              <div className="simulator-actions">
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={handleUseResponse}
+                >
+                  Use response
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={handleEditResponse}
+                >
+                  Edit response
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  disabled={selectedPreset === 'custom' && !replyDraft.trim()}
+                  onClick={() =>
+                    handleSendResponse(
+                      replyDraft.trim() ||
+                        (selectedPreset !== 'custom' ? presetTextMap[selectedPreset] : '')
+                    )
+                  }
+                >
+                  Send response
+                </button>
+              </div>
+            </div>
+
             <form onSubmit={handleReplySubmit} className="client-reply-form">
               <label htmlFor="client-portal-reply" className="field-label">
                 Your clarification response
               </label>
               <textarea
+                ref={replyInputRef}
                 id="client-portal-reply"
                 className="request-textarea"
                 rows={4}
@@ -292,6 +423,22 @@ export function ClientPortal({
               >
                 Add comment
               </button>
+            </div>
+
+            <div className="simulator-feedback-box">
+              <div className="field-label">Demo simulation feedback presets</div>
+              <div className="client-feedback-buttons">
+                {scenario.feedbackFixtures.map((fix) => (
+                  <button
+                    key={fix.id}
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => handleFeedbackAction(fix.type, fix.text, true)}
+                  >
+                    {fix.label}
+                  </button>
+                ))}
+              </div>
             </div>
 
             {feedbackConfirmation && (
