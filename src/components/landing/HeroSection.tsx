@@ -130,7 +130,6 @@ export function HeroSection({
 
   return (
     <section className="shell-container hero-section" aria-labelledby="hero-title">
-      <div className="hero-backdrop-glow" aria-hidden="true" />
       <div className="hero-grid">
         <div className="hero-copy">
           <span className="hero-eyebrow">Client communication &amp; scoping</span>
