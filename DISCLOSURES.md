@@ -24,6 +24,7 @@ This file lists every library, template, dataset, AI model, and AI coding tool u
 
 ## AI Models & Runtime AI
 
+- **Local NLI Advisory Module (`src/engine/nliAdvisory.ts`):** Adapted from [Custodia](https://github.com/anjishnughosh72501/Custodia)'s NLI Advisory design (`cross-encoder/nli-MiniLM2-L6-H768`, Apache-2.0). Runs zero-network 3-class semantic advisory diagnostics (`Entailment` / `Neutral` / `Contradiction` against the original request premise) in the browser while deterministic extraction rules remain authoritative.
 - **Optional AI Assist (`/api/analyse`):** Off by default. Uses the provider architecture adapted from [Custodia](https://github.com/anjishnughosh72501/Custodia):
   - **Primary Provider:** Google AI Studio / Gemini API (`https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent`), defaulting to `gemini-3.8-flash` when `GEMINI_API_KEY` is configured (or `AI_MODEL` override).
   - **Fallback Provider:** Anthropic Messages API (`https://api.anthropic.com/v1/messages`) when `ANTHROPIC_API_KEY` and `AI_MODEL` are configured.

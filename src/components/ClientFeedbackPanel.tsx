@@ -1,9 +1,14 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import type { DemoFeedback } from '../demo/types';
+import {
+  classifyNliAdvisory,
+  type NliLabel,
+} from '../engine/nliAdvisory';
 import { extractPointers, type PointerCategory, type SavedPointer } from '../engine/pointers';
 import { Badge, type BadgeTone } from './ui/Badge';
 
 interface ClientFeedbackPanelProps {
+  originalRequest?: string;
   feedback: DemoFeedback[];
   savedPointers?: SavedPointer[];
   onUseFeedbackAsReply?: (text: string) => void;
@@ -31,6 +36,18 @@ const POINTER_TONE: Record<PointerCategory, BadgeTone> = {
   risk: 'missing',
 };
 
+const NLI_TONE: Record<NliLabel, BadgeTone> = {
+  entailment: 'confirmed',
+  neutral: 'unclear',
+  contradiction: 'missing',
+};
+
+const NLI_LABEL: Record<NliLabel, string> = {
+  entailment: 'Entailment',
+  neutral: 'Neutral',
+  contradiction: 'Contradiction',
+};
+
 function highlightLivePointers(text: string, pointers: SavedPointer[]): ReactNode {
   if (!text.trim() || pointers.length === 0) return text;
   const sorted = [...pointers].sort((a, b) => a.start - b.start);
@@ -51,6 +68,7 @@ function highlightLivePointers(text: string, pointers: SavedPointer[]): ReactNod
 }
 
 export function ClientFeedbackPanel({
+  originalRequest = '',
   feedback,
   savedPointers = [],
   onUseFeedbackAsReply,
@@ -64,6 +82,11 @@ export function ClientFeedbackPanel({
     if (!liveInput.trim()) return [];
     return extractPointers(liveInput, 'feedback', 'local');
   }, [liveInput]);
+
+  const liveNli = useMemo(() => {
+    if (!liveInput.trim() || !originalRequest.trim()) return null;
+    return classifyNliAdvisory(originalRequest, liveInput);
+  }, [originalRequest, liveInput]);
 
   const handleSaveFeedback = () => {
     const trimmed = liveInput.trim();
@@ -95,6 +118,24 @@ export function ClientFeedbackPanel({
           />
           {liveInput.trim() && (
             <div className="preview-input-box" aria-live="polite">
+              {liveNli && (
+                <div className="nli-advisory-row">
+                  <Badge tone={NLI_TONE[liveNli.predictedLabel]}>
+                    NLI: {NLI_LABEL[liveNli.predictedLabel]}
+                  </Badge>
+                  <span className="nli-scores">
+                    E {(liveNli.entailmentScore * 100).toFixed(0)}% · N{' '}
+                    {(liveNli.neutralScore * 100).toFixed(0)}% · C{' '}
+                    {(liveNli.contradictionScore * 100).toFixed(0)}%
+                  </span>
+                  <span className="nli-model-tag">{liveNli.modelId} (advisory)</span>
+                </div>
+              )}
+              {liveNli && (
+                <p className="item-reason" style={{ marginBottom: 'var(--space-2)' }}>
+                  {liveNli.reason}
+                </p>
+              )}
               <div className="preview-field-label">
                 Live detected pointers ({livePreviewPointers.length})
               </div>

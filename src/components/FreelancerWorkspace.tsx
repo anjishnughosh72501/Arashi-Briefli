@@ -167,6 +167,7 @@ export function FreelancerWorkspace({
           )}
           <div className="no-print">
             <ClientFeedbackPanel
+              originalRequest={project.originalRequest}
               feedback={project.feedback}
               savedPointers={project.savedPointers}
               onUseFeedbackAsReply={
