@@ -3,10 +3,37 @@ import type { Category, DecisionKey, Item, Status } from '../src/engine/types.ts
 
 const MAX_LENGTH = 8000;
 const TIMEOUT_MS = 15000;
+const RATE_LIMIT_MAX = 10;
+const RATE_LIMIT_WINDOW_MS = 60_000;
+const requestLog = new Map<string, number[]>();
 
 interface ApiRequest {
   method?: string;
+  headers?: Record<string, string | string[] | undefined>;
+  socket?: { remoteAddress?: string };
   body?: { text?: unknown };
+}
+
+function getClientIp(req: ApiRequest): string {
+  const forwarded = req.headers?.['x-forwarded-for'];
+  if (typeof forwarded === 'string' && forwarded.trim()) {
+    return forwarded.split(',')[0]?.trim() || 'unknown';
+  }
+  if (Array.isArray(forwarded) && forwarded[0]) {
+    return forwarded[0].split(',')[0]?.trim() || 'unknown';
+  }
+  return req.socket?.remoteAddress || 'unknown';
+}
+
+function isRateLimited(ip: string, now = Date.now()): boolean {
+  const recent = (requestLog.get(ip) ?? []).filter((ts) => now - ts < RATE_LIMIT_WINDOW_MS);
+  if (recent.length >= RATE_LIMIT_MAX) {
+    requestLog.set(ip, recent);
+    return true;
+  }
+  recent.push(now);
+  requestLog.set(ip, recent);
+  return false;
 }
 
 interface ApiResponse {
@@ -108,6 +135,14 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       items: [],
       fallback: true,
       notice: 'AI assist is not configured on this server. Using local rules engine.',
+    });
+    return;
+  }
+
+  const clientIp = getClientIp(req);
+  if (isRateLimited(clientIp)) {
+    res.status(429).json({
+      error: 'Too many AI assist requests. Please wait a minute and try again.',
     });
     return;
   }

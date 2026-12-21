@@ -142,3 +142,65 @@ test('complete Briefli demo workflow: landing, role switch, client simulator, QA
   await page.getByRole('button', { name: 'Confirm reset' }).click();
   await expect(page.getByText('Client feedback (0)')).toBeVisible();
 });
+
+test('live hero demo, theme toggle, mobile menu, dialog focus/Escape, keyboard tabs, reduced motion, and 320px overflow', async ({
+  page,
+}) => {
+  // 1. Live hero demo & theme toggle at 1366px
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto('/');
+
+  const heroInput = page.getByLabel('Try typing a client request');
+  await heroInput.fill('Need an ecommerce shop with Stripe checkout soon.');
+  await expect(page.locator('mark.hero-mark').first()).toBeVisible();
+
+  const themeBtn = page.getByRole('button', { name: /Switch to dark mode/i });
+  await themeBtn.click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.getByRole('button', { name: /Switch to light mode/i }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+
+  // 2. Mobile menu at 390px and no horizontal overflow at 320px
+  await page.setViewportSize({ width: 390, height: 844 });
+  const menuBtn = page.getByRole('button', { name: /navigation menu/i });
+  await expect(menuBtn).toHaveAttribute('aria-expanded', 'false');
+  await menuBtn.click();
+  await expect(menuBtn).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#mobile-nav-drawer')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#mobile-nav-drawer')).toBeHidden();
+
+  await page.setViewportSize({ width: 320, height: 640 });
+  const hasOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth > window.innerWidth
+  );
+  expect(hasOverflow).toBe(false);
+
+  // 3. Reduced motion + keyboard tabs + native Dialog Escape/focus
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto('/demo/freelancer');
+  await page.getByRole('button', { name: 'Try an example' }).click();
+
+  const reviewTab = page.getByRole('tab', { name: 'Review' });
+  await reviewTab.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('tab', { name: 'Brief' })).toHaveAttribute(
+    'aria-selected',
+    'true'
+  );
+  await page.keyboard.press('End');
+  await expect(page.getByRole('tab', { name: /Questions/i })).toHaveAttribute(
+    'aria-selected',
+    'true'
+  );
+  await page.keyboard.press('Home');
+  await expect(reviewTab).toHaveAttribute('aria-selected', 'true');
+
+  const packTrigger = page.getByRole('button', { name: 'Send-ready pack' });
+  await packTrigger.click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+});

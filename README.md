@@ -63,8 +63,9 @@ Briefli provides a **demo role selector** at `/demo` (no real authentication, pa
   - `readiness.ts`: Weighted quote-readiness score and `Ready to quote` gate.
 - `src/demo/` — Local demonstration state and QA:
   - `types.ts`, `scenarios.ts`, `demoStore.ts` (`localStorage` persistence under `briefli_demo_project_v1`, cross-tab `storage` sync, legacy `briefready_draft_v1` migration, in-memory fallback), `projectStatus.ts`, `questionFormat.ts`, and `reviewEngine.ts` (8-check deterministic **Briefli Quality Review**).
-- `src/components/` — Neo-Brutalist React UI (`LandingPage`, `DemoRoleSelector`, `FreelancerDashboardHeader`, `OriginalPane`, `AnalysisPane`, `BriefTab`, `QuestionsTab`, `ReadinessMeter`, `ReplyLoopPanel`, `ClientFeedbackPanel`, `QualityReviewPanel`, `ClientPortal`, `SendReadyPackModal`, `NotFoundView`).
-- `api/analyse.ts` — Optional serverless endpoint for AI-assisted extraction.
+- `src/components/` — Accessible React UI (`ui/`, `layout/`, `landing/`, `FreelancerWorkspace`, `DemoRoleSelector`, `FreelancerDashboardHeader`, `OriginalPane`, `AnalysisPane`, `BriefTab`, `QuestionsTab`, `ReadinessMeter`, `ReplyLoopPanel`, `ClientFeedbackPanel`, `QualityReviewPanel`, `ClientPortal`, `SendReadyPackModal`, `NotFoundView`).
+- `src/hooks/` — `useDemoWorkspace` (local project state & handlers) and `useTheme` (light/dark mode toggle).
+- `api/analyse.ts` — Optional rate-limited serverless endpoint for AI-assisted extraction.
 
 ## Automated Review Explanation
 
