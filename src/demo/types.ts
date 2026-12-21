@@ -1,4 +1,5 @@
 import type { GeneratedBrief } from '../engine/brief';
+import type { SavedPointer } from '../engine/pointers';
 import type { VersionEntry } from '../engine/reply';
 import type { Analysis, Question } from '../engine/types';
 
@@ -40,6 +41,7 @@ export interface DemoProject {
   publishedQuestionsMessage?: string;
   replies: DemoReply[];
   feedback: DemoFeedback[];
+  savedPointers?: SavedPointer[];
   versionHistory: VersionEntry[];
   activityLog: DemoActivityEntry[];
   createdAt: string;

@@ -1,8 +1,15 @@
+import { useMemo, useState, type ReactNode } from 'react';
 import type { DemoFeedback } from '../demo/types';
+import { extractPointers, type PointerCategory, type SavedPointer } from '../engine/pointers';
+import { Badge, type BadgeTone } from './ui/Badge';
 
 interface ClientFeedbackPanelProps {
   feedback: DemoFeedback[];
+  savedPointers?: SavedPointer[];
   onUseFeedbackAsReply?: (text: string) => void;
+  onTestLiveFeedback?: (text: string) => void;
+  onRemovePointer?: (id: string) => void;
+  onClearPointers?: () => void;
 }
 
 const FEEDBACK_LABEL: Record<DemoFeedback['type'], string> = {
@@ -17,10 +24,54 @@ const FEEDBACK_BADGE_CLASS: Record<DemoFeedback['type'], string> = {
   comment: 'status-pill--neutral',
 };
 
+const POINTER_TONE: Record<PointerCategory, BadgeTone> = {
+  confirmed: 'confirmed',
+  unclear: 'unclear',
+  scope: 'accent',
+  risk: 'missing',
+};
+
+function highlightLivePointers(text: string, pointers: SavedPointer[]): ReactNode {
+  if (!text.trim() || pointers.length === 0) return text;
+  const sorted = [...pointers].sort((a, b) => a.start - b.start);
+  const nodes: ReactNode[] = [];
+  let cursor = 0;
+  for (const p of sorted) {
+    if (p.start < cursor) continue;
+    if (p.start > cursor) nodes.push(text.slice(cursor, p.start));
+    nodes.push(
+      <mark key={p.id} className="hero-mark" title={`${p.label} (${p.category})`}>
+        {text.slice(p.start, p.end)}
+      </mark>
+    );
+    cursor = p.end;
+  }
+  if (cursor < text.length) nodes.push(text.slice(cursor));
+  return nodes;
+}
+
 export function ClientFeedbackPanel({
   feedback,
+  savedPointers = [],
   onUseFeedbackAsReply,
+  onTestLiveFeedback,
+  onRemovePointer,
+  onClearPointers,
 }: ClientFeedbackPanelProps) {
+  const [liveInput, setLiveInput] = useState('');
+
+  const livePreviewPointers = useMemo(() => {
+    if (!liveInput.trim()) return [];
+    return extractPointers(liveInput, 'feedback', 'local');
+  }, [liveInput]);
+
+  const handleSaveFeedback = () => {
+    const trimmed = liveInput.trim();
+    if (!trimmed || !onTestLiveFeedback) return;
+    onTestLiveFeedback(trimmed);
+    setLiveInput('');
+  };
+
   return (
     <section className="panel" aria-labelledby="client-feedback-panel-heading">
       <div className="panel-header">
@@ -28,6 +79,86 @@ export function ClientFeedbackPanel({
           Client feedback ({feedback.length})
         </h2>
       </div>
+
+      {onTestLiveFeedback && (
+        <div className="live-pointer-tester">
+          <label htmlFor="live-feedback-tester-input" className="field-label">
+            Test live feedback or prompt (marks &amp; stores important pointers)
+          </label>
+          <textarea
+            id="live-feedback-tester-input"
+            className="field-textarea"
+            rows={2}
+            value={liveInput}
+            onChange={(e) => setLiveInput(e.target.value)}
+            placeholder="e.g. Need 6 pages with Stripe checkout by 15 March, budget $3,500, and unlimited revisions."
+          />
+          {liveInput.trim() && (
+            <div className="preview-input-box" aria-live="polite">
+              <div className="preview-field-label">
+                Live detected pointers ({livePreviewPointers.length})
+              </div>
+              <p className="hero-highlighted-quote">
+                {highlightLivePointers(liveInput, livePreviewPointers)}
+              </p>
+            </div>
+          )}
+          <div className="header-actions">
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              disabled={!liveInput.trim()}
+              onClick={handleSaveFeedback}
+            >
+              Mark &amp; store pointers
+            </button>
+          </div>
+        </div>
+      )}
+
+      {savedPointers.length > 0 && (
+        <div className="stored-pointers-box">
+          <div className="panel-header" style={{ marginBottom: 'var(--space-2)' }}>
+            <h3 className="item-group-title" style={{ margin: 0 }}>
+              Stored important pointers ({savedPointers.length})
+            </h3>
+            {onClearPointers && (
+              <button
+                type="button"
+                className="btn btn-sm"
+                onClick={onClearPointers}
+              >
+                Clear pointers
+              </button>
+            )}
+          </div>
+          <ul className="item-list">
+            {savedPointers.map((ptr) => (
+              <li key={ptr.id} className="item-card">
+                <div className="item-card-top">
+                  <div className="header-actions">
+                    <Badge tone={POINTER_TONE[ptr.category]}>{ptr.label}</Badge>
+                    <span className="status-badge status-pill--neutral">
+                      {ptr.source} · {ptr.origin}
+                    </span>
+                  </div>
+                  {onRemovePointer && (
+                    <button
+                      type="button"
+                      className="btn btn-sm"
+                      onClick={() => onRemovePointer(ptr.id)}
+                      aria-label={`Remove pointer ${ptr.quote}`}
+                    >
+                      Remove
+                    </button>
+                  )}
+                </div>
+                <div className="item-quote">“{ptr.quote}”</div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {feedback.length === 0 ? (
         <div className="empty-state">

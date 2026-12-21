@@ -51,6 +51,7 @@ export function createProjectFromScenario(
     publishedToClient: false,
     replies: [],
     feedback: [],
+    savedPointers: [],
     versionHistory: [],
     activityLog: [
       {

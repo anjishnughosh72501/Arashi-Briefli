@@ -87,7 +87,7 @@ Briefli provides a **local-first interactive demo** across four routes (no real 
 1. **Deterministic Rules + Verbatim Evidence Gate**: All extraction and brief generation run locally in TypeScript with zero network dependency. Every Confirmed or Unclear item must pass `verifyEvidence` so assumptions are never presented as facts.
 2. **Local-First Persistence**: Project state lives in `localStorage` (`briefli_demo_project_v1`) with cross-tab synchronization and automatic migration from `briefready_draft_v1`.
 3. **Self-Hosted Fonts & Offline Readiness**: Heading (`Schibsted Grotesk`) and body (`Source Sans 3`) fonts are self-hosted via `@fontsource`, and lazy-loaded route chunks are preloaded on idle.
-4. **Optional AI Assist with Guardrails**: Off by default; when enabled with server-side `ANTHROPIC_API_KEY` and `AI_MODEL`, `/api/analyse` enforces a 15-second timeout, per-IP rate limiting (10 requests/minute), and `verifyEvidence` filtering with graceful fallback to local rules.
+4. **Optional AI Assist with Guardrails (Custodia Architecture)**: Off by default; when enabled with `GEMINI_API_KEY` (defaulting to `gemini-3.8-flash`) or `ANTHROPIC_API_KEY` + `AI_MODEL`, `/api/analyse` applies per-request `<<<boundary>>>` prompt-injection isolation, a circuit breaker, SHA-256 response caching, per-IP rate limiting (10 requests/minute), and `verifyEvidence` filtering with graceful fallback to local rules and live pointer extraction (`src/engine/pointers.ts`).
 
 ## Automated Review Explanation
 

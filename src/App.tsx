@@ -146,6 +146,9 @@ export function App() {
     handleLoadIncomingReply,
     handleUseFeedbackAsReply,
     handleRunQualityReview,
+    handleTestLiveFeedback,
+    handleRemovePointer,
+    handleClearPointers,
   } = useDemoWorkspace();
 
   const isDemoRoute = route === 'demo' || route === 'freelancer' || route === 'client';
@@ -259,6 +262,9 @@ export function App() {
             onAcceptProposal={handleAcceptProposal}
             onRejectProposal={handleRejectProposal}
             onUseFeedbackAsReply={handleUseFeedbackAsReply}
+            onTestLiveFeedback={handleTestLiveFeedback}
+            onRemovePointer={handleRemovePointer}
+            onClearPointers={handleClearPointers}
           />
         </Suspense>
       )}

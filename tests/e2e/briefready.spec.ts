@@ -204,3 +204,21 @@ test('live hero demo, theme toggle, mobile menu, dialog focus/Escape, keyboard t
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
 });
+
+test('judge live feedback pointer tester marks and stores verbatim pointers', async ({
+  page,
+}) => {
+  await page.goto('/demo/freelancer');
+
+  const liveInput = page.getByLabel(/Test live feedback or prompt/i);
+  await liveInput.fill(
+    'Need 6 pages with Stripe checkout by 15 March, budget $3,500, and unlimited revisions.'
+  );
+
+  await expect(page.getByText(/Live detected pointers/i)).toBeVisible();
+  await page.getByRole('button', { name: /Mark & store pointers/i }).click();
+
+  await expect(page.getByText(/Stored important pointers/i)).toBeVisible();
+  await expect(page.getByText('“$3,500”')).toBeVisible();
+  await expect(page.getByText('“unlimited”')).toBeVisible();
+});

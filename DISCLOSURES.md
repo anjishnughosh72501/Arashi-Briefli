@@ -24,7 +24,10 @@ This file lists every library, template, dataset, AI model, and AI coding tool u
 
 ## AI Models & Runtime AI
 
-- **Optional AI Assist (`/api/analyse`):** Off by default. When configured by the user/deployer via `ANTHROPIC_API_KEY` and `AI_MODEL` environment variables, calls the Anthropic Messages API (`https://api.anthropic.com/v1/messages`) with a 15-second timeout and passes all returned candidates through `verifyEvidence`. No model or API key is hardcoded, and the app is 100% functional without it.
+- **Optional AI Assist (`/api/analyse`):** Off by default. Uses the provider architecture adapted from [Custodia](https://github.com/anjishnughosh72501/Custodia):
+  - **Primary Provider:** Google AI Studio / Gemini API (`https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent`), defaulting to `gemini-3.8-flash` when `GEMINI_API_KEY` is configured (or `AI_MODEL` override).
+  - **Fallback Provider:** Anthropic Messages API (`https://api.anthropic.com/v1/messages`) when `ANTHROPIC_API_KEY` and `AI_MODEL` are configured.
+  - **Guardrails:** Per-request random `<<<boundary>>>` untrusted-data isolation, 12-second timeout, in-memory SHA-256 response cache, circuit breaker (3 failures -> 60s cooldown), per-IP rate limiting (10 req/min), and strict `verifyEvidence` verbatim substring validation. No model or API key is hardcoded, and the app is 100% functional offline without it.
 
 ## AI Coding Tools
 

@@ -45,6 +45,9 @@ interface FreelancerWorkspaceProps {
   onAcceptProposal: (proposal: ReplyProposal) => void;
   onRejectProposal: (proposalId: string) => void;
   onUseFeedbackAsReply: (text: string) => void;
+  onTestLiveFeedback: (text: string) => void;
+  onRemovePointer: (id: string) => void;
+  onClearPointers: () => void;
 }
 
 export function FreelancerWorkspace({
@@ -82,6 +85,9 @@ export function FreelancerWorkspace({
   onAcceptProposal,
   onRejectProposal,
   onUseFeedbackAsReply,
+  onTestLiveFeedback,
+  onRemovePointer,
+  onClearPointers,
 }: FreelancerWorkspaceProps) {
   return (
     <div className="freelancer-page">
@@ -162,9 +168,13 @@ export function FreelancerWorkspace({
           <div className="no-print">
             <ClientFeedbackPanel
               feedback={project.feedback}
+              savedPointers={project.savedPointers}
               onUseFeedbackAsReply={
                 project.analysis ? onUseFeedbackAsReply : undefined
               }
+              onTestLiveFeedback={onTestLiveFeedback}
+              onRemovePointer={onRemovePointer}
+              onClearPointers={onClearPointers}
             />
           </div>
         </div>

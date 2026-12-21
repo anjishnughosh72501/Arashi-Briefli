@@ -16,12 +16,25 @@ import type { DemoFeedback, DemoReply, DemoStoreState } from '../demo/types';
 import { fetchAiAssist, mergeAiItems } from '../engine/ai';
 import { analyzeRequest } from '../engine/analyze';
 import { generateBrief, type GeneratedBrief } from '../engine/brief';
+import { extractPointers, type SavedPointer } from '../engine/pointers';
 import {
   applyAcceptedProposal,
   proposeReplyResolutions,
   type ReplyProposal,
 } from '../engine/reply';
 import type { Question } from '../engine/types';
+
+function mergePointers(
+  existing: SavedPointer[] = [],
+  incoming: SavedPointer[]
+): SavedPointer[] {
+  const byId = new Map<string, SavedPointer>();
+  for (const p of incoming) byId.set(p.id, p);
+  for (const p of existing) {
+    if (!byId.has(p.id)) byId.set(p.id, p);
+  }
+  return Array.from(byId.values());
+}
 
 export function useDemoWorkspace() {
   const [demoState, setDemoState] = useState<DemoStoreState>(() => loadDemoState());
@@ -77,11 +90,13 @@ export function useDemoWorkspace() {
       'freelancer',
       'Analysed client project request.'
     );
+    const requestPointers = extractPointers(textToAnalyze, 'request', 'local');
     const updated = updateProject(withActivity, {
       originalRequest: textToAnalyze,
       analysis: baseResult,
       brief: nextBrief,
       questions: baseResult.questions,
+      savedPointers: mergePointers(project.savedPointers, requestPointers),
     });
     setDemoState((prev) => ({ ...prev, project: updated }));
     setIsEditing(false);
@@ -109,9 +124,23 @@ export function useDemoWorkspace() {
       if (aiRes.items.length > 0) {
         const merged = mergeAiItems(baseResult, aiRes.items);
         const mergedBrief = generateBrief(merged);
+        const aiPointers: SavedPointer[] = aiRes.items
+          .filter((item) => item.evidence)
+          .map((item) => ({
+            id: `ptr-ai-${item.evidence!.start}-${item.evidence!.end}`,
+            source: 'request',
+            category: item.status === 'unclear' ? 'unclear' : 'confirmed',
+            label: item.title,
+            quote: item.evidence!.text,
+            start: item.evidence!.start,
+            end: item.evidence!.end,
+            origin: 'ai',
+            createdAt: new Date().toISOString(),
+          }));
         const updatedAi = updateProject(updated, {
           analysis: merged,
           brief: mergedBrief,
+          savedPointers: mergePointers(updated.savedPointers, aiPointers),
         });
         setDemoState((prev) => ({ ...prev, project: updatedAi }));
       }
@@ -302,6 +331,36 @@ export function useDemoWorkspace() {
     );
   };
 
+  const handleTestLiveFeedback = (text: string) => {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    const extracted = extractPointers(trimmed, 'feedback', 'local');
+    const withFeedback = addFeedback(project, 'comment', trimmed, false);
+    const updated = updateProject(withFeedback, {
+      savedPointers: mergePointers(withFeedback.savedPointers, extracted),
+    });
+    setDemoState((prev) => ({ ...prev, project: updated }));
+    notify(
+      `Marked and stored ${extracted.length} pointer(s) from live feedback.`
+    );
+  };
+
+  const handleRemovePointer = (pointerId: string) => {
+    const updated = updateProject(project, {
+      savedPointers: (project.savedPointers ?? []).filter((p) => p.id !== pointerId),
+    });
+    setDemoState((prev) => ({ ...prev, project: updated }));
+    setAnnouncement('Removed stored pointer.');
+  };
+
+  const handleClearPointers = () => {
+    const updated = updateProject(project, {
+      savedPointers: [],
+    });
+    setDemoState((prev) => ({ ...prev, project: updated }));
+    notify('Cleared stored pointers.');
+  };
+
   return {
     demoState,
     project,
@@ -344,5 +403,8 @@ export function useDemoWorkspace() {
     handleLoadIncomingReply,
     handleUseFeedbackAsReply,
     handleRunQualityReview,
+    handleTestLiveFeedback,
+    handleRemovePointer,
+    handleClearPointers,
   };
 }
