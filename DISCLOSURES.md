@@ -11,10 +11,11 @@ This file lists every library, template, dataset, AI model, and AI coding tool u
 - **Playwright** (`@playwright/test`) — End-to-end browser testing (Apache-2.0)
 - **ESLint** (`eslint`, `@eslint/js`, `typescript-eslint`, `eslint-plugin-react-hooks`, `eslint-plugin-react-refresh`) — Linting (MIT)
 - **Prettier** (`prettier` ^3.5.3) — Code formatting (MIT)
+- **Self-hosted Fonts** (`@fontsource/schibsted-grotesk` ^5.3.1, `@fontsource/source-sans-3` ^5.3.2) — Self-hosted heading and body fonts bundled offline (OFL-1.1 / MIT)
 
 ## Templates & Design Systems
 
-- None. All CSS tokens and Neo-Brutalist components are authored in-repo using local/system font stacks.
+- None. All CSS tokens and UI components are authored in-repo using self-hosted Schibsted Grotesk, Source Sans 3, and system monospace for verbatim quotes.
 
 ## Datasets & Fixtures
 
