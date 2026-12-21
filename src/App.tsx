@@ -311,7 +311,7 @@ export function App() {
             <span className="brand-title">Briefli</span>
           </button>
           {isDemoRoute && (
-            <span className="brand-badge">FROM VAGUE REQUESTS TO CLEAR AGREEMENTS</span>
+            <span className="brand-badge">From vague requests to clear agreements</span>
           )}
         </div>
 
@@ -330,16 +330,16 @@ export function App() {
             </>
           )}
           {route === 'freelancer' && (
-            <span className="role-pill role-pill--freelancer">ROLE: FREELANCER</span>
+            <span className="role-pill role-pill--freelancer">Freelancer</span>
           )}
           {route === 'client' && (
-            <span className="role-pill role-pill--client">ROLE: CLIENT</span>
+            <span className="role-pill role-pill--client">Client</span>
           )}
           {isDemoRoute ? (
             <>
               <button
                 type="button"
-                className="btn btn-secondary btn-sm"
+                className="btn btn-secondary btn-sm btn-pill"
                 onClick={() => navigateTo(ROUTES.demo)}
               >
                 Switch role
@@ -355,7 +355,7 @@ export function App() {
           ) : (
             <button
               type="button"
-              className="btn btn-primary btn-sm"
+              className="btn btn-primary btn-sm btn-pill"
               onClick={() => navigateTo(ROUTES.demo)}
             >
               Enter demo
@@ -367,7 +367,7 @@ export function App() {
       {isDemoRoute && (
         <div className="demo-banner no-print" role="note">
           <span>
-            DEMO ENVIRONMENT — NO REAL ACCOUNT REQUIRED. Data stays in your browser.
+            Demo environment — no account required. Project data stays in your browser.
           </span>
           <span>
             {!demoState.storageAvailable

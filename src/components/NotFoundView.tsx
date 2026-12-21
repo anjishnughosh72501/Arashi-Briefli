@@ -9,7 +9,7 @@ export function NotFoundView({ pathname, onNavigate }: NotFoundViewProps) {
   return (
     <main className="shell-container shell-centered">
       <section className="panel not-found-card" aria-labelledby="not-found-title">
-        <span className="brand-badge">404 · UNKNOWN ROUTE</span>
+        <span className="brand-badge">404 · Page not found</span>
         <h1 id="not-found-title" className="not-found-title">
           This Briefli page does not exist.
         </h1>

@@ -97,10 +97,6 @@ export function FreelancerDashboardHeader({
       </div>
 
       <div className="summary-cards-grid" aria-label="Project metrics">
-        <div className="panel summary-card">
-          <span className="summary-card-label">Project requests</span>
-          <strong className="summary-card-value">1</strong>
-        </div>
         <div className="panel summary-card summary-card--confirmed">
           <span className="summary-card-label">Confirmed</span>
           <strong className="summary-card-value">{confirmedCount}</strong>

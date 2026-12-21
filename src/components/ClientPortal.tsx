@@ -236,92 +236,6 @@ export function ClientPortal({
               </ol>
             )}
 
-            {/* Try a demo response simulator */}
-            <div className="simulator-box" aria-labelledby="demo-response-title">
-              <div className="simulator-header">
-                <h3 id="demo-response-title" className="simulator-title">
-                  Try a demo response
-                </h3>
-                <span className="status-badge status-pill--yellow">LOCAL FIXTURE</span>
-              </div>
-              <p className="simulator-hint">
-                Select a predefined client reply for this scenario or write your own
-                custom response.
-              </p>
-
-              <div
-                className="simulator-presets"
-                role="group"
-                aria-label="Response presets"
-              >
-                {(
-                  [
-                    ['complete', 'Complete response'],
-                    ['partial', 'Partial response'],
-                    ['changeRequest', 'Change request'],
-                    ['custom', 'Custom response'],
-                  ] as const
-                ).map(([key, label]) => (
-                  <button
-                    key={key}
-                    type="button"
-                    className={`btn btn-sm ${
-                      selectedPreset === key ? 'btn-primary' : 'btn-secondary'
-                    }`}
-                    onClick={() => {
-                      setSelectedPreset(key);
-                      if (key === 'custom') {
-                        setReplyDraft('');
-                      } else {
-                        setReplyDraft(presetTextMap[key]);
-                      }
-                    }}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-
-              {selectedPreset !== 'custom' && (
-                <div className="simulator-preview">
-                  <div className="field-label">Preset preview</div>
-                  <p className="simulator-preview-text">
-                    {presetTextMap[selectedPreset]}
-                  </p>
-                </div>
-              )}
-
-              <div className="simulator-actions">
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  onClick={handleUseResponse}
-                >
-                  Use response
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  onClick={handleEditResponse}
-                >
-                  Edit response
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-primary btn-sm"
-                  disabled={selectedPreset === 'custom' && !replyDraft.trim()}
-                  onClick={() =>
-                    handleSendResponse(
-                      replyDraft.trim() ||
-                        (selectedPreset !== 'custom' ? presetTextMap[selectedPreset] : '')
-                    )
-                  }
-                >
-                  Send response
-                </button>
-              </div>
-            </div>
-
             <form onSubmit={handleReplySubmit} className="client-reply-form">
               <label htmlFor="client-portal-reply" className="field-label">
                 Your clarification response
@@ -339,7 +253,7 @@ export function ClientPortal({
               <div className="client-form-actions">
                 <button
                   type="submit"
-                  className="btn btn-primary"
+                  className="btn btn-primary btn-pill"
                   disabled={!replyDraft.trim()}
                 >
                   Submit response
@@ -355,6 +269,99 @@ export function ClientPortal({
                 </div>
               )}
             </form>
+
+            {/* Demo response simulator (collapsed by default for clean client view) */}
+            <details className="demo-tools-disclosure">
+              <summary className="demo-tools-summary">
+                <span>Demo tools — simulate a client reply</span>
+                <span className="status-badge status-pill--neutral">Optional</span>
+              </summary>
+              <div className="simulator-box" aria-labelledby="demo-response-title">
+                <div className="simulator-header">
+                  <h3 id="demo-response-title" className="simulator-title">
+                    Try a demo response
+                  </h3>
+                </div>
+                <p className="simulator-hint">
+                  Select a predefined client reply for this scenario or write your own
+                  custom response.
+                </p>
+
+                <div
+                  className="simulator-presets"
+                  role="group"
+                  aria-label="Response presets"
+                >
+                  {(
+                    [
+                      ['complete', 'Complete response'],
+                      ['partial', 'Partial response'],
+                      ['changeRequest', 'Change request'],
+                      ['custom', 'Custom response'],
+                    ] as const
+                  ).map(([key, label]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      className={`btn btn-sm ${
+                        selectedPreset === key ? 'btn-primary' : 'btn-secondary'
+                      }`}
+                      onClick={() => {
+                        setSelectedPreset(key);
+                        if (key === 'custom') {
+                          setReplyDraft('');
+                        } else {
+                          setReplyDraft(presetTextMap[key]);
+                        }
+                      }}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+
+                {selectedPreset !== 'custom' && (
+                  <div className="simulator-preview">
+                    <div className="field-label">Preset preview</div>
+                    <p className="simulator-preview-text">
+                      {presetTextMap[selectedPreset]}
+                    </p>
+                  </div>
+                )}
+
+                <div className="simulator-actions">
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={handleUseResponse}
+                  >
+                    Use response
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={handleEditResponse}
+                  >
+                    Edit response
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    disabled={selectedPreset === 'custom' && !replyDraft.trim()}
+                    onClick={() =>
+                      handleSendResponse(
+                        replyDraft.trim() ||
+                          (selectedPreset !== 'custom'
+                            ? presetTextMap[selectedPreset]
+                            : '')
+                      )
+                    }
+                  >
+                    Send response
+                  </button>
+                </div>
+              </div>
+            </details>
           </section>
 
           <section className="panel" aria-labelledby="client-feedback-heading">
@@ -425,8 +432,11 @@ export function ClientPortal({
               </button>
             </div>
 
-            <div className="simulator-feedback-box">
-              <div className="field-label">Demo simulation feedback presets</div>
+            <details className="demo-tools-disclosure">
+              <summary className="demo-tools-summary">
+                <span>Demo simulation feedback presets</span>
+                <span className="status-badge status-pill--neutral">Optional</span>
+              </summary>
               <div className="client-feedback-buttons">
                 {scenario.feedbackFixtures.map((fix) => (
                   <button
@@ -439,7 +449,7 @@ export function ClientPortal({
                   </button>
                 ))}
               </div>
-            </div>
+            </details>
 
             {feedbackConfirmation && (
               <div

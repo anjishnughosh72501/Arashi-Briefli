@@ -50,18 +50,20 @@ test('complete Briefli demo workflow: landing, role switch, client simulator, QA
 }) => {
   // 1. Open the landing page
   await page.goto('/');
-  await expect(page.getByText('STOP GUESSING WHAT YOUR CLIENT MEANS.')).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: /Turn vague requests into clear agreements/i })
+  ).toBeVisible();
 
   // 2. Navigate to demo login
   await page.getByRole('button', { name: "Get started — it's free" }).click();
-  await expect(page.getByText('Welcome to Briefli.')).toBeVisible();
+  await expect(page.getByText('Choose a perspective')).toBeVisible();
   await expect(
-    page.getByText('DEMO ENVIRONMENT — NO REAL ACCOUNT REQUIRED.', { exact: true })
+    page.getByText(/Demo environment — no account required/i)
   ).toBeVisible();
 
   // 3. Enter as Freelancer
-  await page.getByRole('button', { name: 'LOGIN AS FREELANCER' }).click();
-  await expect(page.getByText('ROLE: FREELANCER')).toBeVisible();
+  await page.getByRole('button', { name: 'Open Freelancer workspace' }).click();
+  await expect(page.getByText('Freelancer', { exact: true })).toBeVisible();
 
   // 4. Select the website scenario
   await page.getByLabel('Demo scenario').selectOption('website-redesign');
@@ -88,13 +90,14 @@ test('complete Briefli demo workflow: landing, role switch, client simulator, QA
 
   // 11. Switch to Client
   await page.getByRole('button', { name: 'Switch role' }).click();
-  await page.getByRole('button', { name: 'LOGIN AS CLIENT' }).click();
-  await expect(page.getByText('ROLE: CLIENT')).toBeVisible();
+  await page.getByRole('button', { name: 'Open Client portal' }).click();
+  await expect(page.getByText('Client', { exact: true })).toBeVisible();
 
   // 12. Verify published project is visible
   await expect(page.getByText('Published for review')).toBeVisible();
 
   // 13-14. Use predefined complete response and submit it
+  await page.getByText('Demo tools — simulate a client reply').click();
   await page.getByRole('button', { name: 'Complete response' }).click();
   await page.getByRole('button', { name: 'Send response' }).click();
   await expect(
@@ -118,7 +121,7 @@ test('complete Briefli demo workflow: landing, role switch, client simulator, QA
 
   // 21-22. Open Client again and submit feedback
   await page.getByRole('button', { name: 'Switch role' }).click();
-  await page.getByRole('button', { name: 'LOGIN AS CLIENT' }).click();
+  await page.getByRole('button', { name: 'Open Client portal' }).click();
   await page.getByRole('button', { name: 'Looks good' }).click();
   await expect(page.getByText(/Feedback recorded\. Your freelancer/i)).toBeVisible();
 

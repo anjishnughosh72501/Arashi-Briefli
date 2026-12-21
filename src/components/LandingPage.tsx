@@ -18,41 +18,40 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
       <section className="shell-container hero-section" aria-labelledby="hero-title">
         <div className="hero-grid">
           <div className="hero-copy">
-            <span className="brand-badge">NO-GUESS PROJECT SCOPING</span>
+            <span className="hero-eyebrow">Client communication &amp; scoping</span>
             <h1 id="hero-title" className="hero-headline">
-              STOP GUESSING WHAT YOUR CLIENT MEANS.
+              Turn vague requests into <em>clear agreements</em>
             </h1>
             <p className="hero-subtitle">
-              Turn vague project requests into structured briefs, verified requirements
-              and questions worth asking before you quote.
+              Transform unstructured client messages into verified project briefs,
+              evidence-backed requirements, and prioritised questions before you quote.
             </p>
             <div className="hero-actions">
               <button
                 type="button"
-                className="btn btn-primary btn-lg"
+                className="btn btn-primary btn-pill btn-lg"
                 onClick={() => onNavigate(ROUTES.demo)}
               >
                 Get started — it&apos;s free
               </button>
               <button
                 type="button"
-                className="btn btn-secondary btn-lg"
+                className="btn btn-secondary btn-pill btn-lg"
                 onClick={() => scrollToSection('how-it-works')}
               >
                 See how it works
               </button>
             </div>
             <p className="hero-meta">
-              100% local rules engine · Zero API key required · No account needed for the
-              demo
+              100% local rules engine · Zero API key required · No account needed
             </p>
           </div>
 
           {/* Visual Product Preview */}
-          <aside className="panel preview-card" aria-label="Briefli product preview">
+          <aside className="preview-card" aria-label="Briefli product preview">
             <div className="preview-card-header">
-              <span className="preview-label">LIVE EXAMPLE PREVIEW</span>
-              <span className="preview-tag">EVIDENCE-VERIFIED</span>
+              <span className="preview-label">Live example preview</span>
+              <span className="preview-tag">Evidence-verified</span>
             </div>
 
             <div className="preview-input-box">
@@ -65,7 +64,23 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
             <div className="preview-groups">
               <div className="preview-group preview-group--confirmed">
                 <div className="preview-group-head">
-                  <span className="status-badge status-confirmed">✓ Confirmed</span>
+                  <span className="status-badge status-confirmed">
+                    <svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.75"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                      <polyline points="22 4 12 14.01 9 11.01" />
+                    </svg>
+                    Confirmed
+                  </span>
                   <span className="preview-count">1</span>
                 </div>
                 <p className="preview-group-body">
@@ -76,7 +91,24 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
 
               <div className="preview-group preview-group--unclear">
                 <div className="preview-group-head">
-                  <span className="status-badge status-unclear">? Unclear</span>
+                  <span className="status-badge status-unclear">
+                    <svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.75"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="12" r="10" />
+                      <line x1="12" y1="8" x2="12" y2="12" />
+                      <line x1="12" y1="16" x2="12.01" y2="16" />
+                    </svg>
+                    Unclear
+                  </span>
                   <span className="preview-count">2</span>
                 </div>
                 <p className="preview-group-body">
@@ -87,7 +119,24 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
 
               <div className="preview-group preview-group--missing">
                 <div className="preview-group-head">
-                  <span className="status-badge status-missing">! Missing</span>
+                  <span className="status-badge status-missing">
+                    <svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.75"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="12" r="10" />
+                      <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+                      <line x1="12" y1="17" x2="12.01" y2="17" />
+                    </svg>
+                    Missing
+                  </span>
                   <span className="preview-count">12</span>
                 </div>
                 <p className="preview-group-body">
@@ -107,7 +156,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
         aria-labelledby="how-it-works-title"
       >
         <div className="section-heading-row">
-          <span className="brand-badge">WORKFLOW</span>
+          <span className="section-eyebrow">Workflow</span>
           <h2 id="how-it-works-title" className="section-title">
             How it works
           </h2>
@@ -149,7 +198,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
         aria-labelledby="features-title"
       >
         <div className="section-heading-row">
-          <span className="brand-badge">CAPABILITIES</span>
+          <span className="section-eyebrow">Capabilities</span>
           <h2 id="features-title" className="section-title">
             Built for honest project scoping
           </h2>
@@ -212,11 +261,11 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
         className="shell-container landing-section"
         aria-labelledby="cta-title"
       >
-        <div className="panel final-cta-card">
+        <div className="final-cta-card">
           <div className="final-cta-copy">
-            <span className="brand-badge">ABOUT BRIEFLI</span>
+            <span className="section-eyebrow">About Briefli</span>
             <h2 id="cta-title" className="final-cta-headline">
-              Make your next project easier to scope.
+              Make your next project easier to scope
             </h2>
             <p>
               Briefli is a demonstration scoping workspace that keeps every requirement
@@ -226,7 +275,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
           <div className="final-cta-action">
             <button
               type="button"
-              className="btn btn-primary btn-lg"
+              className="btn btn-primary btn-pill btn-lg"
               onClick={() => onNavigate(ROUTES.demo)}
             >
               Try Briefli

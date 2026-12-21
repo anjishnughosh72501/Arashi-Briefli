@@ -5,9 +5,9 @@ interface StatusBadgeProps {
 }
 
 const LABELS: Record<Status, string> = {
-  confirmed: 'CONFIRMED',
-  unclear: 'UNCLEAR',
-  missing: 'MISSING',
+  confirmed: 'Confirmed',
+  unclear: 'Unclear',
+  missing: 'Missing',
 };
 
 export function StatusBadge({ status }: StatusBadgeProps) {
@@ -20,7 +20,7 @@ export function StatusBadge({ status }: StatusBadgeProps) {
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
-          strokeWidth="2.5"
+          strokeWidth="1.75"
           strokeLinecap="round"
           strokeLinejoin="round"
           aria-hidden="true"
@@ -36,7 +36,7 @@ export function StatusBadge({ status }: StatusBadgeProps) {
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
-          strokeWidth="2.5"
+          strokeWidth="1.75"
           strokeLinecap="round"
           strokeLinejoin="round"
           aria-hidden="true"
@@ -53,7 +53,7 @@ export function StatusBadge({ status }: StatusBadgeProps) {
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
-          strokeWidth="2.5"
+          strokeWidth="1.75"
           strokeLinecap="round"
           strokeLinejoin="round"
           aria-hidden="true"
