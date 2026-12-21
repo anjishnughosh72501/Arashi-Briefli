@@ -722,3 +722,20 @@
   }
 }
 
+
+@media (max-width: 900px) {
+  .hero-section {
+    padding-top: var(--space-8);
+  }
+
+  .hero-grid,
+  .steps-grid,
+  .benefits-grid,
+  .role-cards-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .final-cta-card {
+    padding: var(--space-5);
+  }
+}
