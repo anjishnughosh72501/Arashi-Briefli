@@ -1,8 +1,8 @@
-# Briefli
+# Briefli (BriefReady)
 
 **From vague requests to clear agreements.**
 
-Briefli helps freelancers turn incomplete client project requests into structured, evidence-backed project briefs, prioritised clarification questions, and send-ready project packs—without ever presenting an assumption as a fact.
+Briefli helps freelancers and small teams turn incomplete client project requests into structured, evidence-backed project briefs, prioritised clarification questions, and send-ready project packs—without ever presenting an assumption as a fact.
 
 Every **Confirmed** or **Unclear** item carries a verbatim substring quote with exact start/end offsets into the original request or client reply (`source.slice(start, end) === evidence.text`). Everything unsettled is marked **Missing** (`evidence === null`) and turned into a prioritised `P1`/`P2`/`P3` client question. Unconfirmed brief fields read `To be confirmed`.
 
@@ -24,35 +24,42 @@ No account, API key, database, or network connection is required after load.
 ### Testing & Verification
 
 ```bash
-npm run check      # Runs ESLint, TypeScript, Vitest unit tests, and 20-fixture eval
+npm run check      # Runs ESLint, TypeScript, 25 Vitest unit tests, and 20-fixture eval
 npm run build      # Production build (dist/)
-npm run test:e2e   # Playwright end-to-end tests (requires Playwright browsers)
+npm run test:e2e   # 3 Playwright end-to-end tests (requires Playwright browsers)
 ```
 
-## Demo Login & Workflows
+## How the Website Works
 
-Briefli provides a **demo role selector** at `/demo` (no real authentication, passwords, or server sessions). Both roles operate on the same locally persisted `DemoProject` in `localStorage`:
+Briefli provides a **local-first interactive demo** across four routes (no real authentication, passwords, or server sessions). Both perspectives operate on the same `DemoProject` persisted in `localStorage`:
 
-1. **Landing Page (`/`)**: Overview, live evidence-verified preview, workflow stages, and benefits.
-2. **Demo Role Selector (`/demo`)**: Choose **Continue as Freelancer** (`/demo/freelancer`) or **Continue as Client** (`/demo/client`). Switching roles never resets the project automatically.
-3. **Freelancer Workflow (`/demo/freelancer`)**:
-   - Select one of three seeded scenarios (`Website redesign`, `Ecommerce project`, `Mobile application`) or paste any request (up to 8,000 characters).
-   - Analyse the request with the deterministic local engine.
-   - Inspect **Confirmed**, **Unclear**, and **Missing** items; click any quoted item to highlight its exact span in the original request.
-   - Edit the 7-section brief and deliverables checklist (`To be confirmed` preserved for unsettled fields).
-   - Preview and publish prioritised client questions to the Client Portal.
-   - Review incoming client replies (`Inspect & match resolutions`) and manually **Accept** or **Reject** proposed updates.
-   - Run **Briefli Quality Review** (`Run review`) for automated drafting QA.
-   - Track weighted **Quote Readiness** (`P1=3, P2=2, P3=1`; `Ready to quote` gated on all `P1` settled).
-   - Open the **Send-Ready Project Pack** to copy Markdown, copy plain text, or Print / Save PDF.
+1. **Landing Page (`/`)**:
+   - **Live Interactive Hero Demo**: Type or pick a preset request (`Modern website`, `Ecommerce store`, `Mobile app`) to run the real `analyzeRequest` engine in the browser without saving. Matched phrases are highlighted in real time, and **Open in Freelancer workspace** carries the text into `/demo/freelancer` (asking for confirmation before replacing an existing saved draft).
+   - **Workflow & Capabilities**: Walkthrough of *Paste → Clarify → Agree*, evidence trace, prioritised questions, send-ready pack, Freelancer/Client perspectives, privacy/limitations, and FAQ.
+   - **Site Shell**: Light/dark mode toggle (`briefli_theme_v1` in `localStorage`), responsive mobile navigation drawer, skip-to-content link, and View Transitions API route cross-fades.
+
+2. **Demo Role Selector (`/demo`)**:
+   - Choose **Open Freelancer workspace** (`/demo/freelancer`) or **Open Client portal** (`/demo/client`). Switching roles preserves your current project state.
+
+3. **Freelancer Workspace (`/demo/freelancer`)**:
+   - **Scenario & Guidance**: Select one of three seeded scenarios (`Website redesign`, `Ecommerce project`, `Mobile application`) or paste any request (up to 8,000 characters). A **Next step** bar guides you through the workflow.
+   - **Original Request & Evidence Trace**: Analyse the request with the deterministic local engine. The original request stays sticky on desktop; clicking any **Confirmed** or **Unclear** item highlights its exact verbatim span in the original wording.
+   - **Review, Brief & Questions Tabs**:
+     - **Review**: Inspect **Confirmed**, **Unclear**, and **Missing** items (`P1` quote blockers shown first; `P2`/`P3` items collapsible).
+     - **Brief**: Edit the 7-section brief and deliverables checklist (`To be confirmed` preserved for unsettled fields).
+     - **Questions**: Copy individual or all prioritised `P1`/`P2`/`P3` questions, and click **Publish to Client Portal**.
+   - **Reply Loop & Quality Review**: Review incoming client replies (`Inspect & match resolutions`), manually **Accept** or **Reject** proposed updates with version history, and run **Briefli Quality Review** (`Run review`) for 8 deterministic drafting checks.
+   - **Quote Readiness & Export**: Track weighted **Quote Readiness** (`P1=3, P2=2, P3=1`; `Ready to quote` gated on all `P1` settled) and open the **Send-ready pack** dialog to copy Markdown, copy plain text, or Print / Save PDF.
+   - **Safe Reset/Clear**: **Clear** and **Reset demo** ask for confirmation before discarding your current draft or state.
+
 4. **Client Portal (`/demo/client`)**:
    - Non-technical view of the original request, published brief (unsettled fields labelled `Awaiting clarification` / `To be confirmed`), and open questions.
-   - **Try a demo response** simulator (`Complete response`, `Partial response`, `Change request`, or `Custom response`) backed by local scenario fixtures.
-   - Draft review actions (`Looks good`, `Approve current draft`, `Request changes`, `Add comment`) and `DEMO SIMULATION` feedback presets.
+   - **Demo tools — simulate a client reply**: Try `Complete response`, `Partial response`, or `Change request` backed by local scenario fixtures, or write a custom reply and click **Send response**.
+   - **Draft review actions**: Submit `Looks good`, `Approve current draft`, `Request changes`, or `Add comment` (plus `DEMO SIMULATION` feedback presets).
 
-## Product Architecture
+## Product Architecture & Main Technical Decisions
 
-- `src/engine/` — Pure, deterministic TypeScript analysis engine (no DOM):
+- `src/engine/` — Pure, deterministic TypeScript analysis engine (zero DOM dependencies):
   - `segment.ts`: Sentence/clause splitter preserving exact character offsets.
   - `lexicons/vague.ts`: 28-entry vague-term lexicon with reasons, questions, and priorities.
   - `extractors.ts`: Deliverable nouns, stated counts, features, constraints, concrete dates, and responsibilities.
@@ -63,22 +70,24 @@ Briefli provides a **demo role selector** at `/demo` (no real authentication, pa
   - `readiness.ts`: Weighted quote-readiness score and `Ready to quote` gate.
 - `src/demo/` — Local demonstration state and QA:
   - `types.ts`, `scenarios.ts`, `demoStore.ts` (`localStorage` persistence under `briefli_demo_project_v1`, cross-tab `storage` sync, legacy `briefready_draft_v1` migration, in-memory fallback), `projectStatus.ts`, `questionFormat.ts`, and `reviewEngine.ts` (8-check deterministic **Briefli Quality Review**).
-- `src/components/` — Accessible React UI (`ui/`, `layout/`, `landing/`, `FreelancerWorkspace`, `DemoRoleSelector`, `FreelancerDashboardHeader`, `OriginalPane`, `AnalysisPane`, `BriefTab`, `QuestionsTab`, `ReadinessMeter`, `ReplyLoopPanel`, `ClientFeedbackPanel`, `QualityReviewPanel`, `ClientPortal`, `SendReadyPackModal`, `NotFoundView`).
-- `src/hooks/` — `useDemoWorkspace` (local project state & handlers) and `useTheme` (light/dark mode toggle).
-- `api/analyse.ts` — Optional rate-limited serverless endpoint for AI-assisted extraction.
+- `src/hooks/` — `useDemoWorkspace` (workspace state and handlers) and `useTheme` (light/dark mode persistence).
+- `src/components/` — Accessible React UI (`ui/`, `layout/`, `landing/`, `FreelancerWorkspace`, `DemoRoleSelector`, `FreelancerDashboardHeader`, `OriginalPane`, `AnalysisPane`, `BriefTab`, `QuestionsTab`, `ReadinessMeter`, `ReplyLoopPanel`, `ClientFeedbackPanel`, `QualityReviewPanel`, `ClientPortal`, `SendReadyPackModal`, `NotFoundView`) with lazy-loaded workspace/portal routes and idle preloading for offline use.
+- `api/analyse.ts` — Optional, rate-limited serverless endpoint for AI-assisted extraction (off by default).
+
+### Key Technical Decisions
+
+1. **Deterministic Rules + Verbatim Evidence Gate**: All extraction and brief generation run locally in TypeScript with zero network dependency. Every Confirmed or Unclear item must pass `verifyEvidence` so assumptions are never presented as facts.
+2. **Local-First Persistence**: Project state lives in `localStorage` (`briefli_demo_project_v1`) with cross-tab synchronization and automatic migration from `briefready_draft_v1`.
+3. **Self-Hosted Fonts & Offline Readiness**: Heading (`Schibsted Grotesk`) and body (`Source Sans 3`) fonts are self-hosted via `@fontsource`, and lazy-loaded route chunks are preloaded on idle.
+4. **Optional AI Assist with Guardrails**: Off by default; when enabled with server-side `ANTHROPIC_API_KEY` and `AI_MODEL`, `/api/analyse` enforces a 15-second timeout, per-IP rate limiting (10 requests/minute), and `verifyEvidence` filtering with graceful fallback to local rules.
 
 ## Automated Review Explanation
 
 **Briefli Quality Review** (`src/demo/reviewEngine.ts`) runs 8 deterministic checks—Evidence integrity, Scope completeness, Ambiguous requirements, Deliverable coverage, Feature coverage, Responsibility clarity, Deadline and budget, and Critical blockers—against the verified analysis and brief. It is independent from Quote Readiness, never mutates analysis or invents Confirmed items, and is a drafting aid rather than legal or contractual approval.
 
-## Local Storage & AI Privacy
+## Disclosures, Privacy & Known Limitations
 
-- **Local storage:** Demo project state is stored locally in `localStorage` (`briefli_demo_project_v1`), with automatic migration from legacy `briefready_draft_v1` drafts and an in-memory fallback if `localStorage` is unavailable. No project data is transmitted to a server.
-- **Optional AI Assist:** Off by default. When enabled and configured on the server via `ANTHROPIC_API_KEY` and `AI_MODEL` environment variables, only the request text is sent to `/api/analyse` (15s timeout, zero request logging, graceful fallback to local rules). All AI candidates pass through `verifyEvidence`.
-
-## Known Limitations
-
-- English-first lexicons and date/responsibility extraction patterns.
-- Demonstration environment with simulated local client/freelancer roles (no real authentication, database, email, or external integrations).
-- Drafting aid only—not a contract or legal advice.
-- See [docs/ROADMAP.md](docs/ROADMAP.md) for out-of-scope and post-hackathon ideas.
+- **Libraries, Fonts, Datasets & AI**: See [DISCLOSURES.md](file:///c:/A%20folder/Code%20Projects/Arashi-BriefReady/DISCLOSURES.md) for the full list of packages, self-hosted fonts, evaluation fixtures, and optional AI configuration.
+- **Demo Script**: See [docs/DEMO_SCRIPT.md](file:///c:/A%20folder/Code%20Projects/Arashi-BriefReady/docs/DEMO_SCRIPT.md) for the end-to-end walkthrough.
+- **Limitations**: English-first lexicons and date/responsibility patterns; simulated local client/freelancer roles without real accounts or email; drafting aid only—not a contract or legal advice.
+- **Roadmap**: See [docs/ROADMAP.md](file:///c:/A%20folder/Code%20Projects/Arashi-BriefReady/docs/ROADMAP.md).
