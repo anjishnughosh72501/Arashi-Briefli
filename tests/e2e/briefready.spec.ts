@@ -139,5 +139,6 @@ test('complete Briefli demo workflow: landing, role switch, client simulator, QA
 
   // 27. Reset demo and verify original state is restored
   await page.getByRole('button', { name: 'Reset demo' }).click();
+  await page.getByRole('button', { name: 'Confirm reset' }).click();
   await expect(page.getByText('Client feedback (0)')).toBeVisible();
 });

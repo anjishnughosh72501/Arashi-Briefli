@@ -1,8 +1,8 @@
-import { useEffect } from 'react';
 import type { BriefReviewReport } from '../demo/reviewEngine';
 import type { DemoProject } from '../demo/types';
 import { calculateReadiness } from '../engine/readiness';
 import { CopyButton } from './CopyButton';
+import { Dialog } from './ui/Dialog';
 
 interface SendReadyPackModalProps {
   project: DemoProject;
@@ -94,14 +94,6 @@ export function SendReadyPackModal({
   onClose,
   onAnnounce,
 }: SendReadyPackModalProps) {
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [onClose]);
-
   if (!project.analysis || !project.brief) return null;
 
   const readiness = calculateReadiness(project.analysis);
@@ -110,13 +102,13 @@ export function SendReadyPackModal({
   const plainText = buildPackPlainText(project, reviewReport);
 
   return (
-    <div
-      className="pack-modal-backdrop"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="send-pack-title"
+    <Dialog
+      open
+      onClose={onClose}
+      labelledBy="send-pack-title"
+      className="pack-dialog"
     >
-      <div className="panel pack-modal">
+      <div className="pack-modal">
         <div className="pack-modal-header no-print">
           <div>
             <span className="brand-badge">SEND-READY PROJECT PACK</span>
@@ -244,6 +236,6 @@ export function SendReadyPackModal({
           </p>
         </div>
       </div>
-    </div>
+    </Dialog>
   );
 }

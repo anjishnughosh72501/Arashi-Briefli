@@ -98,7 +98,7 @@ export function FreelancerWorkspace({
           justAnalyzed ? ' workspace--just-analyzed' : ''
         }`}
       >
-        <div className="no-print">
+        <div className="no-print workspace-sticky-col">
           <OriginalPane
             draftText={project.originalRequest}
             onDraftChange={onDraftChange}

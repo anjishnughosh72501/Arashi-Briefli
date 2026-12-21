@@ -21,4 +21,4 @@
    - Click **Inspect & match resolutions** on the pending reply, then **Accept** a proposal to watch the Brief, Questions, Quote Readiness, and Version History update.
    - Click **Run review** in **Briefli Quality Review** to inspect deterministic QA findings and jump to evidence.
    - Confirm **Client feedback (1)** appears.
-   - Click **Send-ready pack** to preview and copy the Markdown/plain-text/PDF-ready project pack, then click **Reset demo** to restore the initial state.
+   - Click **Send-ready pack** to preview and copy the Markdown/plain-text/PDF-ready project pack, then click **Reset demo** and **Confirm reset** to restore the initial state.

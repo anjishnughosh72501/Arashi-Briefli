@@ -325,3 +325,11 @@
     display: flex;
   }
 }
+
+@media (min-width: 961px) {
+  .workspace-sticky-col {
+    position: sticky;
+    top: 76px;
+    align-self: start;
+  }
+}

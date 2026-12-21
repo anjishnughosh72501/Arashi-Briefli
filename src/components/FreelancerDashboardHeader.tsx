@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { DEMO_SCENARIOS } from '../demo/scenarios';
 import { deriveProjectStatus } from '../demo/projectStatus';
 import type { DemoProject } from '../demo/types';
+import { Dialog } from './ui/Dialog';
 
 interface FreelancerDashboardHeaderProps {
   project: DemoProject;
@@ -17,6 +19,7 @@ export function FreelancerDashboardHeader({
   onOpenSendPack,
   onResetDemo,
 }: FreelancerDashboardHeaderProps) {
+  const [confirmResetOpen, setConfirmResetOpen] = useState(false);
   const status = deriveProjectStatus(project);
   const items = project.analysis?.items ?? [];
   const confirmedCount = items.filter((i) => i.status === 'confirmed').length;
@@ -25,6 +28,14 @@ export function FreelancerDashboardHeader({
   const pendingRepliesCount = project.replies.filter(
     (r) => r.status === 'pending'
   ).length;
+
+  const nextStep = !project.analysis
+    ? 'Analyse the client request to extract confirmed scope and missing decisions.'
+    : pendingRepliesCount > 0
+      ? 'Review the incoming client reply and accept or reject proposed updates.'
+      : !project.publishedToClient
+        ? 'Review the Brief and Questions tabs, then publish to the Client Portal.'
+        : 'Open the Send-ready pack when all P1 blockers are settled.';
 
   return (
     <section className="dashboard-top no-print" aria-label="Project summary header">
@@ -89,12 +100,49 @@ export function FreelancerDashboardHeader({
           <button
             type="button"
             className="btn btn-secondary btn-sm"
-            onClick={onResetDemo}
+            onClick={() => setConfirmResetOpen(true)}
           >
             Reset demo
           </button>
         </div>
       </div>
+
+      <div className="panel next-step-bar" role="status" aria-label="Recommended next step">
+        <strong>Next step:</strong> <span>{nextStep}</span>
+      </div>
+
+      <Dialog
+        open={confirmResetOpen}
+        onClose={() => setConfirmResetOpen(false)}
+        labelledBy="confirm-reset-title"
+      >
+        <h2 id="confirm-reset-title" style={{ fontSize: '1.25rem' }}>
+          Reset demo to initial state?
+        </h2>
+        <p style={{ color: 'var(--ink-secondary)', marginTop: 'var(--space-2)' }}>
+          This restores the selected scenario&apos;s starting request and clears
+          your current edits, replies, and feedback.
+        </p>
+        <div className="header-actions" style={{ marginTop: 'var(--space-4)' }}>
+          <button
+            type="button"
+            className="btn btn-primary btn-sm"
+            onClick={() => {
+              setConfirmResetOpen(false);
+              onResetDemo();
+            }}
+          >
+            Confirm reset
+          </button>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={() => setConfirmResetOpen(false)}
+          >
+            Cancel
+          </button>
+        </div>
+      </Dialog>
 
       <div className="summary-cards-grid" aria-label="Project metrics">
         <div className="panel summary-card summary-card--confirmed">

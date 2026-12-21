@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { AppFooter } from './components/layout/AppFooter';
 import { AppHeader } from './components/layout/AppHeader';
@@ -82,8 +82,24 @@ export function App() {
     return () => window.clearTimeout(timer);
   }, []);
 
+  const hasMountedRef = useRef(false);
+
   useEffect(() => {
     document.title = getRouteTitle(route);
+    if (!hasMountedRef.current) {
+      hasMountedRef.current = true;
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      const heading = document.querySelector('h1');
+      if (heading instanceof HTMLElement) {
+        if (!heading.hasAttribute('tabindex')) {
+          heading.setAttribute('tabindex', '-1');
+        }
+        heading.focus({ preventScroll: true });
+      }
+    }, 30);
+    return () => window.clearTimeout(timer);
   }, [route]);
 
   const { theme, toggleTheme } = useTheme();

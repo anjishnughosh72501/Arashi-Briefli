@@ -1,5 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Analysis, Item } from '../engine/types';
+import { Dialog } from './ui/Dialog';
 
 export const MAX_REQUEST_LENGTH = 8000;
 
@@ -64,6 +65,7 @@ export function OriginalPane({
   aiAssistEnabled,
   onToggleAiAssist,
 }: OriginalPaneProps) {
+  const [confirmClearOpen, setConfirmClearOpen] = useState(false);
   const activeMarkRef = useRef<HTMLElement | null>(null);
   const isTooLong = draftText.length > MAX_REQUEST_LENGTH;
   const isEmpty = draftText.trim().length === 0;
@@ -124,13 +126,46 @@ export function OriginalPane({
           <button
             type="button"
             className="btn"
-            onClick={onClear}
+            onClick={() => setConfirmClearOpen(true)}
             disabled={isEmpty && analysis === null}
           >
             Clear
           </button>
         </div>
       </div>
+
+      <Dialog
+        open={confirmClearOpen}
+        onClose={() => setConfirmClearOpen(false)}
+        labelledBy="confirm-clear-title"
+      >
+        <h2 id="confirm-clear-title" style={{ fontSize: '1.25rem' }}>
+          Clear current draft?
+        </h2>
+        <p style={{ color: 'var(--ink-secondary)', marginTop: 'var(--space-2)' }}>
+          This clears the request text, analysis, brief, and questions from your
+          local workspace.
+        </p>
+        <div className="header-actions" style={{ marginTop: 'var(--space-4)' }}>
+          <button
+            type="button"
+            className="btn btn-primary btn-sm"
+            onClick={() => {
+              setConfirmClearOpen(false);
+              onClear();
+            }}
+          >
+            Confirm clear
+          </button>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={() => setConfirmClearOpen(false)}
+          >
+            Cancel
+          </button>
+        </div>
+      </Dialog>
 
       {showReadOnly ? (
         <div>

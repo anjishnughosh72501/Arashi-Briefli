@@ -1,4 +1,4 @@
-import { useState, type KeyboardEvent } from 'react';
+import { useState } from 'react';
 import type { GeneratedBrief } from '../engine/brief';
 import { calculateReadiness } from '../engine/readiness';
 import type { Analysis, Item, Question, Status } from '../engine/types';
@@ -6,10 +6,9 @@ import { BriefTab } from './BriefTab';
 import { QuestionsTab } from './QuestionsTab';
 import { ReadinessMeter } from './ReadinessMeter';
 import { StatusBadge } from './StatusBadge';
+import { Tabs, type TabItem } from './ui/Tabs';
 
 type TabId = 'review' | 'brief' | 'questions';
-
-const TAB_ORDER: TabId[] = ['review', 'brief', 'questions'];
 
 interface AnalysisPaneProps {
   analysis: Analysis | null;
@@ -50,17 +49,61 @@ export function AnalysisPane({
 }: AnalysisPaneProps) {
   const [activeTab, setActiveTab] = useState<TabId>('review');
 
-  const handleTabKeyDown = (e: KeyboardEvent<HTMLButtonElement>, current: TabId) => {
-    const idx = TAB_ORDER.indexOf(current);
-    if (e.key === 'ArrowRight') {
-      e.preventDefault();
-      const next = TAB_ORDER[(idx + 1) % TAB_ORDER.length]!;
-      setActiveTab(next);
-    } else if (e.key === 'ArrowLeft') {
-      e.preventDefault();
-      const prev = TAB_ORDER[(idx - 1 + TAB_ORDER.length) % TAB_ORDER.length]!;
-      setActiveTab(prev);
-    }
+  const tabItems: Array<TabItem<TabId>> = [
+    { id: 'review', label: 'Review', controls: 'panel-review' },
+    { id: 'brief', label: 'Brief', controls: 'panel-brief' },
+    {
+      id: 'questions',
+      label: `Questions (${questions.length})`,
+      controls: 'panel-questions',
+    },
+  ];
+
+  const renderItemCard = (item: Item) => {
+    const hasQuote = item.evidence !== null;
+    const isSelected = item.id === selectedItemId;
+    return (
+      <li key={item.id}>
+        {hasQuote ? (
+          <button
+            type="button"
+            className={`item-card item-card--clickable item-card-btn${
+              isSelected ? ' item-card--selected' : ''
+            }`}
+            onClick={() => onSelectItem(item.id)}
+          >
+            <div className="item-card-top">
+              <span className="item-title">{item.title}</span>
+              <div className="header-actions">
+                {item.source === 'ai' && (
+                  <span className="status-badge ai-badge">AI-suggested</span>
+                )}
+                {item.priority ? (
+                  <span className="status-badge">P{item.priority}</span>
+                ) : null}
+              </div>
+            </div>
+            <div className="item-quote">“{item.evidence!.text}”</div>
+            {item.reason ? <p className="item-reason">{item.reason}</p> : null}
+          </button>
+        ) : (
+          <div className="item-card">
+            <div className="item-card-top">
+              <span className="item-title">{item.title}</span>
+              <div className="header-actions">
+                {item.source === 'ai' && (
+                  <span className="status-badge ai-badge">AI-suggested</span>
+                )}
+                {item.priority ? (
+                  <span className="status-badge">P{item.priority}</span>
+                ) : null}
+              </div>
+            </div>
+            <div className="item-quote">To be confirmed</div>
+          </div>
+        )}
+      </li>
+    );
   };
 
   const renderReview = (data: Analysis) => {
@@ -79,6 +122,13 @@ export function AnalysisPane({
         </div>
         {STATUS_GROUPS.map(({ status, heading }) => {
           const items: Item[] = data.items.filter((item) => item.status === status);
+          const p1Missing =
+            status === 'missing'
+              ? items.filter((i) => (i.priority ?? 2) === 1)
+              : items;
+          const secondaryMissing =
+            status === 'missing' ? items.filter((i) => (i.priority ?? 2) > 1) : [];
+
           return (
             <div key={status} className="item-group">
               <h3 className="item-group-title">
@@ -89,61 +139,24 @@ export function AnalysisPane({
               </h3>
               {items.length === 0 ? (
                 <p className="empty-state">No {heading.toLowerCase()} items.</p>
+              ) : status === 'missing' ? (
+                <>
+                  {p1Missing.length > 0 && (
+                    <ul className="item-list">{p1Missing.map(renderItemCard)}</ul>
+                  )}
+                  {secondaryMissing.length > 0 && (
+                    <details className="missing-collapse">
+                      <summary className="missing-collapse__summary">
+                        Show P2 / P3 missing items ({secondaryMissing.length})
+                      </summary>
+                      <ul className="item-list" style={{ marginTop: 'var(--space-3)' }}>
+                        {secondaryMissing.map(renderItemCard)}
+                      </ul>
+                    </details>
+                  )}
+                </>
               ) : (
-                <ul className="item-list">
-                  {items.map((item) => {
-                    const hasQuote = item.evidence !== null;
-                    const isSelected = item.id === selectedItemId;
-                    return (
-                      <li key={item.id}>
-                        {hasQuote ? (
-                          <button
-                            type="button"
-                            className={`item-card item-card--clickable item-card-btn${
-                              isSelected ? ' item-card--selected' : ''
-                            }`}
-                            onClick={() => onSelectItem(item.id)}
-                          >
-                            <div className="item-card-top">
-                              <span className="item-title">{item.title}</span>
-                              <div className="header-actions">
-                                {item.source === 'ai' && (
-                                  <span className="status-badge ai-badge">
-                                    AI-suggested
-                                  </span>
-                                )}
-                                {item.priority ? (
-                                  <span className="status-badge">P{item.priority}</span>
-                                ) : null}
-                              </div>
-                            </div>
-                            <div className="item-quote">“{item.evidence!.text}”</div>
-                            {item.reason ? (
-                              <p className="item-reason">{item.reason}</p>
-                            ) : null}
-                          </button>
-                        ) : (
-                          <div className="item-card">
-                            <div className="item-card-top">
-                              <span className="item-title">{item.title}</span>
-                              <div className="header-actions">
-                                {item.source === 'ai' && (
-                                  <span className="status-badge ai-badge">
-                                    AI-suggested
-                                  </span>
-                                )}
-                                {item.priority ? (
-                                  <span className="status-badge">P{item.priority}</span>
-                                ) : null}
-                              </div>
-                            </div>
-                            <div className="item-quote">To be confirmed</div>
-                          </div>
-                        )}
-                      </li>
-                    );
-                  })}
-                </ul>
+                <ul className="item-list">{items.map(renderItemCard)}</ul>
               )}
             </div>
           );
@@ -160,44 +173,12 @@ export function AnalysisPane({
         </h2>
       </div>
 
-      <div className="tab-list" role="tablist" aria-label="Analysis views">
-        <button
-          id="tab-review"
-          type="button"
-          role="tab"
-          aria-selected={activeTab === 'review'}
-          aria-controls="panel-review"
-          className="tab-btn"
-          onClick={() => setActiveTab('review')}
-          onKeyDown={(e) => handleTabKeyDown(e, 'review')}
-        >
-          Review
-        </button>
-        <button
-          id="tab-brief"
-          type="button"
-          role="tab"
-          aria-selected={activeTab === 'brief'}
-          aria-controls="panel-brief"
-          className="tab-btn"
-          onClick={() => setActiveTab('brief')}
-          onKeyDown={(e) => handleTabKeyDown(e, 'brief')}
-        >
-          Brief
-        </button>
-        <button
-          id="tab-questions"
-          type="button"
-          role="tab"
-          aria-selected={activeTab === 'questions'}
-          aria-controls="panel-questions"
-          className="tab-btn"
-          onClick={() => setActiveTab('questions')}
-          onKeyDown={(e) => handleTabKeyDown(e, 'questions')}
-        >
-          Questions ({questions.length})
-        </button>
-      </div>
+      <Tabs
+        items={tabItems}
+        activeId={activeTab}
+        onChange={setActiveTab}
+        ariaLabel="Analysis views"
+      />
 
       <div aria-live="polite">
         {isLoading && !analysis ? (
