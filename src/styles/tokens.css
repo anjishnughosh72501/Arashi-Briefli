@@ -1,16 +1,16 @@
 :root {
-  /* Core Palette (Pantone 9180 warm oat/cream light mode) */
-  --color-canvas: #ede6d6;
-  --color-surface: #f7f3ea;
-  --color-subtle: #e3dac6;
+  /* Core Palette (Ice-blue & Periwinkle Light Mode) */
+  --color-canvas: #d6e6ff;
+  --color-surface: #f3f8ff;
+  --color-subtle: #e9e0ff;
   --color-ink: #151a2d;
-  --color-ink-secondary: #33384d;
-  --color-ink-muted: #4c5168;
+  --color-ink-secondary: #2e3550;
+  --color-ink-muted: #454d6b;
 
   /* Brand, Accent & Highlighter */
   --accent-primary: #3546c4;
   --accent-primary-hover: #2a39a6;
-  --accent-primary-soft: rgba(53, 70, 196, 0.1);
+  --accent-primary-soft: rgba(191, 212, 255, 0.52);
   --highlighter: #ffe66d;
   --highlighter-soft: rgba(255, 230, 109, 0.48);
 
@@ -23,7 +23,7 @@
   --status-unclear-border: rgba(138, 82, 0, 0.28);
   --status-unclear-ink: #8a5200;
 
-  --status-missing-bg: #fdeef0;
+  --status-missing-bg: #fff3fb;
   --status-missing-border: rgba(180, 35, 53, 0.28);
   --status-missing-ink: #b42335;
 
@@ -48,9 +48,9 @@
   --shadow-md: 0 14px 34px rgba(21, 26, 45, 0.1), 0 2px 6px rgba(21, 26, 45, 0.05);
 
   /* Glassmorphism (Floating Surfaces Only) */
-  --glass-bg: rgba(247, 243, 234, 0.84);
-  --glass-bg-solid: #f7f3ea;
-  --glass-border: rgba(21, 26, 45, 0.14);
+  --glass-bg: rgba(243, 248, 255, 0.84);
+  --glass-bg-solid: #f3f8ff;
+  --glass-border: rgba(53, 70, 196, 0.18);
   --glass-blur: saturate(160%) blur(16px);
 
   /* Radii: 8px controls, 16px floating surfaces */
