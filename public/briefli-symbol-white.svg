@@ -1,0 +1,6 @@
+<svg fill="#ffffff" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title"><title>Briefli</title>
+  <title id="title">Briefli logo</title>
+  <path fill="#ffffff" d="M 32 32 H 152 V 64 H 64 V 152 H 32 Z" />
+  <path fill="#ffffff" d="M 224 224 H 104 V 192 H 192 V 104 H 224 Z" />
+  <rect x="104" y="104" width="48" height="48" rx="8" fill="#ffffff" />
+</svg>
