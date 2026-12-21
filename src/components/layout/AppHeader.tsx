@@ -26,7 +26,7 @@ export function AppHeader({ route, isDemoRoute, onNavigate }: AppHeaderProps) {
             >
               <path fill="currentColor" d="M 32 32 H 152 V 64 H 64 V 152 H 32 Z" />
               <path fill="currentColor" d="M 224 224 H 104 V 192 H 192 V 104 H 224 Z" />
-              <rect x="104" y="104" width="48" height="48" rx="8" fill="#0071e3" />
+              <rect x="104" y="104" width="48" height="48" rx="8" fill="var(--highlighter)" />
             </svg>
           </span>
           <span className="brand-title">Briefli</span>

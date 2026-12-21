@@ -1,30 +1,31 @@
 :root {
-  /* Apple & Dufour Editorial Light Palette */
-  --color-canvas: #fbfbfd;
+  /* Core Palette */
+  --color-canvas: #eef1f6;
   --color-surface: #ffffff;
-  --color-subtle: #f5f5f7;
-  --color-ink: #1d1d1f;
-  --color-ink-secondary: #515154;
-  --color-ink-muted: #6e6e73;
+  --color-subtle: #e4e9f2;
+  --color-ink: #151a2d;
+  --color-ink-secondary: #343c57;
+  --color-ink-muted: #4a5270;
 
-  /* Brand & Single Chrome Accent */
-  --accent-primary: #0071e3;
-  --accent-primary-hover: #0077ed;
-  --accent-primary-soft: rgba(0, 113, 227, 0.08);
-  --accent-editorial: #c93b2b;
+  /* Brand, Accent & Highlighter */
+  --accent-primary: #3546c4;
+  --accent-primary-hover: #2a39a6;
+  --accent-primary-soft: rgba(53, 70, 196, 0.1);
+  --highlighter: #ffe66d;
+  --highlighter-soft: rgba(255, 230, 109, 0.48);
 
-  /* Semantic Surfaces & Ink (Toned, 4.5:1+ contrast) */
-  --status-confirmed-bg: #eef8f1;
-  --status-confirmed-border: rgba(22, 163, 74, 0.24);
-  --status-confirmed-ink: #15803d;
+  /* Semantic Statuses (4.5:1+ contrast on pale tints) */
+  --status-confirmed-bg: #eaf6f0;
+  --status-confirmed-border: rgba(31, 122, 77, 0.28);
+  --status-confirmed-ink: #1f7a4d;
 
-  --status-unclear-bg: #fef7ec;
-  --status-unclear-border: rgba(217, 119, 6, 0.26);
-  --status-unclear-ink: #b45309;
+  --status-unclear-bg: #fef6e7;
+  --status-unclear-border: rgba(138, 82, 0, 0.28);
+  --status-unclear-ink: #8a5200;
 
-  --status-missing-bg: #fef2f2;
-  --status-missing-border: rgba(220, 38, 38, 0.24);
-  --status-missing-ink: #b91c1c;
+  --status-missing-bg: #fdeef0;
+  --status-missing-border: rgba(180, 35, 53, 0.28);
+  --status-missing-ink: #b42335;
 
   /* Semantic Aliases */
   --bg-canvas: var(--color-canvas);
@@ -38,28 +39,33 @@
   --status-unclear: var(--status-unclear-bg);
   --status-missing: var(--status-missing-bg);
 
-  /* Hairlines & Soft Elevation */
-  --hairline: rgba(29, 29, 31, 0.09);
-  --hairline-strong: rgba(29, 29, 31, 0.16);
+  /* Borders & Two Elevation Levels */
+  --hairline: rgba(21, 26, 45, 0.11);
+  --hairline-strong: rgba(21, 26, 45, 0.2);
   --border: 1px solid var(--hairline);
   --border-strong: 1px solid var(--hairline-strong);
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.03);
-  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
-  --shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04);
+  --shadow-sm: 0 2px 8px rgba(21, 26, 45, 0.05), 0 1px 2px rgba(21, 26, 45, 0.04);
+  --shadow-md: 0 14px 34px rgba(21, 26, 45, 0.1), 0 2px 6px rgba(21, 26, 45, 0.05);
 
-  /* Nested Radii (4px grid) */
+  /* Glassmorphism (Floating Surfaces Only) */
+  --glass-bg: rgba(255, 255, 255, 0.78);
+  --glass-bg-solid: #ffffff;
+  --glass-border: rgba(21, 26, 45, 0.12);
+  --glass-blur: saturate(160%) blur(16px);
+
+  /* Radii: 8px controls, 16px floating surfaces */
   --radius-xs: 6px;
   --radius-sm: 8px;
+  --radius-control: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
+  --radius-floating: 16px;
   --radius-pill: 9999px;
 
-  /* Editorial & Precision Typography */
-  --font-editorial: 'Newsreader', Georgia, 'Times New Roman', serif;
-  --font-display: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* Self-Hosted Typography */
+  --font-display: 'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-body: 'Source Sans 3', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* 4px Spacing Scale */
   --space-1: 4px;
@@ -78,7 +84,11 @@
 
   /* Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 150ms;
+  --duration-normal: 220ms;
+  --duration-score: 400ms;
+  --duration-analyze: 500ms;
 
-  /* Focus ring */
+  /* Focus Ring (3:1+ contrast on canvas & surface) */
   --focus-ring: 2px solid var(--accent-primary);
 }
