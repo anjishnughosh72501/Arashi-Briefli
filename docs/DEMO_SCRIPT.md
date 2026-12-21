@@ -1,18 +1,18 @@
 # Briefli — Judge Demo Script
 
 1. **Landing Page (`/`)**:
-   - Point out the tagline `"From vague requests to clear agreements."` and the live evidence-verified preview of `"Build a modern website quickly."`.
-   - Click **Get started — it's free** to open `/demo`.
+   - Point out the tagline `"From vague requests to clear agreements."`, the light/dark mode toggle, and the live interactive hero demo that runs `analyzeRequest` locally without saving.
+   - Click **Get started — it's free** (or **Try the demo**) to open `/demo`.
 2. **Demo Role Selector (`/demo`)**:
-   - Highlight the `"DEMO ENVIRONMENT — NO REAL ACCOUNT REQUIRED."` banner.
-   - Click **LOGIN AS FREELANCER** (`/demo/freelancer`).
+   - Highlight the `"Demo environment — no account required."` banner.
+   - Click **Open Freelancer workspace** (`/demo/freelancer`).
 3. **Freelancer Analysis & Evidence Trace (`/demo/freelancer`)**:
    - Select **Website redesign** and click **Analyse request**.
    - Show **Confirmed** (`Deliverable: website`), **Unclear** (`"modern"`, `"quickly"`), and **Missing** (`Pages or screens`, `Core features`, `Deadline`, `Budget`, etc.).
    - Click `Deliverable: website` to highlight `"website"` in the original request.
    - Open **Brief** to show editable sections with `To be confirmed` for unsettled fields, then open **Questions** and click **Publish to Client Portal**.
 4. **Client Portal & Response Simulator (`/demo/client`)**:
-   - Click **Switch role** → **LOGIN AS CLIENT**.
+   - Click **Switch role** → **Open Client portal**.
    - Show the non-technical proposed brief (unsettled items marked `Awaiting clarification` / `To be confirmed`) and open questions.
    - Under **Try a demo response**, select **Complete response** and click **Send response**.
    - Click **Looks good** under Draft review actions.

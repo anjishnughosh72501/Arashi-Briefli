@@ -1094,3 +1094,36 @@
     border: 1px solid CanvasText;
   }
 }
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: var(--radius-control);
+  border: var(--border);
+  background: var(--bg-surface);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
+}
+
+.theme-toggle:hover {
+  background: var(--bg-subtle);
+  border-color: var(--hairline-strong);
+}
+
+[data-theme='dark'] .btn-primary {
+  color: #151a2d;
+}
+
+[data-theme='dark'] mark.evidence-mark,
+[data-theme='dark'] mark.evidence-mark--active,
+[data-theme='dark'] mark.hero-mark {
+  color: #151a2d;
+}

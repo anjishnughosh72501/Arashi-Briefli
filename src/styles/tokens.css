@@ -92,3 +92,40 @@
   /* Focus Ring (3:1+ contrast on canvas & surface) */
   --focus-ring: 2px solid var(--accent-primary);
 }
+
+[data-theme='dark'] {
+  /* Overall Grey Colour Contrast Dark Mode */
+  --color-canvas: #1c1e24;
+  --color-surface: #252830;
+  --color-subtle: #2f333d;
+  --color-ink: #eceef2;
+  --color-ink-secondary: #c8cdd8;
+  --color-ink-muted: #9aa1b2;
+
+  --accent-primary: #6b7ef5;
+  --accent-primary-hover: #8293f8;
+  --accent-primary-soft: rgba(107, 126, 245, 0.16);
+  --highlighter: #ffe66d;
+  --highlighter-soft: rgba(255, 230, 109, 0.34);
+
+  --status-confirmed-bg: #182b22;
+  --status-confirmed-border: rgba(74, 222, 128, 0.28);
+  --status-confirmed-ink: #6ee7a0;
+
+  --status-unclear-bg: #2d2415;
+  --status-unclear-border: rgba(251, 191, 36, 0.3);
+  --status-unclear-ink: #fcd34d;
+
+  --status-missing-bg: #2e191e;
+  --status-missing-border: rgba(251, 113, 133, 0.3);
+  --status-missing-ink: #fda4af;
+
+  --hairline: rgba(236, 238, 242, 0.12);
+  --hairline-strong: rgba(236, 238, 242, 0.24);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.28), 0 1px 2px rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 14px 34px rgba(0, 0, 0, 0.42), 0 2px 6px rgba(0, 0, 0, 0.24);
+
+  --glass-bg: rgba(37, 40, 48, 0.82);
+  --glass-bg-solid: #252830;
+  --glass-border: rgba(236, 238, 242, 0.14);
+}

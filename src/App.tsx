@@ -13,7 +13,14 @@ import { QualityReviewPanel } from './components/QualityReviewPanel';
 import { ReplyLoopPanel } from './components/ReplyLoopPanel';
 import { SendReadyPackModal } from './components/SendReadyPackModal';
 import { useDemoWorkspace } from './hooks/useDemoWorkspace';
-import { navigateTo, parseRoute, type AppRoute } from './navigation/routes';
+import { useTheme } from './hooks/useTheme';
+import {
+  getRouteTitle,
+  navigateTo,
+  parseRoute,
+  ROUTES,
+  type AppRoute,
+} from './navigation/routes';
 
 export function App() {
   const [pathname, setPathname] = useState<string>(() =>
@@ -28,6 +35,12 @@ export function App() {
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
+
+  useEffect(() => {
+    document.title = getRouteTitle(route);
+  }, [route]);
+
+  const { theme, toggleTheme } = useTheme();
 
   const {
     demoState,
@@ -74,13 +87,29 @@ export function App() {
 
   const isDemoRoute = route === 'demo' || route === 'freelancer' || route === 'client';
 
+  const handleOpenHeroInWorkspace = (text: string) => {
+    handleDraftChange(text);
+    setIsEditing(true);
+    navigateTo(ROUTES.freelancer);
+    void handleAnalyze(text);
+  };
+
   return (
     <div className="app-shell">
+      <a className="skip-link" href="#main-content">
+        Skip to content
+      </a>
       <div className="sr-only" aria-live="polite" aria-atomic="true">
         {announcement}
       </div>
 
-      <AppHeader route={route} isDemoRoute={isDemoRoute} onNavigate={navigateTo} />
+      <AppHeader
+        route={route}
+        isDemoRoute={isDemoRoute}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        onNavigate={navigateTo}
+      />
 
       {isDemoRoute && (
         <div className="demo-banner no-print" role="note">
@@ -126,10 +155,18 @@ export function App() {
         </div>
       )}
 
-      {route === 'landing' && <LandingPage onNavigate={navigateTo} />}
+      {route === 'landing' && (
+        <LandingPage
+          existingDraft={project.originalRequest}
+          onNavigate={navigateTo}
+          onOpenInWorkspace={handleOpenHeroInWorkspace}
+        />
+      )}
 
       {route === 'demo' && (
-        <DemoRoleSelector onNavigate={navigateTo} onResetDemo={handleResetDemo} />
+        <div id="main-content">
+          <DemoRoleSelector onNavigate={navigateTo} onResetDemo={handleResetDemo} />
+        </div>
       )}
 
       {route === 'freelancer' && (
@@ -141,7 +178,7 @@ export function App() {
             onOpenSendPack={() => setShowSendPack(true)}
             onResetDemo={handleResetDemo}
           />
-          <main className={`workspace${showSendPack ? ' no-print' : ''}`}>
+          <main id="main-content" className={`workspace${showSendPack ? ' no-print' : ''}`}>
             <div className="no-print">
               <OriginalPane
                 draftText={project.originalRequest}
@@ -217,17 +254,21 @@ export function App() {
       )}
 
       {route === 'client' && (
-        <ClientPortal
-          project={project}
-          onSubmitReply={handleClientSubmitReply}
-          onSubmitFeedback={handleClientSubmitFeedback}
-          onNavigate={navigateTo}
-          onResetDemo={handleResetDemo}
-        />
+        <div id="main-content">
+          <ClientPortal
+            project={project}
+            onSubmitReply={handleClientSubmitReply}
+            onSubmitFeedback={handleClientSubmitFeedback}
+            onNavigate={navigateTo}
+            onResetDemo={handleResetDemo}
+          />
+        </div>
       )}
 
       {route === 'not-found' && (
-        <NotFoundView pathname={pathname} onNavigate={navigateTo} />
+        <div id="main-content">
+          <NotFoundView pathname={pathname} onNavigate={navigateTo} />
+        </div>
       )}
 
       {showSendPack && (

@@ -53,3 +53,24 @@ code {
   border: 0;
 }
 
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: var(--space-2);
+  z-index: 200;
+  padding: 10px 16px;
+  background: var(--accent-primary);
+  color: #ffffff;
+  font-weight: 600;
+  border-radius: var(--radius-control);
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  left: var(--space-3);
+}
+
+[data-theme='dark'] .skip-link {
+  color: #151a2d;
+}

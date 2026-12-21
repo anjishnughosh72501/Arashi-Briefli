@@ -28,6 +28,21 @@ export function parseRoute(pathname: string): AppRoute {
   }
 }
 
+export function getRouteTitle(route: AppRoute): string {
+  switch (route) {
+    case 'landing':
+      return 'Briefli — From vague requests to clear agreements';
+    case 'demo':
+      return 'Choose a perspective — Briefli';
+    case 'freelancer':
+      return 'Freelancer workspace — Briefli';
+    case 'client':
+      return 'Client portal — Briefli';
+    case 'not-found':
+      return 'Page not found — Briefli';
+  }
+}
+
 export function navigateTo(path: string): void {
   const target = normalizePathname(path);
   if (typeof window === 'undefined') return;
