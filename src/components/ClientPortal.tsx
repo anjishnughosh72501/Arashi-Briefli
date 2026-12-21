@@ -1,8 +1,13 @@
 import { useRef, useState } from 'react';
 import { deriveProjectStatus } from '../demo/projectStatus';
 import { getScenarioById } from '../demo/scenarios';
-import type { DemoFeedback, DemoProject } from '../demo/types';
+import type {
+  DemoFeedback,
+  DemoProject,
+  TicketKind,
+} from '../demo/types';
 import { ROUTES } from '../navigation/routes';
+import { TicketTrackerPanel } from './TicketTrackerPanel';
 
 interface ClientPortalProps {
   project: DemoProject;
@@ -10,6 +15,12 @@ interface ClientPortalProps {
   onSubmitFeedback: (
     type: DemoFeedback['type'],
     text: string,
+    isSimulated?: boolean
+  ) => void;
+  onCreateTicket: (
+    kind: TicketKind,
+    subject: string,
+    message: string,
     isSimulated?: boolean
   ) => void;
   onNavigate: (path: string) => void;
@@ -22,6 +33,7 @@ export function ClientPortal({
   project,
   onSubmitReply,
   onSubmitFeedback,
+  onCreateTicket,
   onNavigate,
   onResetDemo,
 }: ClientPortalProps) {
@@ -461,6 +473,12 @@ export function ClientPortal({
               </div>
             )}
           </section>
+
+          <TicketTrackerPanel
+            role="client"
+            tickets={project.tickets ?? []}
+            onCreateTicket={onCreateTicket}
+          />
         </div>
       </div>
     </main>

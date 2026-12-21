@@ -5,6 +5,9 @@ import type {
   DemoProject,
   DemoReply,
   DemoStoreState,
+  DemoTicket,
+  TicketKind,
+  TicketStatus,
 } from './types';
 
 export const DEMO_STORAGE_KEY = 'briefli_demo_project_v1';
@@ -52,6 +55,7 @@ export function createProjectFromScenario(
     replies: [],
     feedback: [],
     savedPointers: [],
+    tickets: [],
     versionHistory: [],
     activityLog: [
       {
@@ -293,6 +297,72 @@ export function addFeedback(
   const withActivity = addActivityEntry(project, 'client', `${label} in Client Portal.`);
   return updateProject(withActivity, {
     feedback: [feedbackItem, ...withActivity.feedback],
+  });
+}
+
+export function createTicket(
+  project: DemoProject,
+  input: {
+    kind: TicketKind;
+    subject: string;
+    message: string;
+    isSimulated?: boolean;
+  }
+): DemoProject {
+  const existing = project.tickets ?? [];
+  const nextNumber = 101 + existing.length;
+  const token = `BRL-${nextNumber}`;
+  const now = new Date().toISOString();
+  const ticket: DemoTicket = {
+    id: createId('tkt'),
+    token,
+    kind: input.kind,
+    subject: input.subject.trim(),
+    message: input.message.trim(),
+    status: 'open',
+    createdAt: now,
+    updatedAt: now,
+    isSimulated: input.isSimulated,
+  };
+  const withActivity = addActivityEntry(
+    project,
+    'client',
+    `Opened ${input.kind} ticket ${token}: ${ticket.subject}`
+  );
+  return updateProject(withActivity, {
+    tickets: [ticket, ...(withActivity.tickets ?? [])],
+  });
+}
+
+export function updateTicketStatus(
+  project: DemoProject,
+  ticketId: string,
+  status: TicketStatus,
+  resolutionNote?: string
+): DemoProject {
+  const now = new Date().toISOString();
+  const existing = project.tickets ?? [];
+  const target = existing.find((t) => t.id === ticketId);
+  if (!target) return project;
+
+  const updatedTickets = existing.map((t) =>
+    t.id === ticketId
+      ? {
+          ...t,
+          status,
+          resolutionNote:
+            resolutionNote !== undefined ? resolutionNote.trim() : t.resolutionNote,
+          updatedAt: now,
+        }
+      : t
+  );
+  const withActivity = addActivityEntry(
+    project,
+    'freelancer',
+    `Updated ticket ${target.token} to ${status.replace('_', ' ')}.`
+  );
+  return updateProject(withActivity, {
+    tickets: updatedTickets,
   });
 }
 

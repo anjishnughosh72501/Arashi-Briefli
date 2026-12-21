@@ -1,4 +1,31 @@
-import type { DemoScenario } from './types';
+import type { DemoScenario, DemoTicketPreset } from './types';
+
+export const DEMO_TICKET_PRESETS: DemoTicketPreset[] = [
+  {
+    id: 'ticket-timeline',
+    label: 'Timeline complaint',
+    kind: 'complaint',
+    subject: 'Launch milestone still unconfirmed',
+    message:
+      'DEMO SIMULATION: The brief still lists the launch deadline as To be confirmed even though our team needs a March target.',
+  },
+  {
+    id: 'ticket-scope-review',
+    label: 'Scope review',
+    kind: 'review',
+    subject: 'Confirm mobile & accessibility coverage',
+    message:
+      'DEMO SIMULATION: Please confirm whether mobile breakpoints and keyboard accessibility checks are included in the quoted scope.',
+  },
+  {
+    id: 'ticket-revisions',
+    label: 'Budget & revisions complaint',
+    kind: 'complaint',
+    subject: 'Revision rounds not specified',
+    message:
+      'DEMO SIMULATION: We need the exact number of included revision rounds and pricing basis clarified before sign-off.',
+  },
+];
 
 export const DEMO_SCENARIOS: DemoScenario[] = [
   {

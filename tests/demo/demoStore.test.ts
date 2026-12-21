@@ -5,12 +5,14 @@ import { verifyEvidence } from '../../src/engine/verify';
 import {
   addFeedback,
   addReply,
+  createTicket,
   DEMO_STORAGE_KEY,
   initializeDemo,
   loadDemoState,
   publishBrief,
   resetDemo,
   updateProject,
+  updateTicketStatus,
 } from '../../src/demo/demoStore';
 import { DEMO_SCENARIOS } from '../../src/demo/scenarios';
 
@@ -129,5 +131,36 @@ describe('demoStore persistence & workflow mutations', () => {
     const loaded = loadDemoState();
     expect(loaded.loadError).not.toBeNull();
     expect(loaded.project.scenarioId).toBe('website-redesign');
+  });
+
+  it('creates sequential token tickets and updates their status across workflow', () => {
+    const init = initializeDemo('website-redesign');
+    const withFirst = createTicket(init.project, {
+      kind: 'complaint',
+      subject: 'Missing deadline',
+      message: 'Please clarify launch date.',
+    });
+    expect(withFirst.tickets).toHaveLength(1);
+    expect(withFirst.tickets?.[0]?.token).toBe('BRL-101');
+    expect(withFirst.tickets?.[0]?.status).toBe('open');
+
+    const withSecond = createTicket(withFirst, {
+      kind: 'review',
+      subject: 'Check mobile layout',
+      message: 'Confirm tablet breakpoints.',
+      isSimulated: true,
+    });
+    expect(withSecond.tickets).toHaveLength(2);
+    expect(withSecond.tickets?.[0]?.token).toBe('BRL-102');
+
+    const resolved = updateTicketStatus(
+      withSecond,
+      withFirst.tickets![0]!.id,
+      'resolved',
+      'Added 15 March target.'
+    );
+    const updatedFirst = resolved.tickets?.find((t) => t.token === 'BRL-101');
+    expect(updatedFirst?.status).toBe('resolved');
+    expect(updatedFirst?.resolutionNote).toBe('Added 15 March target.');
   });
 });

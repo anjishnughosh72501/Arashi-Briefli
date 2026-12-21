@@ -1,5 +1,5 @@
 import type { BriefReviewReport } from '../demo/reviewEngine';
-import type { DemoProject } from '../demo/types';
+import type { DemoProject, TicketKind, TicketStatus } from '../demo/types';
 import type { GeneratedBrief } from '../engine/brief';
 import type { ReplyProposal } from '../engine/reply';
 import type { Question } from '../engine/types';
@@ -9,6 +9,7 @@ import { FreelancerDashboardHeader } from './FreelancerDashboardHeader';
 import { OriginalPane } from './OriginalPane';
 import { QualityReviewPanel } from './QualityReviewPanel';
 import { ReplyLoopPanel } from './ReplyLoopPanel';
+import { TicketTrackerPanel } from './TicketTrackerPanel';
 
 interface FreelancerWorkspaceProps {
   project: DemoProject;
@@ -48,6 +49,17 @@ interface FreelancerWorkspaceProps {
   onTestLiveFeedback: (text: string) => void;
   onRemovePointer: (id: string) => void;
   onClearPointers: () => void;
+  onCreateTicket: (
+    kind: TicketKind,
+    subject: string,
+    message: string,
+    isSimulated?: boolean
+  ) => void;
+  onUpdateTicketStatus: (
+    ticketId: string,
+    status: TicketStatus,
+    resolutionNote?: string
+  ) => void;
 }
 
 export function FreelancerWorkspace({
@@ -88,6 +100,8 @@ export function FreelancerWorkspace({
   onTestLiveFeedback,
   onRemovePointer,
   onClearPointers,
+  onCreateTicket,
+  onUpdateTicketStatus,
 }: FreelancerWorkspaceProps) {
   return (
     <div className="freelancer-page">
@@ -176,6 +190,14 @@ export function FreelancerWorkspace({
               onTestLiveFeedback={onTestLiveFeedback}
               onRemovePointer={onRemovePointer}
               onClearPointers={onClearPointers}
+            />
+          </div>
+          <div className="no-print">
+            <TicketTrackerPanel
+              role="freelancer"
+              tickets={project.tickets ?? []}
+              onCreateTicket={onCreateTicket}
+              onUpdateTicketStatus={onUpdateTicketStatus}
             />
           </div>
         </div>

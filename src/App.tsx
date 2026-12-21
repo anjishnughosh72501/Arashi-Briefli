@@ -149,6 +149,8 @@ export function App() {
     handleTestLiveFeedback,
     handleRemovePointer,
     handleClearPointers,
+    handleCreateTicket,
+    handleUpdateTicketStatus,
   } = useDemoWorkspace();
 
   const isDemoRoute = route === 'demo' || route === 'freelancer' || route === 'client';
@@ -265,6 +267,8 @@ export function App() {
             onTestLiveFeedback={handleTestLiveFeedback}
             onRemovePointer={handleRemovePointer}
             onClearPointers={handleClearPointers}
+            onCreateTicket={handleCreateTicket}
+            onUpdateTicketStatus={handleUpdateTicketStatus}
           />
         </Suspense>
       )}
@@ -276,6 +280,7 @@ export function App() {
               project={project}
               onSubmitReply={handleClientSubmitReply}
               onSubmitFeedback={handleClientSubmitFeedback}
+              onCreateTicket={handleCreateTicket}
               onNavigate={navigateTo}
               onResetDemo={handleResetDemo}
             />

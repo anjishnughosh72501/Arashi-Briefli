@@ -20,6 +20,30 @@ export interface DemoFeedback {
   isSimulated?: boolean;
 }
 
+export type TicketKind = 'complaint' | 'review';
+export type TicketStatus = 'open' | 'in_review' | 'resolved';
+
+export interface DemoTicket {
+  id: string;
+  token: string;
+  kind: TicketKind;
+  subject: string;
+  message: string;
+  status: TicketStatus;
+  resolutionNote?: string;
+  createdAt: string;
+  updatedAt: string;
+  isSimulated?: boolean;
+}
+
+export interface DemoTicketPreset {
+  id: string;
+  label: string;
+  kind: TicketKind;
+  subject: string;
+  message: string;
+}
+
 export interface DemoActivityEntry {
   id: string;
   actor: 'freelancer' | 'client' | 'system';
@@ -42,6 +66,7 @@ export interface DemoProject {
   replies: DemoReply[];
   feedback: DemoFeedback[];
   savedPointers?: SavedPointer[];
+  tickets?: DemoTicket[];
   versionHistory: VersionEntry[];
   activityLog: DemoActivityEntry[];
   createdAt: string;

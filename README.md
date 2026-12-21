@@ -57,6 +57,7 @@ Briefli provides a **local-first interactive demo** across four routes (no real 
      - **Brief**: Edit the 7-section brief and deliverables checklist (`To be confirmed` preserved for unsettled fields).
      - **Questions**: Copy individual or all prioritised `P1`/`P2`/`P3` questions, and click **Publish to Client Portal**.
    - **Reply Loop & Quality Review**: Review incoming client replies (`Inspect & match resolutions`), manually **Accept** or **Reject** proposed updates with version history, and run **Briefli Quality Review** (`Run review`) for 8 deterministic drafting checks.
+   - **Complaint & Review Tickets**: Track client complaints and review requests by token (`BRL-101`, `Open` / `In review` / `Resolved`), add resolution notes, or raise sample tickets via demo options.
    - **Quote Readiness & Export**: Track weighted **Quote Readiness** (`P1=3, P2=2, P3=1`; `Ready to quote` gated on all `P1` settled) and open the **Send-ready pack** dialog to copy Markdown, copy plain text, or Print / Save PDF.
    - **Safe Reset/Clear**: **Clear** and **Reset demo** ask for confirmation before discarding your current draft or state.
 
@@ -64,6 +65,7 @@ Briefli provides a **local-first interactive demo** across four routes (no real 
    - Non-technical view of the original request, published brief (unsettled fields labelled `Awaiting clarification` / `To be confirmed`), and open questions.
    - **Demo tools — simulate a client reply**: Try `Complete response`, `Partial response`, or `Change request` backed by local scenario fixtures, or write a custom reply and click **Send response**.
    - **Draft review actions**: Submit `Looks good`, `Approve current draft`, `Request changes`, or `Add comment` (plus `DEMO SIMULATION` feedback presets).
+   - **Complaint & review tickets**: Raise custom complaints or review requests (or use **Demo options — raise a sample ticket**), track them by token (`BRL-101`), and view freelancer status updates and resolution notes.
 
 ## Product Architecture & Main Technical Decisions
 

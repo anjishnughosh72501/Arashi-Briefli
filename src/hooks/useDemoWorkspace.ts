@@ -3,16 +3,24 @@ import {
   addActivityEntry,
   addFeedback,
   addReply,
+  createTicket,
   loadDemoState,
   publishBrief,
   resetDemo,
   subscribeToDemoStorage,
   updateProject,
+  updateTicketStatus,
 } from '../demo/demoStore';
 import { formatClientQuestionsMessage } from '../demo/questionFormat';
 import { runBriefQualityReview, type BriefReviewReport } from '../demo/reviewEngine';
 import { getScenarioById } from '../demo/scenarios';
-import type { DemoFeedback, DemoReply, DemoStoreState } from '../demo/types';
+import type {
+  DemoFeedback,
+  DemoReply,
+  DemoStoreState,
+  TicketKind,
+  TicketStatus,
+} from '../demo/types';
 import { fetchAiAssist, mergeAiItems } from '../engine/ai';
 import { analyzeRequest } from '../engine/analyze';
 import { generateBrief, type GeneratedBrief } from '../engine/brief';
@@ -361,6 +369,29 @@ export function useDemoWorkspace() {
     notify('Cleared stored pointers.');
   };
 
+  const handleCreateTicket = (
+    kind: TicketKind,
+    subject: string,
+    message: string,
+    isSimulated = false
+  ) => {
+    if (!subject.trim() || !message.trim()) return;
+    const updated = createTicket(project, { kind, subject, message, isSimulated });
+    const createdToken = updated.tickets?.[0]?.token ?? '';
+    setDemoState((prev) => ({ ...prev, project: updated }));
+    notify(`Ticket ${createdToken} created (${kind}).`);
+  };
+
+  const handleUpdateTicketStatus = (
+    ticketId: string,
+    status: TicketStatus,
+    resolutionNote?: string
+  ) => {
+    const updated = updateTicketStatus(project, ticketId, status, resolutionNote);
+    setDemoState((prev) => ({ ...prev, project: updated }));
+    notify(`Ticket updated to ${status.replace('_', ' ')}.`);
+  };
+
   return {
     demoState,
     project,
@@ -406,5 +437,7 @@ export function useDemoWorkspace() {
     handleTestLiveFeedback,
     handleRemovePointer,
     handleClearPointers,
+    handleCreateTicket,
+    handleUpdateTicketStatus,
   };
 }

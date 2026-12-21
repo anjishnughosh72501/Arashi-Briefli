@@ -223,3 +223,29 @@ test('judge live feedback pointer tester marks and stores verbatim pointers', as
   await expect(page.getByText('“$3,500”')).toBeVisible();
   await expect(page.getByText('“unlimited”')).toBeVisible();
 });
+
+test('ticket system tracks client complaints/reviews across Client Portal and Freelancer workspace', async ({
+  page,
+}) => {
+  await page.goto('/demo/client');
+
+  await page.getByText('Demo options — raise a sample ticket').click();
+  await page.getByRole('button', { name: 'Timeline complaint' }).click();
+
+  await expect(page.getByText('BRL-101', { exact: true })).toBeVisible();
+  await expect(page.getByText('Launch milestone still unconfirmed', { exact: true })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Open Freelancer view' }).click();
+  await expect(page.getByText('BRL-101', { exact: true })).toBeVisible();
+
+  await page
+    .getByLabel('Resolution note for BRL-101')
+    .fill('Confirmed 15 March target in brief.');
+  await page.getByRole('button', { name: 'Resolve ticket' }).click();
+  await expect(page.getByText('Resolved', { exact: true })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Switch role' }).click();
+  await page.getByRole('button', { name: 'Open Client portal' }).click();
+  await expect(page.getByText('Resolved', { exact: true })).toBeVisible();
+  await expect(page.getByText('Confirmed 15 March target in brief.')).toBeVisible();
+});
