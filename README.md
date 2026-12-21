@@ -2,6 +2,8 @@
 
 **From vague requests to clear agreements.**
 
+**Live Demo:** https://arashibriefli.netlify.app
+
 Briefli helps freelancers and small teams turn incomplete client project requests into structured, evidence-backed project briefs, prioritised clarification questions, and send-ready project packs—without ever presenting an assumption as a fact.
 
 Every **Confirmed** or **Unclear** item carries a verbatim substring quote with exact start/end offsets into the original request or client reply (`source.slice(start, end) === evidence.text`). Everything unsettled is marked **Missing** (`evidence === null`) and turned into a prioritised `P1`/`P2`/`P3` client question. Unconfirmed brief fields read `To be confirmed`.
