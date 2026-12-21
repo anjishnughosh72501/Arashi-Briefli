@@ -943,6 +943,13 @@ mark.hero-mark {
 
 .faq-item {
   padding: var(--space-4) var(--space-5);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.faq-item:hover,
+.faq-item[open] {
+  box-shadow: var(--shadow-md);
 }
 
 .faq-question {
@@ -951,6 +958,25 @@ mark.hero-mark {
   font-size: 1rem;
   cursor: pointer;
   list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 44px;
+}
+
+.faq-question::-webkit-details-marker {
+  display: none;
+}
+
+.faq-chevron {
+  flex-shrink: 0;
+  color: var(--ink-muted);
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.faq-item[open] .faq-chevron {
+  transform: rotate(180deg);
 }
 
 .faq-answer {

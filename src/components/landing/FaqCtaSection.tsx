@@ -4,6 +4,25 @@ interface FaqCtaSectionProps {
   onNavigate: (path: string) => void;
 }
 
+function FaqChevron() {
+  return (
+    <svg
+      className="faq-chevron"
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <polyline points="6 9 12 15 18 9" />
+    </svg>
+  );
+}
+
 export function FaqCtaSection({ onNavigate }: FaqCtaSectionProps) {
   return (
     <section
@@ -21,7 +40,8 @@ export function FaqCtaSection({ onNavigate }: FaqCtaSectionProps) {
       <div className="faq-list">
         <details className="panel faq-item">
           <summary className="faq-question">
-            Does Briefli ever invent requirements that the client didn&apos;t write?
+            <span>Does Briefli ever invent requirements that the client didn&apos;t write?</span>
+            <FaqChevron />
           </summary>
           <p className="faq-answer">
             No. Every Confirmed or Unclear item must carry an exact verbatim substring
@@ -32,7 +52,8 @@ export function FaqCtaSection({ onNavigate }: FaqCtaSectionProps) {
 
         <details className="panel faq-item">
           <summary className="faq-question">
-            Do I need an account or API key to use the demo?
+            <span>Do I need an account or API key to use the demo?</span>
+            <FaqChevron />
           </summary>
           <p className="faq-answer">
             No. The entire deterministic engine, Freelancer workspace, and Client portal
@@ -42,7 +63,8 @@ export function FaqCtaSection({ onNavigate }: FaqCtaSectionProps) {
 
         <details className="panel faq-item">
           <summary className="faq-question">
-            Is the generated project pack a legal contract?
+            <span>Is the generated project pack a legal contract?</span>
+            <FaqChevron />
           </summary>
           <p className="faq-answer">
             No. Briefli is a scoping and drafting aid to help freelancers and clients
