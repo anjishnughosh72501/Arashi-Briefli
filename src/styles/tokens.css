@@ -1,11 +1,11 @@
 :root {
-  /* Core Palette */
-  --color-canvas: #eef1f6;
-  --color-surface: #ffffff;
-  --color-subtle: #e4e9f2;
+  /* Core Palette (Pantone 9180 warm oat/cream light mode) */
+  --color-canvas: #ede6d6;
+  --color-surface: #f7f3ea;
+  --color-subtle: #e3dac6;
   --color-ink: #151a2d;
-  --color-ink-secondary: #343c57;
-  --color-ink-muted: #4a5270;
+  --color-ink-secondary: #33384d;
+  --color-ink-muted: #4c5168;
 
   /* Brand, Accent & Highlighter */
   --accent-primary: #3546c4;
@@ -48,9 +48,9 @@
   --shadow-md: 0 14px 34px rgba(21, 26, 45, 0.1), 0 2px 6px rgba(21, 26, 45, 0.05);
 
   /* Glassmorphism (Floating Surfaces Only) */
-  --glass-bg: rgba(255, 255, 255, 0.78);
-  --glass-bg-solid: #ffffff;
-  --glass-border: rgba(21, 26, 45, 0.12);
+  --glass-bg: rgba(247, 243, 234, 0.84);
+  --glass-bg-solid: #f7f3ea;
+  --glass-border: rgba(21, 26, 45, 0.14);
   --glass-blur: saturate(160%) blur(16px);
 
   /* Radii: 8px controls, 16px floating surfaces */
