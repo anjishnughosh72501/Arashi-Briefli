@@ -10,30 +10,8 @@ import { OriginalPane } from './components/OriginalPane';
 import { QualityReviewPanel } from './components/QualityReviewPanel';
 import { ReplyLoopPanel } from './components/ReplyLoopPanel';
 import { SendReadyPackModal } from './components/SendReadyPackModal';
-import {
-  addActivityEntry,
-  addFeedback,
-  addReply,
-  loadDemoState,
-  publishBrief,
-  resetDemo,
-  subscribeToDemoStorage,
-  updateProject,
-} from './demo/demoStore';
-import { getScenarioById } from './demo/scenarios';
-import { runBriefQualityReview, type BriefReviewReport } from './demo/reviewEngine';
-import type { DemoFeedback, DemoReply, DemoStoreState } from './demo/types';
-import { analyzeRequest } from './engine/analyze';
-import { fetchAiAssist, mergeAiItems } from './engine/ai';
-import { generateBrief, type GeneratedBrief } from './engine/brief';
-import {
-  applyAcceptedProposal,
-  proposeReplyResolutions,
-  type ReplyProposal,
-} from './engine/reply';
-import type { Question } from './engine/types';
+import { useDemoWorkspace } from './hooks/useDemoWorkspace';
 import { navigateTo, parseRoute, ROUTES, type AppRoute } from './navigation/routes';
-import { formatClientQuestionsMessage } from './demo/questionFormat';
 
 export function App() {
   const [pathname, setPathname] = useState<string>(() =>
@@ -49,245 +27,48 @@ export function App() {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  const [demoState, setDemoState] = useState<DemoStoreState>(() => loadDemoState());
-  const project = demoState.project;
-
-  useEffect(() => {
-    return subscribeToDemoStorage((nextState) => {
-      setDemoState(nextState);
-    });
-  }, []);
-
-  const [isEditing, setIsEditing] = useState<boolean>(() => !project.analysis);
-  const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
-  const [announcement, setAnnouncement] = useState<string>('');
-  const [aiAssistEnabled, setAiAssistEnabled] = useState<boolean>(false);
-  const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [aiNotice, setAiNotice] = useState<string | null>(null);
-
-  // Client reply loop state
-  const [replyText, setReplyText] = useState<string>('');
-  const [proposals, setProposals] = useState<ReplyProposal[]>([]);
-  const [hasSearchedReplies, setHasSearchedReplies] = useState<boolean>(false);
-  const [reviewReport, setReviewReport] = useState<BriefReviewReport | null>(null);
-  const [showSendPack, setShowSendPack] = useState<boolean>(false);
-  const [statusBanner, setStatusBanner] = useState<string | null>(null);
-
-  const notify = (msg: string) => {
-    setAnnouncement(msg);
-    setStatusBanner(msg);
-  };
-
-  const handleDraftChange = (text: string) => {
-    const updated = updateProject(project, { originalRequest: text });
-    setDemoState((prev) => ({ ...prev, project: updated }));
-  };
-
-  const handleAnalyze = async (textToAnalyze = project.originalRequest) => {
-    if (!textToAnalyze.trim() || textToAnalyze.length > 8000) return;
-    const baseResult = analyzeRequest(textToAnalyze);
-    const nextBrief = generateBrief(baseResult);
-    const withActivity = addActivityEntry(
-      project,
-      'freelancer',
-      'Analysed client project request.'
-    );
-    const updated = updateProject(withActivity, {
-      originalRequest: textToAnalyze,
-      analysis: baseResult,
-      brief: nextBrief,
-      questions: baseResult.questions,
-    });
-    setDemoState((prev) => ({ ...prev, project: updated }));
-    setIsEditing(false);
-    setSelectedItemId(null);
-    setProposals([]);
-    setHasSearchedReplies(false);
-    setReviewReport(null);
-    setAiNotice(null);
-    notify(
-      `Analysis complete: ${baseResult.items.filter((i) => i.status === 'confirmed').length} confirmed, ${baseResult.items.filter((i) => i.status === 'unclear').length} unclear, ${baseResult.items.filter((i) => i.status === 'missing').length} missing.`
-    );
-
-    if (aiAssistEnabled) {
-      setIsLoading(true);
-      const aiRes = await fetchAiAssist(textToAnalyze);
-      setIsLoading(false);
-      if (aiRes.notice) setAiNotice(aiRes.notice);
-      if (aiRes.items.length > 0) {
-        const merged = mergeAiItems(baseResult, aiRes.items);
-        const mergedBrief = generateBrief(merged);
-        const updatedAi = updateProject(updated, {
-          analysis: merged,
-          brief: mergedBrief,
-        });
-        setDemoState((prev) => ({ ...prev, project: updatedAi }));
-      }
-    }
-  };
-
-  const handleTryExample = () => {
-    const scenario = getScenarioById(project.scenarioId);
-    void handleAnalyze(scenario.originalRequest);
-  };
-
-  const handleClear = () => {
-    const withActivity = addActivityEntry(
-      project,
-      'freelancer',
-      'Cleared project draft.'
-    );
-    const cleared = updateProject(withActivity, {
-      originalRequest: '',
-      analysis: null,
-      brief: null,
-      questions: [],
-      publishedToClient: false,
-      replies: [],
-      feedback: [],
-      versionHistory: [],
-    });
-    setDemoState((prev) => ({ ...prev, project: cleared }));
-    setIsEditing(true);
-    setSelectedItemId(null);
-    setReplyText('');
-    setProposals([]);
-    setHasSearchedReplies(false);
-    setReviewReport(null);
-    setAiNotice(null);
-    notify('Draft cleared.');
-  };
-
-  const handleSelectScenario = (scenarioId: string) => {
-    const nextState = resetDemo(scenarioId);
-    setDemoState(nextState);
-    setIsEditing(true);
-    setSelectedItemId(null);
-    setReplyText('');
-    setProposals([]);
-    setHasSearchedReplies(false);
-    setReviewReport(null);
-    setAiNotice(null);
-    notify(`Loaded scenario: ${nextState.project.name}.`);
-  };
-
-  const handleResetDemo = () => {
-    const nextState = resetDemo(project.scenarioId);
-    setDemoState(nextState);
-    setIsEditing(true);
-    setSelectedItemId(null);
-    setReplyText('');
-    setProposals([]);
-    setHasSearchedReplies(false);
-    setReviewReport(null);
-    setAiNotice(null);
-    notify('Demo reset to initial scenario state.');
-  };
-
-  const handlePublishToClient = () => {
-    if (!project.analysis || !project.brief) return;
-    const msg = formatClientQuestionsMessage(project.questions);
-    const published = publishBrief(project, msg);
-    setDemoState((prev) => ({ ...prev, project: published }));
-    notify('Brief and clarification questions published to Client Portal.');
-  };
-
-  const handleChangeBrief = (updatedBrief: GeneratedBrief) => {
-    const updated = updateProject(project, { brief: updatedBrief });
-    setDemoState((prev) => ({ ...prev, project: updated }));
-  };
-
-  const handleChangeQuestions = (updatedQuestions: Question[]) => {
-    const updated = updateProject(project, { questions: updatedQuestions });
-    setDemoState((prev) => ({ ...prev, project: updated }));
-  };
-
-  const handleFindProposals = () => {
-    if (!project.analysis || !replyText.trim()) return;
-    const found = proposeReplyResolutions(project.analysis, replyText);
-    setProposals(found);
-    setHasSearchedReplies(true);
-    notify(`Found ${found.length} proposed resolution(s) from client reply.`);
-  };
-
-  const handleAcceptProposal = (proposal: ReplyProposal) => {
-    if (!project.analysis) return;
-    const applied = applyAcceptedProposal(project.analysis, proposal, replyText);
-    if (!applied) return;
-    const nextBrief = generateBrief(applied.analysis);
-    const withActivity = addActivityEntry(
-      project,
-      'freelancer',
-      `Accepted client clarification for ${proposal.itemTitle}.`
-    );
-    const updated = updateProject(withActivity, {
-      analysis: applied.analysis,
-      brief: nextBrief,
-      questions: applied.analysis.questions,
-      versionHistory: [applied.versionEntry, ...project.versionHistory],
-      replies: project.replies.map((r) =>
-        r.text === replyText ? { ...r, status: 'reviewed' as const } : r
-      ),
-    });
-    setDemoState((prev) => ({ ...prev, project: updated }));
-    setProposals((prev) => prev.filter((p) => p.id !== proposal.id));
-    notify(`Accepted resolution for ${proposal.itemTitle}.`);
-  };
-
-  const handleRejectProposal = (proposalId: string) => {
-    setProposals((prev) => prev.filter((p) => p.id !== proposalId));
-    setAnnouncement('Proposal rejected.');
-  };
-
-  const handleClientSubmitReply = (text: string) => {
-    const updated = addReply(project, text);
-    setDemoState((prev) => ({ ...prev, project: updated }));
-    setAnnouncement('Client response submitted.');
-  };
-
-  const handleClientSubmitFeedback = (
-    type: DemoFeedback['type'],
-    text: string,
-    isSimulated = false
-  ) => {
-    const updated = addFeedback(project, type, text, isSimulated);
-    setDemoState((prev) => ({ ...prev, project: updated }));
-    setAnnouncement('Client feedback recorded.');
-  };
-
-  const handleLoadIncomingReply = (reply: DemoReply) => {
-    setReplyText(reply.text);
-    if (project.analysis) {
-      const found = proposeReplyResolutions(project.analysis, reply.text);
-      setProposals(found);
-      setHasSearchedReplies(true);
-      notify(`Loaded client reply and found ${found.length} proposed resolution(s).`);
-    }
-  };
-
-  const handleUseFeedbackAsReply = (text: string) => {
-    setReplyText(text);
-    if (project.analysis) {
-      const found = proposeReplyResolutions(project.analysis, text);
-      setProposals(found);
-      setAnnouncement(
-        `Checked client feedback and found ${found.length} proposed resolution(s).`
-      );
-    }
-  };
-
-  const handleRunQualityReview = () => {
-    if (!project.analysis) return;
-    const report = runBriefQualityReview(
-      project.analysis,
-      project.brief,
-      project.replies.map((r) => r.text)
-    );
-    setReviewReport(report);
-    setAnnouncement(
-      `Quality review complete: ${report.passCount} of ${report.findings.length} checks passed.`
-    );
-  };
+  const {
+    demoState,
+    project,
+    isEditing,
+    setIsEditing,
+    selectedItemId,
+    setSelectedItemId,
+    announcement,
+    setAnnouncement,
+    aiAssistEnabled,
+    setAiAssistEnabled,
+    isLoading,
+    aiNotice,
+    replyText,
+    setReplyText,
+    proposals,
+    hasSearchedReplies,
+    setHasSearchedReplies,
+    reviewReport,
+    showSendPack,
+    setShowSendPack,
+    statusBanner,
+    setStatusBanner,
+    notify,
+    handleDraftChange,
+    handleAnalyze,
+    handleTryExample,
+    handleClear,
+    handleSelectScenario,
+    handleResetDemo,
+    handlePublishToClient,
+    handleChangeBrief,
+    handleChangeQuestions,
+    handleFindProposals,
+    handleAcceptProposal,
+    handleRejectProposal,
+    handleClientSubmitReply,
+    handleClientSubmitFeedback,
+    handleLoadIncomingReply,
+    handleUseFeedbackAsReply,
+    handleRunQualityReview,
+  } = useDemoWorkspace();
 
   const isDemoRoute = route === 'demo' || route === 'freelancer' || route === 'client';
 
