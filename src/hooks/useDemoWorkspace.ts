@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   addActivityEntry,
   addFeedback,
@@ -47,6 +47,16 @@ export function useDemoWorkspace() {
   const [reviewReport, setReviewReport] = useState<BriefReviewReport | null>(null);
   const [showSendPack, setShowSendPack] = useState<boolean>(false);
   const [statusBanner, setStatusBanner] = useState<string | null>(null);
+  const [justAnalyzed, setJustAnalyzed] = useState<boolean>(false);
+  const analyzeTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (analyzeTimerRef.current !== null) {
+        window.clearTimeout(analyzeTimerRef.current);
+      }
+    };
+  }, []);
 
   const notify = (msg: string) => {
     setAnnouncement(msg);
@@ -80,6 +90,13 @@ export function useDemoWorkspace() {
     setHasSearchedReplies(false);
     setReviewReport(null);
     setAiNotice(null);
+    setJustAnalyzed(true);
+    if (analyzeTimerRef.current !== null) {
+      window.clearTimeout(analyzeTimerRef.current);
+    }
+    analyzeTimerRef.current = window.setTimeout(() => {
+      setJustAnalyzed(false);
+    }, 500);
     notify(
       `Analysis complete: ${baseResult.items.filter((i) => i.status === 'confirmed').length} confirmed, ${baseResult.items.filter((i) => i.status === 'unclear').length} unclear, ${baseResult.items.filter((i) => i.status === 'missing').length} missing.`
     );
@@ -130,6 +147,13 @@ export function useDemoWorkspace() {
     setHasSearchedReplies(false);
     setReviewReport(null);
     setAiNotice(null);
+    setJustAnalyzed(true);
+    if (analyzeTimerRef.current !== null) {
+      window.clearTimeout(analyzeTimerRef.current);
+    }
+    analyzeTimerRef.current = window.setTimeout(() => {
+      setJustAnalyzed(false);
+    }, 500);
     notify('Draft cleared.');
   };
 
@@ -143,6 +167,13 @@ export function useDemoWorkspace() {
     setHasSearchedReplies(false);
     setReviewReport(null);
     setAiNotice(null);
+    setJustAnalyzed(true);
+    if (analyzeTimerRef.current !== null) {
+      window.clearTimeout(analyzeTimerRef.current);
+    }
+    analyzeTimerRef.current = window.setTimeout(() => {
+      setJustAnalyzed(false);
+    }, 500);
     notify(`Loaded scenario: ${nextState.project.name}.`);
   };
 
@@ -156,6 +187,13 @@ export function useDemoWorkspace() {
     setHasSearchedReplies(false);
     setReviewReport(null);
     setAiNotice(null);
+    setJustAnalyzed(true);
+    if (analyzeTimerRef.current !== null) {
+      window.clearTimeout(analyzeTimerRef.current);
+    }
+    analyzeTimerRef.current = window.setTimeout(() => {
+      setJustAnalyzed(false);
+    }, 500);
     notify('Demo reset to initial scenario state.');
   };
 
@@ -287,6 +325,7 @@ export function useDemoWorkspace() {
     setShowSendPack,
     statusBanner,
     setStatusBanner,
+    justAnalyzed,
     notify,
     handleDraftChange,
     handleAnalyze,

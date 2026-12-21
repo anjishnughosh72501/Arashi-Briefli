@@ -1,26 +1,31 @@
-import { useEffect, useState } from 'react';
-import { AnalysisPane } from './components/AnalysisPane';
+import { lazy, Suspense, useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { AppFooter } from './components/layout/AppFooter';
 import { AppHeader } from './components/layout/AppHeader';
-import { ClientFeedbackPanel } from './components/ClientFeedbackPanel';
-import { ClientPortal } from './components/ClientPortal';
 import { DemoRoleSelector } from './components/DemoRoleSelector';
-import { FreelancerDashboardHeader } from './components/FreelancerDashboardHeader';
 import { LandingPage } from './components/LandingPage';
 import { NotFoundView } from './components/NotFoundView';
-import { OriginalPane } from './components/OriginalPane';
-import { QualityReviewPanel } from './components/QualityReviewPanel';
-import { ReplyLoopPanel } from './components/ReplyLoopPanel';
 import { SendReadyPackModal } from './components/SendReadyPackModal';
+import { DelayedSkeleton } from './components/ui/DelayedSkeleton';
+import { Toast } from './components/ui/Toast';
 import { useDemoWorkspace } from './hooks/useDemoWorkspace';
 import { useTheme } from './hooks/useTheme';
 import {
   getRouteTitle,
+  NAVIGATE_EVENT,
   navigateTo,
   parseRoute,
   ROUTES,
   type AppRoute,
 } from './navigation/routes';
+
+const loadFreelancerWorkspace = () => import('./components/FreelancerWorkspace');
+const loadClientPortal = () => import('./components/ClientPortal');
+
+const FreelancerWorkspace = lazy(loadFreelancerWorkspace);
+const ClientPortal = lazy(() =>
+  loadClientPortal().then((mod) => ({ default: mod.ClientPortal }))
+);
 
 export function App() {
   const [pathname, setPathname] = useState<string>(() =>
@@ -32,8 +37,49 @@ export function App() {
     const handlePopState = () => {
       setPathname(window.location.pathname);
     };
+    const handleNavigate = () => {
+      const nextPath = window.location.pathname;
+      const prefersReduced =
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const docWithVt = document as Document & {
+        startViewTransition?: (cb: () => void) => void;
+      };
+      if (!prefersReduced && typeof docWithVt.startViewTransition === 'function') {
+        docWithVt.startViewTransition(() => {
+          flushSync(() => {
+            setPathname(nextPath);
+          });
+          window.scrollTo({ top: 0, behavior: 'auto' });
+        });
+      } else {
+        setPathname(nextPath);
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+    };
     window.addEventListener('popstate', handlePopState);
-    return () => window.removeEventListener('popstate', handlePopState);
+    window.addEventListener(NAVIGATE_EVENT, handleNavigate);
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+      window.removeEventListener(NAVIGATE_EVENT, handleNavigate);
+    };
+  }, []);
+
+  useEffect(() => {
+    const preload = () => {
+      void loadFreelancerWorkspace();
+      void loadClientPortal();
+    };
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof win.requestIdleCallback === 'function') {
+      const id = win.requestIdleCallback(preload);
+      return () => win.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(preload, 600);
+    return () => window.clearTimeout(timer);
   }, []);
 
   useEffect(() => {
@@ -65,6 +111,7 @@ export function App() {
     setShowSendPack,
     statusBanner,
     setStatusBanner,
+    justAnalyzed,
     notify,
     handleDraftChange,
     handleAnalyze,
@@ -140,18 +187,8 @@ export function App() {
       )}
 
       {statusBanner && isDemoRoute && (
-        <div className="shell-container no-print" style={{ paddingBottom: 0 }}>
-          <div className="status-toast" role="status">
-            <span>{statusBanner}</span>
-            <button
-              type="button"
-              className="btn btn-sm"
-              onClick={() => setStatusBanner(null)}
-              aria-label="Dismiss notification"
-            >
-              Dismiss
-            </button>
-          </div>
+        <div className="floating-toast-region no-print">
+          <Toast message={statusBanner} onDismiss={() => setStatusBanner(null)} />
         </div>
       )}
 
@@ -170,98 +207,57 @@ export function App() {
       )}
 
       {route === 'freelancer' && (
-        <div className="freelancer-page">
-          <FreelancerDashboardHeader
+        <Suspense fallback={<DelayedSkeleton />}>
+          <FreelancerWorkspace
             project={project}
+            isEditing={isEditing}
+            setIsEditing={setIsEditing}
+            selectedItemId={selectedItemId}
+            setSelectedItemId={setSelectedItemId}
+            aiAssistEnabled={aiAssistEnabled}
+            setAiAssistEnabled={setAiAssistEnabled}
+            isLoading={isLoading}
+            aiNotice={aiNotice}
+            replyText={replyText}
+            setReplyText={setReplyText}
+            proposals={proposals}
+            hasSearchedReplies={hasSearchedReplies}
+            setHasSearchedReplies={setHasSearchedReplies}
+            reviewReport={reviewReport}
+            showSendPack={showSendPack}
+            justAnalyzed={justAnalyzed}
+            onOpenSendPack={() => setShowSendPack(true)}
             onSelectScenario={handleSelectScenario}
             onPublishToClient={handlePublishToClient}
-            onOpenSendPack={() => setShowSendPack(true)}
             onResetDemo={handleResetDemo}
+            onDraftChange={handleDraftChange}
+            onAnalyze={() => void handleAnalyze()}
+            onTryExample={handleTryExample}
+            onClear={handleClear}
+            onChangeBrief={handleChangeBrief}
+            onChangeQuestions={handleChangeQuestions}
+            onAnnounce={setAnnouncement}
+            onRunQualityReview={handleRunQualityReview}
+            onLoadIncomingReply={handleLoadIncomingReply}
+            onFindProposals={handleFindProposals}
+            onAcceptProposal={handleAcceptProposal}
+            onRejectProposal={handleRejectProposal}
+            onUseFeedbackAsReply={handleUseFeedbackAsReply}
           />
-          <main id="main-content" className={`workspace${showSendPack ? ' no-print' : ''}`}>
-            <div className="no-print">
-              <OriginalPane
-                draftText={project.originalRequest}
-                onDraftChange={handleDraftChange}
-                analysis={project.analysis}
-                isEditing={isEditing}
-                onAnalyze={() => void handleAnalyze()}
-                onEditRequest={() => setIsEditing(true)}
-                onTryExample={handleTryExample}
-                onClear={handleClear}
-                selectedItemId={selectedItemId}
-                aiAssistEnabled={aiAssistEnabled}
-                onToggleAiAssist={setAiAssistEnabled}
-              />
-            </div>
-            <div className="right-column">
-              <AnalysisPane
-                analysis={project.analysis}
-                brief={project.brief}
-                questions={project.questions}
-                isLoading={isLoading}
-                aiNotice={aiNotice}
-                selectedItemId={selectedItemId}
-                onSelectItem={(id) => setSelectedItemId(id)}
-                onChangeBrief={handleChangeBrief}
-                onChangeQuestions={handleChangeQuestions}
-                onAnnounce={setAnnouncement}
-                onPublishToClient={handlePublishToClient}
-                publishedToClient={project.publishedToClient}
-              />
-              {project.analysis && (
-                <>
-                  <div className="no-print">
-                    <QualityReviewPanel
-                      report={reviewReport}
-                      onRunReview={handleRunQualityReview}
-                      onJumpToItem={(id) => {
-                        setSelectedItemId(id);
-                        setAnnouncement('Jumped to related item.');
-                      }}
-                    />
-                  </div>
-                  <div className="no-print">
-                    <ReplyLoopPanel
-                      replyText={replyText}
-                      onReplyTextChange={(val) => {
-                        setReplyText(val);
-                        setHasSearchedReplies(false);
-                      }}
-                      incomingReplies={project.replies}
-                      onLoadIncomingReply={handleLoadIncomingReply}
-                      proposals={proposals}
-                      hasSearched={hasSearchedReplies}
-                      versionHistory={project.versionHistory}
-                      onFindProposals={handleFindProposals}
-                      onAcceptProposal={handleAcceptProposal}
-                      onRejectProposal={handleRejectProposal}
-                    />
-                  </div>
-                </>
-              )}
-              <div className="no-print">
-                <ClientFeedbackPanel
-                  feedback={project.feedback}
-                  onUseFeedbackAsReply={
-                    project.analysis ? handleUseFeedbackAsReply : undefined
-                  }
-                />
-              </div>
-            </div>
-          </main>
-        </div>
+        </Suspense>
       )}
 
       {route === 'client' && (
         <div id="main-content">
-          <ClientPortal
-            project={project}
-            onSubmitReply={handleClientSubmitReply}
-            onSubmitFeedback={handleClientSubmitFeedback}
-            onNavigate={navigateTo}
-            onResetDemo={handleResetDemo}
-          />
+          <Suspense fallback={<DelayedSkeleton />}>
+            <ClientPortal
+              project={project}
+              onSubmitReply={handleClientSubmitReply}
+              onSubmitFeedback={handleClientSubmitFeedback}
+              onNavigate={navigateTo}
+              onResetDemo={handleResetDemo}
+            />
+          </Suspense>
         </div>
       )}
 

@@ -74,3 +74,17 @@ code {
 [data-theme='dark'] .skip-link {
   color: #151a2d;
 }
+
+/* View Transitions API cross-fade (200 ms) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 200ms;
+  animation-timing-function: var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.01ms !important;
+  }
+}

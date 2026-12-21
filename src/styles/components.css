@@ -1127,3 +1127,66 @@
 [data-theme='dark'] mark.hero-mark {
   color: #151a2d;
 }
+
+/* Phase 3 Floating Toast & Motion Feedback */
+.floating-toast-region {
+  position: fixed;
+  bottom: var(--space-5);
+  right: var(--space-5);
+  z-index: 80;
+  max-width: min(460px, calc(100vw - 2 * var(--space-4)));
+  pointer-events: none;
+}
+
+.floating-toast-region .status-toast {
+  pointer-events: auto;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-floating);
+  box-shadow: var(--shadow-md);
+  animation: toast-in var(--duration-normal) var(--ease-out);
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .floating-toast-region .status-toast {
+    background: var(--glass-bg-solid);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .floating-toast-region .status-toast {
+    background: var(--glass-bg-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.readiness-fill {
+  transition: width var(--duration-score) var(--ease-out);
+}
+
+.workspace--just-analyzed mark.evidence-mark {
+  animation: highlight-sweep var(--duration-analyze) var(--ease-out);
+}
+
+@keyframes highlight-sweep {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}

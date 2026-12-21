@@ -43,12 +43,13 @@ export function getRouteTitle(route: AppRoute): string {
   }
 }
 
+export const NAVIGATE_EVENT = 'briefli:navigate';
+
 export function navigateTo(path: string): void {
   const target = normalizePathname(path);
   if (typeof window === 'undefined') return;
   if (normalizePathname(window.location.pathname) !== target) {
     window.history.pushState({}, '', target);
   }
-  window.dispatchEvent(new PopStateEvent('popstate'));
-  window.scrollTo({ top: 0, behavior: 'auto' });
+  window.dispatchEvent(new CustomEvent(NAVIGATE_EVENT, { detail: { path: target } }));
 }
