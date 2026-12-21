@@ -1,10 +1,16 @@
+<p align="left">
+  <img src="public/icon-192.png" alt="Briefli icon" width="56" height="56" />
+</p>
+
 # Briefli (BriefReady)
 
 **From vague requests to clear agreements.**
 
 **Live Demo:** https://arashibriefli.netlify.app
 
-Briefli helps freelancers and small teams turn incomplete client project requests into structured, evidence-backed project briefs, prioritised clarification questions, and send-ready project packs—without ever presenting an assumption as a fact.
+## About
+
+Briefli is a local-first scoping workspace that turns unstructured client messages into evidence-backed project briefs, prioritised clarification questions, and send-ready project packs. Every Confirmed or Unclear item links to a verbatim substring quote from the client's own words, while unsettled decisions stay marked `To be confirmed` until clarified.
 
 Every **Confirmed** or **Unclear** item carries a verbatim substring quote with exact start/end offsets into the original request or client reply (`source.slice(start, end) === evidence.text`). Everything unsettled is marked **Missing** (`evidence === null`) and turned into a prioritised `P1`/`P2`/`P3` client question. Unconfirmed brief fields read `To be confirmed`.
 
