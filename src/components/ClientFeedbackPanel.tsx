@@ -1,9 +1,14 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { DemoFeedback } from '../demo/types';
 import {
   classifyNliAdvisory,
+  type NliAdvisoryResult,
   type NliLabel,
 } from '../engine/nliAdvisory';
+import {
+  classifyWithNliModel,
+  type NliProgress,
+} from '../engine/nliModel';
 import { extractPointers, type PointerCategory, type SavedPointer } from '../engine/pointers';
 import { Badge, type BadgeTone } from './ui/Badge';
 
@@ -77,16 +82,45 @@ export function ClientFeedbackPanel({
   onClearPointers,
 }: ClientFeedbackPanelProps) {
   const [liveInput, setLiveInput] = useState('');
+  const [useOnnxNli, setUseOnnxNli] = useState(false);
+  const [onnxProgress, setOnnxProgress] = useState<NliProgress | null>(null);
+  const [onnxResult, setOnnxResult] = useState<NliAdvisoryResult | null>(null);
 
   const livePreviewPointers = useMemo(() => {
     if (!liveInput.trim()) return [];
     return extractPointers(liveInput, 'feedback', 'local');
   }, [liveInput]);
 
-  const liveNli = useMemo(() => {
+  const localNli = useMemo(() => {
     if (!liveInput.trim() || !originalRequest.trim()) return null;
     return classifyNliAdvisory(originalRequest, liveInput);
   }, [originalRequest, liveInput]);
+
+  useEffect(() => {
+    if (!useOnnxNli || !liveInput.trim() || !originalRequest.trim()) {
+      setOnnxResult(null);
+      return;
+    }
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      void classifyWithNliModel(originalRequest, liveInput, {
+        useOnnx: true,
+        onProgress: (p) => {
+          if (!cancelled) setOnnxProgress(p);
+        },
+      }).then((res) => {
+        if (!cancelled) {
+          setOnnxResult(res);
+        }
+      });
+    }, 220);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [useOnnxNli, originalRequest, liveInput]);
+
+  const liveNli = useOnnxNli && onnxResult ? onnxResult : localNli;
 
   const handleSaveFeedback = () => {
     const trimmed = liveInput.trim();
@@ -116,6 +150,22 @@ export function ClientFeedbackPanel({
             onChange={(e) => setLiveInput(e.target.value)}
             placeholder="e.g. Need 6 pages with Stripe checkout by 15 March, budget $3,500, and unlimited revisions."
           />
+          <label className="ai-toggle-label" style={{ fontSize: '0.875rem' }}>
+            <input
+              type="checkbox"
+              checked={useOnnxNli}
+              onChange={(e) => setUseOnnxNli(e.target.checked)}
+            />
+            <span>
+              Enable local ONNX DeBERTa NLI (runs in Web Worker, falls back to local rules)
+            </span>
+          </label>
+          {useOnnxNli && onnxProgress && onnxProgress.status !== 'ready' && (
+            <div className="field-label" aria-live="polite">
+              ONNX NLI status: {onnxProgress.status}
+              {onnxProgress.progress !== undefined ? ` (${onnxProgress.progress}%)` : ''}
+            </div>
+          )}
           {liveInput.trim() && (
             <div className="preview-input-box" aria-live="polite">
               {liveNli && (
@@ -128,7 +178,9 @@ export function ClientFeedbackPanel({
                     {(liveNli.neutralScore * 100).toFixed(0)}% · C{' '}
                     {(liveNli.contradictionScore * 100).toFixed(0)}%
                   </span>
-                  <span className="nli-model-tag">{liveNli.modelId} (advisory)</span>
+                  <span className="nli-model-tag">
+                    {liveNli.modelId} ({liveNli.mode})
+                  </span>
                 </div>
               )}
               {liveNli && (

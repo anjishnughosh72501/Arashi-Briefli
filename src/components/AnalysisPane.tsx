@@ -9,6 +9,7 @@ import { StatusBadge } from './StatusBadge';
 import { Tabs, type TabItem } from './ui/Tabs';
 
 type TabId = 'review' | 'brief' | 'questions';
+type ReviewFilter = 'all' | 'p1' | 'confirmed' | 'unclear' | 'missing';
 
 interface AnalysisPaneProps {
   analysis: Analysis | null;
@@ -48,6 +49,8 @@ export function AnalysisPane({
   publishedToClient = false,
 }: AnalysisPaneProps) {
   const [activeTab, setActiveTab] = useState<TabId>('review');
+  const [reviewFilter, setReviewFilter] = useState<ReviewFilter>('all');
+  const [searchQuery, setSearchQuery] = useState('');
 
   const tabItems: Array<TabItem<TabId>> = [
     { id: 'review', label: 'Review', controls: 'panel-review' },
@@ -110,6 +113,26 @@ export function AnalysisPane({
     const confirmedCount = data.items.filter((i) => i.status === 'confirmed').length;
     const unclearCount = data.items.filter((i) => i.status === 'unclear').length;
     const missingCount = data.items.filter((i) => i.status === 'missing').length;
+    const p1Count = data.items.filter((i) => (i.priority ?? 2) === 1).length;
+    const q = searchQuery.trim().toLowerCase();
+
+    const visibleGroups = STATUS_GROUPS.filter(({ status }) => {
+      if (reviewFilter === 'confirmed' || reviewFilter === 'unclear' || reviewFilter === 'missing') {
+        return status === reviewFilter;
+      }
+      return true;
+    });
+
+    const filterItems = (list: Item[]) =>
+      list.filter((item) => {
+        if (reviewFilter === 'p1' && (item.priority ?? 2) !== 1) return false;
+        if (!q) return true;
+        return (
+          item.title.toLowerCase().includes(q) ||
+          (item.evidence?.text.toLowerCase().includes(q) ?? false) ||
+          (item.reason?.toLowerCase().includes(q) ?? false)
+        );
+      });
 
     return (
       <div>
@@ -120,8 +143,46 @@ export function AnalysisPane({
           <span className="status-badge status-unclear">Unclear: {unclearCount}</span>
           <span className="status-badge status-missing">Missing: {missingCount}</span>
         </div>
-        {STATUS_GROUPS.map(({ status, heading }) => {
-          const items: Item[] = data.items.filter((item) => item.status === status);
+
+        <div className="review-filter-bar" role="region" aria-label="Filter analysis items">
+          <div className="filter-pills-row" role="group" aria-label="Filter by status or priority">
+            {(
+              [
+                { id: 'all', label: `All (${data.items.length})` },
+                { id: 'p1', label: `P1 blockers (${p1Count})` },
+                { id: 'confirmed', label: `Confirmed (${confirmedCount})` },
+                { id: 'unclear', label: `Unclear (${unclearCount})` },
+                { id: 'missing', label: `Missing (${missingCount})` },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                className={`filter-pill${reviewFilter === opt.id ? ' filter-pill--active' : ''}`}
+                aria-pressed={reviewFilter === opt.id}
+                onClick={() => setReviewFilter(opt.id)}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+          <label htmlFor="review-search-input" className="sr-only">
+            Search extracted items
+          </label>
+          <input
+            id="review-search-input"
+            type="search"
+            className="field-input review-search-input"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Filter items or quotes..."
+          />
+        </div>
+
+        {visibleGroups.map(({ status, heading }) => {
+          const items: Item[] = filterItems(
+            data.items.filter((item) => item.status === status)
+          );
           const p1Missing =
             status === 'missing'
               ? items.filter((i) => (i.priority ?? 2) === 1)
@@ -138,14 +199,16 @@ export function AnalysisPane({
                 </span>
               </h3>
               {items.length === 0 ? (
-                <p className="empty-state">No {heading.toLowerCase()} items.</p>
+                <p className="empty-state">
+                  No {heading.toLowerCase()} items match the current filter.
+                </p>
               ) : status === 'missing' ? (
                 <>
                   {p1Missing.length > 0 && (
                     <ul className="item-list">{p1Missing.map(renderItemCard)}</ul>
                   )}
                   {secondaryMissing.length > 0 && (
-                    <details className="missing-collapse">
+                    <details className="missing-collapse" open={Boolean(q)}>
                       <summary className="missing-collapse__summary">
                         Show P2 / P3 missing items ({secondaryMissing.length})
                       </summary>

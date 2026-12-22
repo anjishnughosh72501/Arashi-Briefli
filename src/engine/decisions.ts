@@ -96,6 +96,80 @@ export const DECISION_CHECKLIST: DecisionDefinition[] = [
   },
 ];
 
+export type ProjectType =
+  | 'ecommerce'
+  | 'mobile_app'
+  | 'api'
+  | 'dashboard'
+  | 'automation'
+  | 'website'
+  | 'general';
+
+export function detectProjectType(original: string): ProjectType {
+  if (/\b(?:e-?commerce|online store|online shop|checkout|cart|products?)\b/i.test(original)) {
+    return 'ecommerce';
+  }
+  if (/\b(?:mobile app|iOS|Android|React Native|Flutter|App Store|Play Store)\b/i.test(original)) {
+    return 'mobile_app';
+  }
+  if (/\b(?:API|REST|GraphQL|webhook|endpoints?|microservice)\b/i.test(original)) {
+    return 'api';
+  }
+  if (/\b(?:dashboard|admin panel|analytics|internal tool|portal|CRM)\b/i.test(original)) {
+    return 'dashboard';
+  }
+  if (/\b(?:automation|automate|workflow|cron|scraper|pipeline|bot)\b/i.test(original)) {
+    return 'automation';
+  }
+  if (/\b(?:website|landing page|portfolio|blog|web app)\b/i.test(original)) {
+    return 'website';
+  }
+  return 'general';
+}
+
+interface ProjectTypeCheck {
+  type: ProjectType;
+  title: string;
+  priority: 1 | 2 | 3;
+  question: string;
+  settledPattern: RegExp;
+}
+
+const PROJECT_TYPE_CHECKS: ProjectTypeCheck[] = [
+  {
+    type: 'ecommerce',
+    title: 'Shipping, tax & catalog rules',
+    priority: 2,
+    question:
+      'What shipping regions, tax rules, and product variants need to be supported?',
+    settledPattern: /\b(?:shipping|tax|VAT|GST|variants?|SKU|inventory)\b/i,
+  },
+  {
+    type: 'mobile_app',
+    title: 'Target OS & store publishing',
+    priority: 1,
+    question:
+      'Which mobile platforms (iOS, Android, or both) and app store accounts are targeted?',
+    settledPattern: /\b(?:iOS|Android|App Store|Play Store|TestFlight)\b/i,
+  },
+  {
+    type: 'api',
+    title: 'API auth, rate limits & docs',
+    priority: 2,
+    question:
+      'What authentication method, rate limits, and API documentation format are expected?',
+    settledPattern: /\b(?:OAuth|JWT|API key|rate limit|OpenAPI|Swagger)\b/i,
+  },
+  {
+    type: 'automation',
+    title: 'Trigger schedule & error alerts',
+    priority: 2,
+    question:
+      'What triggers or schedule should run the automation, and how should failures alert you?',
+    settledPattern: /\b(?:cron|webhook|schedule|every \d+|alert|retry|Slack|email alert)\b/i,
+  },
+];
+
 export function evaluateMissingDecisions(
   original: string,
   confirmedItems: Item[],
@@ -130,6 +204,25 @@ export function evaluateMissingDecisions(
           source: 'rules',
         },
         questionText: def.question,
+      });
+    }
+  }
+
+  const projectType = detectProjectType(original);
+  for (const check of PROJECT_TYPE_CHECKS) {
+    if (check.type === projectType && !check.settledPattern.test(original)) {
+      missing.push({
+        item: {
+          id: nextId(),
+          category: 'decision',
+          status: 'missing',
+          title: check.title,
+          detail: 'To be confirmed',
+          priority: check.priority,
+          evidence: null,
+          source: 'rules',
+        },
+        questionText: check.question,
       });
     }
   }

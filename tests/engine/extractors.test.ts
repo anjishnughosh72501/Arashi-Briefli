@@ -8,6 +8,7 @@ import {
   extractResponsibilities,
   extractVagueTerms,
 } from '../../src/engine/extractors';
+import { detectProjectType, evaluateMissingDecisions } from '../../src/engine/decisions';
 import { splitClauses, splitSentences } from '../../src/engine/segment';
 
 function makeNextId() {
@@ -93,5 +94,35 @@ describe('extractors', () => {
       'like Stripe',
       'etc.',
     ]);
+  });
+
+  it('does not confirm negated or tentative deliverables, features, or dates', () => {
+    const text =
+      'Build a website. We do NOT need user authentication. We might add a blog. Would it be possible to add payments? Maybe launch by 15 March.';
+    const deliverables = extractDeliverables(text, makeNextId());
+    expect(deliverables.find((d) => d.item.detail === 'website')?.item.status).toBe(
+      'confirmed'
+    );
+    expect(deliverables.find((d) => d.item.detail === 'blog')?.item.status).toBe(
+      'unclear'
+    );
+
+    const features = extractFeatures(text, makeNextId());
+    expect(features.some((f) => f.item.title.includes('authentication'))).toBe(false);
+    expect(features.find((f) => f.item.title.includes('Payments'))?.item.status).toBe(
+      'unclear'
+    );
+
+    const dates = extractDates(text, makeNextId());
+    expect(dates.find((d) => d.item.detail === '15 March')?.item.status).toBe('unclear');
+  });
+
+  it('adds project-type-aware missing checks only when relevant', () => {
+    const ecomText = 'Need an online store with Stripe checkout.';
+    expect(detectProjectType(ecomText)).toBe('ecommerce');
+    const missing = evaluateMissingDecisions(ecomText, [], makeNextId());
+    expect(
+      missing.some((m) => m.item.title === 'Shipping, tax & catalog rules')
+    ).toBe(true);
   });
 });

@@ -305,7 +305,7 @@
 
 .status-pill--blue {
   background: var(--accent-primary-soft);
-  border-color: rgba(53, 70, 196, 0.28);
+  border-color: rgba(27, 67, 50, 0.28);
   color: var(--accent-primary);
 }
 
@@ -699,7 +699,7 @@
 
 .ai-badge {
   background: var(--accent-primary-soft);
-  border-color: rgba(53, 70, 196, 0.28);
+  border-color: rgba(27, 67, 50, 0.28);
   color: var(--accent-primary);
 }
 
@@ -1261,4 +1261,103 @@
   font-family: var(--font-mono);
   font-size: 0.75rem;
   color: var(--ink-muted);
+}
+
+/* Review & Ticket Filter Bar */
+.review-filter-bar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.filter-pills-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.filter-pill {
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  border: var(--border);
+  background: var(--bg-surface);
+  color: var(--ink-secondary);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.filter-pill:hover {
+  background: var(--bg-subtle);
+  border-color: var(--hairline-strong);
+  color: var(--ink);
+}
+
+.filter-pill--active {
+  background: var(--accent-primary-soft);
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+  font-weight: 600;
+}
+
+.review-search-input {
+  max-width: 340px;
+  min-height: 38px;
+  font-size: 0.875rem;
+}
+
+.evidence-inspector {
+  margin-top: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-strong);
+  border-left: 3px solid var(--accent-primary);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+}
+
+.evidence-inspector-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.evidence-inspector-question {
+  margin: var(--space-2) 0 0;
+  font-size: 0.875rem;
+  color: var(--ink);
+}
+
+.question-group-section {
+  margin-top: var(--space-4);
+}
+
+.question-group-heading {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: var(--space-2);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.question-card--resolved {
+  opacity: 0.72;
+}
+
+.activity-strip {
+  padding: var(--space-2) var(--space-4);
+  font-size: 0.875rem;
+  color: var(--ink-secondary);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
 }

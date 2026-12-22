@@ -26,7 +26,9 @@ interface ApiRequest {
 
 interface ApiResponse {
   status: (code: number) => ApiResponse;
+  setHeader?: (name: string, value: string) => void;
   json: (payload: unknown) => void;
+  end?: () => void;
 }
 
 const VALID_CATEGORIES = new Set<Category>([
@@ -67,7 +69,25 @@ function getClientIp(req: ApiRequest): string {
   return req.socket?.remoteAddress || 'unknown';
 }
 
+function setSecurityHeaders(res: ApiResponse) {
+  res.setHeader?.('Cache-Control', 'no-store');
+  res.setHeader?.('X-Content-Type-Options', 'nosniff');
+}
+
+function pruneRateLimitLog(now: number) {
+  if (requestLog.size <= 500) return;
+  for (const [ip, timestamps] of requestLog.entries()) {
+    const active = timestamps.filter((ts) => now - ts < RATE_LIMIT_WINDOW_MS);
+    if (active.length === 0) {
+      requestLog.delete(ip);
+    } else {
+      requestLog.set(ip, active);
+    }
+  }
+}
+
 function isRateLimited(ip: string, now = Date.now()): boolean {
+  pruneRateLimitLog(now);
   const recent = (requestLog.get(ip) ?? []).filter(
     (ts) => now - ts < RATE_LIMIT_WINDOW_MS
   );
@@ -102,6 +122,40 @@ function recordFailure(now = Date.now()) {
   }
 }
 
+/**
+ * Attempts exact match first, then whitespace- and smart-quote-tolerant
+ * recovery so valid AI quotes are not dropped over formatting differences,
+ * always returning the exact verbatim slice from `original`.
+ */
+function recoverVerbatimSpan(
+  original: string,
+  rawQuote: string
+): { start: number; end: number; quote: string } | null {
+  const exactStart = original.indexOf(rawQuote);
+  if (exactStart >= 0) {
+    return { start: exactStart, end: exactStart + rawQuote.length, quote: rawQuote };
+  }
+
+  const normalizedQuote = rawQuote
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/[\u201C\u201D]/g, '"')
+    .trim();
+  if (!normalizedQuote) return null;
+
+  const escapedTokens = normalizedQuote
+    .split(/\s+/)
+    .map((tok) => tok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  if (escapedTokens.length === 0) return null;
+
+  const pattern = new RegExp(escapedTokens.join('\\s+'), 'i');
+  const match = pattern.exec(original);
+  if (!match || match.index < 0) return null;
+
+  const start = match.index;
+  const end = start + match[0].length;
+  return { start, end, quote: original.slice(start, end) };
+}
+
 function validateAndVerifyCandidate(
   original: string,
   raw: unknown,
@@ -122,13 +176,15 @@ function validateAndVerifyCandidate(
     return null;
   }
 
-  const start = original.indexOf(obj.quote);
+  const span = recoverVerbatimSpan(original, obj.quote);
+  if (!span) return null;
+
   const candidate: Item = {
     id: `ai-${index + 1}`,
     category: obj.category as Category,
     status: obj.status as Status,
     title: obj.title.slice(0, 120),
-    detail: obj.quote,
+    detail: span.quote,
     reason: typeof obj.reason === 'string' ? obj.reason.slice(0, 240) : undefined,
     decisionKey:
       typeof obj.decisionKey === 'string' &&
@@ -139,9 +195,9 @@ function validateAndVerifyCandidate(
       obj.priority === 1 || obj.priority === 2 || obj.priority === 3 ? obj.priority : 2,
     evidence: {
       doc: 'request',
-      start: start >= 0 ? start : 0,
-      end: start >= 0 ? start + obj.quote.length : obj.quote.length,
-      text: obj.quote,
+      start: span.start,
+      end: span.end,
+      text: span.quote,
     },
     source: 'ai',
   };
@@ -237,22 +293,53 @@ async function callAnthropic(
 }
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
-  if (req.method !== 'POST') {
-    res.status(405).json({ error: 'Method not allowed' });
-    return;
-  }
+  setSecurityHeaders(res);
 
-  const text = req.body?.text;
-  if (typeof text !== 'string' || !text.trim() || text.length > MAX_LENGTH) {
-    res.status(400).json({ error: 'Invalid request length (1-8000 characters).' });
+  if (req.method === 'OPTIONS') {
+    res.status(204).end?.();
+    if (!res.end) res.json({});
     return;
   }
 
   const geminiKey = process.env.GEMINI_API_KEY;
   const anthropicKey = process.env.ANTHROPIC_API_KEY;
   const model = process.env.AI_MODEL || DEFAULT_GEMINI_MODEL;
+  const isConfigured = Boolean(geminiKey || (anthropicKey && process.env.AI_MODEL));
 
-  if (!geminiKey && (!anthropicKey || !process.env.AI_MODEL)) {
+  if (req.method === 'GET') {
+    res.status(200).json({
+      ok: true,
+      configured: isConfigured,
+      provider: geminiKey ? 'gemini' : anthropicKey ? 'anthropic' : 'local',
+      model: isConfigured ? model : 'deterministic-rules',
+      circuitOpen: isCircuitOpen(),
+      rateLimit: { max: RATE_LIMIT_MAX, windowMs: RATE_LIMIT_WINDOW_MS },
+    });
+    return;
+  }
+
+  if (req.method !== 'POST') {
+    res.status(405).json({ error: 'Method not allowed' });
+    return;
+  }
+
+  let parsedBody: { text?: unknown } | undefined = req.body;
+  if (typeof req.body === 'string') {
+    try {
+      parsedBody = JSON.parse(req.body) as { text?: unknown };
+    } catch {
+      res.status(400).json({ error: 'Malformed JSON body.' });
+      return;
+    }
+  }
+
+  const text = parsedBody?.text;
+  if (typeof text !== 'string' || !text.trim() || text.length > MAX_LENGTH) {
+    res.status(400).json({ error: 'Invalid request length (1-8000 characters).' });
+    return;
+  }
+
+  if (!isConfigured) {
     res.status(200).json({
       items: [],
       fallback: true,

@@ -129,6 +129,7 @@ export function FreelancerWorkspace({
             onTryExample={onTryExample}
             onClear={onClear}
             selectedItemId={selectedItemId}
+            onClearSelection={() => setSelectedItemId(null)}
             aiAssistEnabled={aiAssistEnabled}
             onToggleAiAssist={setAiAssistEnabled}
           />

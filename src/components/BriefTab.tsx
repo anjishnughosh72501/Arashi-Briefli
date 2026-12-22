@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import {
   renderBriefMarkdown,
   renderBriefPlainText,
@@ -14,6 +15,10 @@ interface BriefTabProps {
 }
 
 export function BriefTab({ brief, onChangeBrief, onAnnounce }: BriefTabProps) {
+  const initialSectionsRef = useRef<Record<string, string>>(
+    Object.fromEntries(brief.sections.map((s) => [s.id, s.content]))
+  );
+
   const handleSectionChange = (sectionId: string, newContent: string) => {
     onChangeBrief({
       ...brief,
@@ -21,6 +26,13 @@ export function BriefTab({ brief, onChangeBrief, onAnnounce }: BriefTabProps) {
         s.id === sectionId ? { ...s, content: newContent } : s
       ),
     });
+  };
+
+  const handleResetSection = (sectionId: string) => {
+    const baseline = initialSectionsRef.current[sectionId];
+    if (baseline === undefined) return;
+    handleSectionChange(sectionId, baseline);
+    onAnnounce('Section restored to generated draft.');
   };
 
   const handleChecklistToggle = (entryId: string) => {
@@ -71,29 +83,50 @@ export function BriefTab({ brief, onChangeBrief, onAnnounce }: BriefTabProps) {
       </div>
 
       <div className="brief-sections">
-        {brief.sections.map((section) => (
-          <div key={section.id} className="brief-section-card">
-            <div className="brief-section-top">
-              <label htmlFor={`brief-${section.id}`} className="brief-section-title">
-                {section.title}
-              </label>
-              <CopyButton
-                text={`${section.title}\n${section.content}`}
-                label="Copy"
-                className="btn btn-sm"
-                onCopied={onAnnounce}
+        {brief.sections.map((section) => {
+          const isEdited =
+            initialSectionsRef.current[section.id] !== undefined &&
+            initialSectionsRef.current[section.id] !== section.content;
+          return (
+            <div key={section.id} className="brief-section-card">
+              <div className="brief-section-top">
+                <div className="header-actions">
+                  <label htmlFor={`brief-${section.id}`} className="brief-section-title">
+                    {section.title}
+                  </label>
+                  {isEdited && (
+                    <span className="status-badge status-unclear">Edited</span>
+                  )}
+                </div>
+                <div className="header-actions">
+                  {isEdited && (
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      onClick={() => handleResetSection(section.id)}
+                    >
+                      Reset
+                    </button>
+                  )}
+                  <CopyButton
+                    text={`${section.title}\n${section.content}`}
+                    label="Copy"
+                    className="btn btn-sm"
+                    onCopied={onAnnounce}
+                  />
+                </div>
+              </div>
+              <textarea
+                id={`brief-${section.id}`}
+                className="brief-textarea"
+                rows={Math.max(2, section.content.split('\n').length)}
+                value={section.content}
+                placeholder={TBC}
+                onChange={(e) => handleSectionChange(section.id, e.target.value)}
               />
             </div>
-            <textarea
-              id={`brief-${section.id}`}
-              className="brief-textarea"
-              rows={Math.max(2, section.content.split('\n').length)}
-              value={section.content}
-              placeholder={TBC}
-              onChange={(e) => handleSectionChange(section.id, e.target.value)}
-            />
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       <div className="brief-section-card">

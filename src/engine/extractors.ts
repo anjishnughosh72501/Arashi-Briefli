@@ -6,6 +6,43 @@ export interface CandidateMatch {
   questionText?: string;
 }
 
+type ClauseModality = 'confirmed' | 'negated' | 'tentative';
+
+const NEGATION_PREFIX =
+  /\b(?:do not|don't|does not|doesn't|did not|didn't|won't|will not|cannot|can't|no need for|not needed|without|skip|exclude|no longer|never|avoid)\b/i;
+
+const TENTATIVE_PREFIX =
+  /\b(?:might|maybe|perhaps|possibly|potentially|considering|thinking about|nice to have|optional|if possible|eventually|in the future|phase 2|later on|would it be possible|could we|do we need|is it possible)\b/i;
+
+/**
+ * Inspects the local clause preceding `[start, end]` in `original` to avoid
+ * promoting negated ("do NOT need authentication") or tentative ("might add a blog",
+ * "maybe launch in March") mentions into confirmed requirements.
+ * Polite direct requests ("Can you make us a...") remain confirmed.
+ */
+function classifyClauseModality(
+  original: string,
+  start: number
+): ClauseModality {
+  let clauseStart = 0;
+  for (let i = start - 1; i >= 0; i -= 1) {
+    const ch = original[i];
+    if (ch === '.' || ch === '!' || ch === '?' || ch === '\n' || ch === '\r' || ch === ';') {
+      clauseStart = i + 1;
+      break;
+    }
+  }
+
+  const prefix = original.slice(clauseStart, start);
+  if (NEGATION_PREFIX.test(prefix)) {
+    return 'negated';
+  }
+  if (TENTATIVE_PREFIX.test(prefix)) {
+    return 'tentative';
+  }
+  return 'confirmed';
+}
+
 const DELIVERABLE_PATTERNS: Array<{ label: string; pattern: RegExp }> = [
   { label: 'landing page', pattern: /\blanding pages?\b/gi },
   { label: 'web app', pattern: /\bweb apps?\b/gi },
@@ -167,6 +204,27 @@ export function extractDeliverables(
       if (seenRanges.has(key)) continue;
       seenRanges.add(key);
 
+      const modality = classifyClauseModality(original, start);
+      if (modality === 'negated') continue;
+
+      if (modality === 'tentative') {
+        results.push({
+          item: {
+            id: nextId(),
+            category: 'deliverable',
+            status: 'unclear',
+            title: `Tentative deliverable: ${label}`,
+            detail: text,
+            reason: 'Mentioned tentatively or hypothetically; confirm whether this is in scope.',
+            priority: 2,
+            evidence: { doc: 'request', start, end, text },
+            source: 'rules',
+          },
+          questionText: `Should "${label}" be included in the initial scope or treated as optional?`,
+        });
+        continue;
+      }
+
       results.push({
         item: {
           id: nextId(),
@@ -230,6 +288,27 @@ export function extractFeatures(
       const start = match.index;
       const text = match[0];
       const end = start + text.length;
+
+      const modality = classifyClauseModality(original, start);
+      if (modality === 'negated') continue;
+
+      if (modality === 'tentative') {
+        results.push({
+          item: {
+            id: nextId(),
+            category: 'feature',
+            status: 'unclear',
+            title: `Tentative feature: ${label}`,
+            detail: text,
+            reason: 'Mentioned tentatively or as a question; confirm whether this feature is required.',
+            priority: 2,
+            evidence: { doc: 'request', start, end, text },
+            source: 'rules',
+          },
+          questionText: `Is "${label}" required for launch, or should it be deferred?`,
+        });
+        continue;
+      }
 
       results.push({
         item: {
@@ -297,6 +376,27 @@ export function extractDates(original: string, nextId: () => string): CandidateM
       const overlaps = seenRanges.some((r) => start < r.end && end > r.start);
       if (overlaps) continue;
       seenRanges.push({ start, end });
+
+      const modality = classifyClauseModality(original, start);
+      if (modality === 'negated') continue;
+
+      if (modality === 'tentative') {
+        results.push({
+          item: {
+            id: nextId(),
+            category: 'date',
+            status: 'unclear',
+            title: `Tentative date: ${text}`,
+            detail: text,
+            reason: 'Timeline or date is framed tentatively; confirm whether this is a firm deadline.',
+            priority: 1,
+            evidence: { doc: 'request', start, end, text },
+            source: 'rules',
+          },
+          questionText: `Is "${text}" a firm launch deadline or just a rough target?`,
+        });
+        continue;
+      }
 
       results.push({
         item: {

@@ -7,6 +7,7 @@ import { LandingPage } from './components/LandingPage';
 import { NotFoundView } from './components/NotFoundView';
 import { SendReadyPackModal } from './components/SendReadyPackModal';
 import { DelayedSkeleton } from './components/ui/DelayedSkeleton';
+import { ErrorBoundary } from './components/ui/ErrorBoundary';
 import { Toast } from './components/ui/Toast';
 import { useDemoWorkspace } from './hooks/useDemoWorkspace';
 import { useTheme } from './hooks/useTheme';
@@ -228,8 +229,9 @@ export function App() {
       )}
 
       {route === 'freelancer' && (
-        <Suspense fallback={<DelayedSkeleton />}>
-          <FreelancerWorkspace
+        <ErrorBoundary fallbackTitle="Freelancer workspace error">
+          <Suspense fallback={<DelayedSkeleton />}>
+            <FreelancerWorkspace
             project={project}
             isEditing={isEditing}
             setIsEditing={setIsEditing}
@@ -268,23 +270,26 @@ export function App() {
             onRemovePointer={handleRemovePointer}
             onClearPointers={handleClearPointers}
             onCreateTicket={handleCreateTicket}
-            onUpdateTicketStatus={handleUpdateTicketStatus}
-          />
-        </Suspense>
+              onUpdateTicketStatus={handleUpdateTicketStatus}
+            />
+          </Suspense>
+        </ErrorBoundary>
       )}
 
       {route === 'client' && (
         <div id="main-content">
-          <Suspense fallback={<DelayedSkeleton />}>
-            <ClientPortal
-              project={project}
-              onSubmitReply={handleClientSubmitReply}
-              onSubmitFeedback={handleClientSubmitFeedback}
-              onCreateTicket={handleCreateTicket}
-              onNavigate={navigateTo}
-              onResetDemo={handleResetDemo}
-            />
-          </Suspense>
+          <ErrorBoundary fallbackTitle="Client portal error">
+            <Suspense fallback={<DelayedSkeleton />}>
+              <ClientPortal
+                project={project}
+                onSubmitReply={handleClientSubmitReply}
+                onSubmitFeedback={handleClientSubmitFeedback}
+                onCreateTicket={handleCreateTicket}
+                onNavigate={navigateTo}
+                onResetDemo={handleResetDemo}
+              />
+            </Suspense>
+          </ErrorBoundary>
         </div>
       )}
 

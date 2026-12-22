@@ -20,7 +20,12 @@ function buildPackMarkdown(
   if (!analysis || !brief) return '';
 
   const readiness = calculateReadiness(analysis);
+  const confirmedItems = analysis.items.filter((i) => i.status === 'confirmed');
+  const unclearItems = analysis.items.filter((i) => i.status === 'unclear');
   const missingItems = analysis.items.filter((i) => i.status === 'missing');
+  const p1Blockers = analysis.items.filter(
+    (i) => i.status !== 'confirmed' && (i.priority ?? 2) === 1
+  );
   const lines: string[] = [
     `# ${project.name} — Send-Ready Project Pack`,
     '',
@@ -35,6 +40,21 @@ function buildPackMarkdown(
     '',
     '## Original Client Request',
     project.originalRequest,
+    '',
+    '## Confirmed Requirements',
+    ...(confirmedItems.length === 0
+      ? ['- To be confirmed']
+      : confirmedItems.map(
+          (item) => `- ${item.title}${item.evidence ? ` (“${item.evidence.text}”)` : ''}`
+        )),
+    '',
+    '## Unclear Requirements',
+    ...(unclearItems.length === 0
+      ? ['- None']
+      : unclearItems.map(
+          (item) =>
+            `- [P${item.priority ?? 2}] ${item.title}${item.evidence ? ` (“${item.evidence.text}”)` : ''}`
+        )),
     '',
   ];
 
@@ -60,6 +80,16 @@ function buildPackMarkdown(
   } else {
     for (const item of missingItems) {
       lines.push(`- [P${item.priority ?? 2}] ${item.title}: To be confirmed`);
+    }
+  }
+  lines.push('');
+
+  lines.push('## Outstanding P1 Blockers');
+  if (p1Blockers.length === 0) {
+    lines.push('- None (all P1 quote blockers settled)');
+  } else {
+    for (const item of p1Blockers) {
+      lines.push(`- [P1] ${item.title}: To be confirmed`);
     }
   }
   lines.push('');
@@ -101,6 +131,24 @@ export function SendReadyPackModal({
   const markdownText = buildPackMarkdown(project, reviewReport);
   const plainText = buildPackPlainText(project, reviewReport);
 
+  const handleDownloadMarkdown = () => {
+    const slug =
+      project.name
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '') || 'project';
+    const blob = new Blob([markdownText], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${slug}-brief.md`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    onAnnounce(`Downloaded ${slug}-brief.md`);
+  };
+
   return (
     <Dialog
       open
@@ -129,6 +177,13 @@ export function SendReadyPackModal({
               className="btn btn-secondary btn-sm"
               onCopied={onAnnounce}
             />
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={handleDownloadMarkdown}
+            >
+              Download .md
+            </button>
             <button
               type="button"
               className="btn btn-secondary btn-sm"

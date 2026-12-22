@@ -48,6 +48,7 @@ export interface Question {
   itemId: string;
   priority: 1 | 2 | 3;
   text: string;
+  resolved?: boolean;
 }
 
 export interface Analysis {

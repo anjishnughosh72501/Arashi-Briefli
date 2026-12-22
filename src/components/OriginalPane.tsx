@@ -14,6 +14,7 @@ interface OriginalPaneProps {
   onTryExample: () => void;
   onClear: () => void;
   selectedItemId: string | null;
+  onClearSelection?: () => void;
   aiAssistEnabled: boolean;
   onToggleAiAssist: (enabled: boolean) => void;
 }
@@ -62,6 +63,7 @@ export function OriginalPane({
   onTryExample,
   onClear,
   selectedItemId,
+  onClearSelection,
   aiAssistEnabled,
   onToggleAiAssist,
 }: OriginalPaneProps) {
@@ -70,6 +72,14 @@ export function OriginalPane({
   const isTooLong = draftText.length > MAX_REQUEST_LENGTH;
   const isEmpty = draftText.trim().length === 0;
   const showReadOnly = analysis !== null && !isEditing;
+  const selectedItem =
+    selectedItemId && analysis
+      ? analysis.items.find((item) => item.id === selectedItemId) ?? null
+      : null;
+  const selectedQuestion =
+    selectedItem && analysis
+      ? analysis.questions.find((q) => q.itemId === selectedItem.id) ?? null
+      : null;
 
   useEffect(() => {
     if (selectedItemId && activeMarkRef.current) {
@@ -175,6 +185,62 @@ export function OriginalPane({
           <div className="original-readonly" aria-label="Original request text">
             {renderHighlightedText(analysis.original, analysis.items)}
           </div>
+          {selectedItem && (
+            <div
+              className="evidence-inspector"
+              role="region"
+              aria-label="Selected evidence details"
+            >
+              <div className="evidence-inspector-top">
+                <div className="header-actions">
+                  <span className={`status-badge status-${selectedItem.status}`}>
+                    {selectedItem.status === 'confirmed'
+                      ? 'Confirmed'
+                      : selectedItem.status === 'unclear'
+                        ? 'Unclear'
+                        : 'Missing'}
+                  </span>
+                  {selectedItem.priority && (
+                    <span className={`status-badge priority-badge--p${selectedItem.priority}`}>
+                      P{selectedItem.priority}
+                    </span>
+                  )}
+                  <span className="status-badge status-pill--neutral">
+                    {selectedItem.category.replace('_', ' ')}
+                  </span>
+                </div>
+                {onClearSelection && (
+                  <button
+                    type="button"
+                    className="btn btn-sm"
+                    onClick={onClearSelection}
+                  >
+                    Clear highlight
+                  </button>
+                )}
+              </div>
+              <div className="item-title" style={{ marginTop: 'var(--space-2)' }}>
+                {selectedItem.title}
+              </div>
+              {selectedItem.evidence && (
+                <div className="item-quote" style={{ marginTop: 'var(--space-1)' }}>
+                  Exact quote ({selectedItem.evidence.start}–{selectedItem.evidence.end}):
+                  “{selectedItem.evidence.text}”
+                </div>
+              )}
+              <p className="item-reason" style={{ marginTop: 'var(--space-1)' }}>
+                {selectedItem.reason ??
+                  (selectedItem.status === 'confirmed'
+                    ? 'Matched deterministically against explicit client wording.'
+                    : 'Flagged as ambiguous or incomplete; confirm before quoting.')}
+              </p>
+              {selectedQuestion && (
+                <p className="evidence-inspector-question">
+                  <strong>Clarification question:</strong> {selectedQuestion.text}
+                </p>
+              )}
+            </div>
+          )}
         </div>
       ) : (
         <div>

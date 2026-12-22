@@ -40,6 +40,7 @@ export function TicketTrackerPanel({
   const [kind, setKind] = useState<TicketKind>('complaint');
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'all' | TicketStatus>('all');
   const [resolutionDrafts, setResolutionDrafts] = useState<Record<string, string>>({});
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -51,6 +52,12 @@ export function TicketTrackerPanel({
   };
 
   const openCount = tickets.filter((t) => t.status !== 'resolved').length;
+  const inReviewCount = tickets.filter((t) => t.status === 'in_review').length;
+  const resolvedCount = tickets.filter((t) => t.status === 'resolved').length;
+  const filteredTickets =
+    statusFilter === 'all'
+      ? tickets
+      : tickets.filter((t) => t.status === statusFilter);
 
   return (
     <section className="panel" aria-labelledby="ticket-tracker-heading">
@@ -145,8 +152,37 @@ export function TicketTrackerPanel({
           generate a tracked token (e.g. <code>BRL-101</code>).
         </div>
       ) : (
-        <ul className="item-list">
-          {tickets.map((ticket) => (
+        <>
+          <div
+            className="filter-pills-row"
+            role="group"
+            aria-label="Filter tickets by status"
+            style={{ marginBottom: 'var(--space-3)' }}
+          >
+            {(
+              [
+                { id: 'all', label: `All (${tickets.length})` },
+                { id: 'open', label: `Open (${tickets.filter((t) => t.status === 'open').length})` },
+                { id: 'in_review', label: `In review (${inReviewCount})` },
+                { id: 'resolved', label: `Resolved (${resolvedCount})` },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                className={`filter-pill${statusFilter === opt.id ? ' filter-pill--active' : ''}`}
+                aria-pressed={statusFilter === opt.id}
+                onClick={() => setStatusFilter(opt.id)}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+          {filteredTickets.length === 0 ? (
+            <div className="empty-state">No tickets match the selected status filter.</div>
+          ) : (
+            <ul className="item-list">
+              {filteredTickets.map((ticket) => (
             <li key={ticket.id} className="item-card">
               <div className="item-card-top">
                 <div className="header-actions">
@@ -259,6 +295,8 @@ export function TicketTrackerPanel({
             </li>
           ))}
         </ul>
+          )}
+        </>
       )}
     </section>
   );

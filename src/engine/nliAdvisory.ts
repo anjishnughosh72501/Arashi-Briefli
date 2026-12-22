@@ -18,8 +18,13 @@ export const NLI_CONTRADICTION_THRESHOLD = 0.6;
 const CONTRADICTION_CUES =
   /\b(?:instead|cancel|remove|drop|no longer|never mind|actually no|change to|push back|delay|postpone|reduce|cut|without)\b/i;
 
+const AFFIRMATION_CUES =
+  /\b(?:looks good|approved?|agreed|confirmed?|sounds good|works for (?:us|me)|go ahead|lgtm)\b/i;
+
 const BUDGET_REGEX = /(?:\$|£|€)\s?\d+(?:,\d{3})*(?:\.\d{1,2})?/g;
 const PAGE_COUNT_REGEX = /\b(\d+)\s+(pages?|screens?|views?)\b/i;
+const TIMELINE_REGEX =
+  /\b(\d+\s+(?:days?|weeks?|months?)|(?:\d{1,2}\s+(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)))\b/i;
 
 function tokenize(text: string): Set<string> {
   return new Set(
@@ -97,7 +102,31 @@ export function classifyNliAdvisory(
     }
   }
 
-  // 4. Lexical overlap between premise and hypothesis
+  // 4. Timeline / deadline conflict or match
+  const premiseTimeline = cleanPremise.match(TIMELINE_REGEX);
+  const hypTimeline = cleanHypothesis.match(TIMELINE_REGEX);
+  if (premiseTimeline?.[1] && hypTimeline?.[1]) {
+    if (premiseTimeline[1].toLowerCase() !== hypTimeline[1].toLowerCase()) {
+      contradiction += 0.5;
+      reasons.push(
+        `Timeline (${hypTimeline[1]}) differs from premise (${premiseTimeline[1]}).`
+      );
+    } else {
+      entailment += 0.35;
+      reasons.push(`Confirms stated timeline (${hypTimeline[1]}).`);
+    }
+  }
+
+  // 5. Explicit affirmation / approval cues (when no contradiction cue)
+  if (
+    AFFIRMATION_CUES.test(cleanHypothesis) &&
+    contradiction < NLI_CONTRADICTION_THRESHOLD
+  ) {
+    entailment += 0.52;
+    reasons.push('Feedback expresses explicit approval or confirmation.');
+  }
+
+  // 6. Lexical overlap between premise and hypothesis
   const pTokens = tokenize(cleanPremise);
   const hTokens = tokenize(cleanHypothesis);
   let overlap = 0;

@@ -1,31 +1,32 @@
 :root {
-  /* Core Palette (Off-white greyish background with soft ice-blue/lavender surfaces) */
-  --color-canvas: #eceef2;
-  --color-surface: #f3f8ff;
-  --color-subtle: #e9e0ff;
-  --color-ink: #151a2d;
-  --color-ink-secondary: #2e3550;
-  --color-ink-muted: #454d6b;
+  /* Core Palette — Warm Off-White, Deep Forest Green, Charcoal, Muted Sage & Warm Grey */
+  --color-canvas: #f5f4ef;
+  --color-surface: #fcfbf8;
+  --color-subtle: #eceae2;
+  --color-ink: #1c211e;
+  --color-ink-secondary: #343b37;
+  --color-ink-muted: #58615b;
 
-  /* Brand, Accent & Highlighter */
-  --accent-primary: #3546c4;
-  --accent-primary-hover: #2a39a6;
-  --accent-primary-soft: rgba(191, 212, 255, 0.52);
-  --highlighter: #ffe66d;
-  --highlighter-soft: rgba(255, 230, 109, 0.48);
+  /* Brand, Accent & Evidence Highlighter */
+  --accent-primary: #1b4332;
+  --accent-primary-hover: #133124;
+  --accent-primary-soft: rgba(27, 67, 50, 0.11);
+  --accent-sage: #4a6b5b;
+  --highlighter: #f4df8d;
+  --highlighter-soft: rgba(244, 223, 141, 0.45);
 
-  /* Semantic Statuses (4.5:1+ contrast on pale tints) */
-  --status-confirmed-bg: #eaf6f0;
-  --status-confirmed-border: rgba(31, 122, 77, 0.28);
-  --status-confirmed-ink: #1f7a4d;
+  /* Semantic Statuses (4.5:1+ contrast on warm pale tints) */
+  --status-confirmed-bg: #e7f0ea;
+  --status-confirmed-border: rgba(27, 67, 50, 0.28);
+  --status-confirmed-ink: #1b4332;
 
-  --status-unclear-bg: #fef6e7;
-  --status-unclear-border: rgba(138, 82, 0, 0.28);
-  --status-unclear-ink: #8a5200;
+  --status-unclear-bg: #f6efe0;
+  --status-unclear-border: rgba(122, 88, 22, 0.3);
+  --status-unclear-ink: #6e4e10;
 
-  --status-missing-bg: #fff3fb;
-  --status-missing-border: rgba(180, 35, 53, 0.28);
-  --status-missing-ink: #b42335;
+  --status-missing-bg: #f8e9ea;
+  --status-missing-border: rgba(153, 41, 52, 0.28);
+  --status-missing-ink: #8f232e;
 
   /* Semantic Aliases */
   --bg-canvas: var(--color-canvas);
@@ -40,25 +41,25 @@
   --status-missing: var(--status-missing-bg);
 
   /* Borders & Two Elevation Levels */
-  --hairline: rgba(21, 26, 45, 0.11);
-  --hairline-strong: rgba(21, 26, 45, 0.2);
+  --hairline: rgba(28, 33, 30, 0.12);
+  --hairline-strong: rgba(28, 33, 30, 0.22);
   --border: 1px solid var(--hairline);
   --border-strong: 1px solid var(--hairline-strong);
-  --shadow-sm: 0 2px 8px rgba(21, 26, 45, 0.05), 0 1px 2px rgba(21, 26, 45, 0.04);
-  --shadow-md: 0 14px 34px rgba(21, 26, 45, 0.1), 0 2px 6px rgba(21, 26, 45, 0.05);
+  --shadow-sm: 0 1px 3px rgba(28, 33, 30, 0.06), 0 1px 2px rgba(28, 33, 30, 0.04);
+  --shadow-md: 0 10px 26px rgba(28, 33, 30, 0.09), 0 2px 6px rgba(28, 33, 30, 0.04);
 
-  /* Glassmorphism (Floating Surfaces Only) */
-  --glass-bg: rgba(243, 248, 255, 0.84);
-  --glass-bg-solid: #f3f8ff;
-  --glass-border: rgba(53, 70, 196, 0.18);
-  --glass-blur: saturate(160%) blur(16px);
+  /* Clean Floating Surfaces (Restrained, no excessive glassmorphism) */
+  --glass-bg: rgba(252, 251, 248, 0.96);
+  --glass-bg-solid: #fcfbf8;
+  --glass-border: rgba(28, 33, 30, 0.16);
+  --glass-blur: blur(6px);
 
-  /* Radii: 8px controls, 16px floating surfaces */
+  /* Radii: 8px controls, 12px cards, 16px dialogs */
   --radius-xs: 6px;
   --radius-sm: 8px;
   --radius-control: 8px;
   --radius-md: 12px;
-  --radius-lg: 16px;
+  --radius-lg: 14px;
   --radius-floating: 16px;
   --radius-pill: 9999px;
 
@@ -84,48 +85,49 @@
 
   /* Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --duration-fast: 150ms;
-  --duration-normal: 220ms;
-  --duration-score: 400ms;
-  --duration-analyze: 500ms;
+  --duration-fast: 140ms;
+  --duration-normal: 200ms;
+  --duration-score: 360ms;
+  --duration-analyze: 420ms;
 
   /* Focus Ring (3:1+ contrast on canvas & surface) */
   --focus-ring: 2px solid var(--accent-primary);
 }
 
 [data-theme='dark'] {
-  /* Overall Grey Colour Contrast Dark Mode */
-  --color-canvas: #1c1e24;
-  --color-surface: #252830;
-  --color-subtle: #2f333d;
-  --color-ink: #eceef2;
-  --color-ink-secondary: #c8cdd8;
-  --color-ink-muted: #9aa1b2;
+  /* Deep Charcoal & Muted Sage Dark Mode */
+  --color-canvas: #151816;
+  --color-surface: #1e2320;
+  --color-subtle: #272d29;
+  --color-ink: #f0efe9;
+  --color-ink-secondary: #c7cdc8;
+  --color-ink-muted: #98a29b;
 
-  --accent-primary: #6b7ef5;
-  --accent-primary-hover: #8293f8;
-  --accent-primary-soft: rgba(107, 126, 245, 0.16);
-  --highlighter: #ffe66d;
-  --highlighter-soft: rgba(255, 230, 109, 0.34);
+  --accent-primary: #6ea88a;
+  --accent-primary-hover: #83b99d;
+  --accent-primary-soft: rgba(110, 168, 138, 0.16);
+  --accent-sage: #83b99d;
+  --highlighter: #e6cc6d;
+  --highlighter-soft: rgba(230, 204, 109, 0.32);
 
-  --status-confirmed-bg: #182b22;
-  --status-confirmed-border: rgba(74, 222, 128, 0.28);
-  --status-confirmed-ink: #6ee7a0;
+  --status-confirmed-bg: #182a21;
+  --status-confirmed-border: rgba(110, 168, 138, 0.34);
+  --status-confirmed-ink: #8fd1ad;
 
-  --status-unclear-bg: #2d2415;
-  --status-unclear-border: rgba(251, 191, 36, 0.3);
-  --status-unclear-ink: #fcd34d;
+  --status-unclear-bg: #2a2417;
+  --status-unclear-border: rgba(217, 179, 92, 0.34);
+  --status-unclear-ink: #e8c776;
 
-  --status-missing-bg: #2e191e;
-  --status-missing-border: rgba(251, 113, 133, 0.3);
-  --status-missing-ink: #fda4af;
+  --status-missing-bg: #2d1b1e;
+  --status-missing-border: rgba(224, 122, 134, 0.34);
+  --status-missing-ink: #f09aa4;
 
-  --hairline: rgba(236, 238, 242, 0.12);
-  --hairline-strong: rgba(236, 238, 242, 0.24);
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.28), 0 1px 2px rgba(0, 0, 0, 0.2);
-  --shadow-md: 0 14px 34px rgba(0, 0, 0, 0.42), 0 2px 6px rgba(0, 0, 0, 0.24);
+  --hairline: rgba(240, 239, 233, 0.12);
+  --hairline-strong: rgba(240, 239, 233, 0.24);
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.28), 0 1px 2px rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 12px 28px rgba(0, 0, 0, 0.42), 0 2px 6px rgba(0, 0, 0, 0.24);
 
-  --glass-bg: rgba(37, 40, 48, 0.82);
-  --glass-bg-solid: #252830;
-  --glass-border: rgba(236, 238, 242, 0.14);
+  --glass-bg: rgba(30, 35, 32, 0.94);
+  --glass-bg-solid: #1e2320;
+  --glass-border: rgba(240, 239, 233, 0.14);
 }

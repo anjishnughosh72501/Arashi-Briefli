@@ -5,6 +5,12 @@ import { CopyButton } from './CopyButton';
 
 const DEFAULT_VISIBLE_COUNT = 12;
 
+const PRIORITY_GROUPS: Array<{ priority: 1 | 2 | 3; heading: string }> = [
+  { priority: 1, heading: 'P1 — Blocking decisions' },
+  { priority: 2, heading: 'P2 — Important clarifications' },
+  { priority: 3, heading: 'P3 — Additional details' },
+];
+
 interface QuestionsTabProps {
   questions: Question[];
   onChangeQuestions: (updated: Question[]) => void;
@@ -23,6 +29,8 @@ export function QuestionsTab({
   const [showAll, setShowAll] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
 
+  const openQuestions = questions.filter((q) => !q.resolved);
+  const resolvedCount = questions.length - openQuestions.length;
   const visibleQuestions = showAll
     ? questions
     : questions.slice(0, DEFAULT_VISIBLE_COUNT);
@@ -30,6 +38,12 @@ export function QuestionsTab({
 
   const handleEditQuestion = (id: string, text: string) => {
     onChangeQuestions(questions.map((q) => (q.id === id ? { ...q, text } : q)));
+  };
+
+  const handleToggleResolved = (id: string) => {
+    onChangeQuestions(
+      questions.map((q) => (q.id === id ? { ...q, resolved: !q.resolved } : q))
+    );
   };
 
   if (questions.length === 0) {
@@ -44,7 +58,8 @@ export function QuestionsTab({
     <div className="questions-workspace">
       <div className="brief-banner">
         <p className="field-label" style={{ margin: 0 }}>
-          Prioritised client questions ({questions.length} total)
+          Prioritised client questions ({openQuestions.length} open
+          {resolvedCount > 0 ? ` · ${resolvedCount} resolved` : ''})
         </p>
         <div className="header-actions">
           <button
@@ -66,7 +81,7 @@ export function QuestionsTab({
             </button>
           )}
           <CopyButton
-            text={formatClientQuestionsMessage(questions)}
+            text={formatClientQuestionsMessage(openQuestions)}
             label="Copy all questions"
             className="btn btn-primary"
             onCopied={onAnnounce}
@@ -78,41 +93,84 @@ export function QuestionsTab({
         <div className="question-preview-box" aria-label="Client message preview">
           <div className="field-label">Complete message preview</div>
           <pre className="question-preview-pre">
-            {formatClientQuestionsMessage(questions)}
+            {formatClientQuestionsMessage(openQuestions)}
           </pre>
         </div>
       )}
 
-      <ol className="question-list">
-        {visibleQuestions.map((q, idx) => (
-          <li key={q.id} className="question-card">
-            <div className="question-card-top">
-              <div className="question-meta">
-                <span className="question-number">#{idx + 1}</span>
-                <span className={`status-badge priority-badge--p${q.priority}`}>
-                  P{q.priority}
-                </span>
-              </div>
-              <CopyButton
-                text={q.text}
-                label="Copy"
-                className="btn btn-sm"
-                onCopied={onAnnounce}
-              />
-            </div>
-            <label htmlFor={`q-input-${q.id}`} className="sr-only">
-              Question {idx + 1}
-            </label>
-            <textarea
-              id={`q-input-${q.id}`}
-              className="question-textarea"
-              rows={2}
-              value={q.text}
-              onChange={(e) => handleEditQuestion(q.id, e.target.value)}
-            />
-          </li>
-        ))}
-      </ol>
+      {PRIORITY_GROUPS.map((group) => {
+        const groupQuestions = visibleQuestions.filter(
+          (q) => q.priority === group.priority
+        );
+        if (groupQuestions.length === 0) return null;
+
+        return (
+          <section
+            key={group.priority}
+            className="question-group-section"
+            aria-label={group.heading}
+          >
+            <h3 className="question-group-heading">
+              <span className={`status-badge priority-badge--p${group.priority}`}>
+                P{group.priority}
+              </span>
+              <span>
+                {group.heading} ({groupQuestions.length})
+              </span>
+            </h3>
+            <ol className="question-list">
+              {groupQuestions.map((q) => {
+                const overallIdx = questions.findIndex((item) => item.id === q.id);
+                return (
+                  <li
+                    key={q.id}
+                    className={`question-card${
+                      q.resolved ? ' question-card--resolved' : ''
+                    }`}
+                  >
+                    <div className="question-card-top">
+                      <div className="question-meta">
+                        <span className="question-number">#{overallIdx + 1}</span>
+                        <span className={`status-badge priority-badge--p${q.priority}`}>
+                          P{q.priority}
+                        </span>
+                        {q.resolved && (
+                          <span className="status-badge status-confirmed">Resolved</span>
+                        )}
+                      </div>
+                      <div className="header-actions">
+                        <button
+                          type="button"
+                          className="btn btn-secondary btn-sm"
+                          onClick={() => handleToggleResolved(q.id)}
+                        >
+                          {q.resolved ? 'Reopen' : 'Mark resolved'}
+                        </button>
+                        <CopyButton
+                          text={q.text}
+                          label="Copy"
+                          className="btn btn-sm"
+                          onCopied={onAnnounce}
+                        />
+                      </div>
+                    </div>
+                    <label htmlFor={`q-input-${q.id}`} className="sr-only">
+                      Question {overallIdx + 1}
+                    </label>
+                    <textarea
+                      id={`q-input-${q.id}`}
+                      className="question-textarea"
+                      rows={2}
+                      value={q.text}
+                      onChange={(e) => handleEditQuestion(q.id, e.target.value)}
+                    />
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
+        );
+      })}
 
       {hasMore && (
         <div style={{ marginTop: '1rem' }}>

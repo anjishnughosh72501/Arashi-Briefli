@@ -165,6 +165,23 @@ export function FreelancerDashboardHeader({
           </strong>
         </div>
       </div>
+
+      {project.activityLog.length > 0 && (
+        <div className="panel activity-strip" aria-label="Recent project activity">
+          <strong>Recent activity:</strong>
+          {project.activityLog.slice(0, 2).map((entry) => (
+            <span key={entry.id}>
+              •{' '}
+              {entry.actor === 'client'
+                ? 'Client'
+                : entry.actor === 'freelancer'
+                  ? 'Freelancer'
+                  : 'System'}
+              : {entry.summary}
+            </span>
+          ))}
+        </div>
+      )}
     </section>
   );
 }
