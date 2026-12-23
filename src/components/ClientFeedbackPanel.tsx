@@ -205,10 +205,10 @@ export function ClientFeedbackPanel({
               </p>
             </div>
           )}
-          <div className="header-actions">
+          <div className="form-actions">
             <button
               type="button"
-              className="btn btn-secondary btn-sm"
+              className="btn btn-secondary"
               disabled={!liveInput.trim()}
               onClick={handleSaveFeedback}
             >

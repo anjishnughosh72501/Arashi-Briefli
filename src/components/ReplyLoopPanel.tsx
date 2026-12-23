@@ -161,10 +161,7 @@ export function ReplyLoopPanel({
                       </div>
                     </div>
                     <div className="item-quote">
-                      Reply quote: “{prop.evidence.text}”{' '}
-                      <span className="offset-tag">
-                        (reply[{prop.evidence.start}:{prop.evidence.end}])
-                      </span>
+                      Reply quote: “{prop.evidence.text}”
                     </div>
                     <p className="item-reason">
                       Suggested value: <strong>{prop.proposedDetail}</strong>

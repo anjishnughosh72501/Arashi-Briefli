@@ -96,12 +96,6 @@ export function AppHeader({
               </a>
             </>
           )}
-          {route === 'freelancer' && (
-            <span className="role-pill role-pill--freelancer">Freelancer</span>
-          )}
-          {route === 'client' && (
-            <span className="role-pill role-pill--client">Client</span>
-          )}
           {isDemoRoute ? (
             <>
               <button
@@ -243,12 +237,6 @@ export function AppHeader({
                 FAQ
               </a>
             </>
-          )}
-          {route === 'freelancer' && (
-            <span className="role-pill role-pill--freelancer">Freelancer</span>
-          )}
-          {route === 'client' && (
-            <span className="role-pill role-pill--client">Client</span>
           )}
           {isDemoRoute ? (
             <>

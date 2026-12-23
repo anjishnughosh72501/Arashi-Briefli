@@ -117,10 +117,10 @@ export function TicketTrackerPanel({
             />
           </div>
 
-          <div className="header-actions">
+          <div className="form-actions">
             <button
               type="submit"
-              className="btn btn-primary btn-sm"
+              className="btn btn-primary"
               disabled={!subject.trim() || !message.trim()}
             >
               Submit ticket

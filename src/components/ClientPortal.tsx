@@ -280,24 +280,26 @@ export function ClientPortal({
               </>
             )}
 
-            <form onSubmit={handleReplySubmit} className="client-reply-form">
-              <label htmlFor="client-portal-reply" className="field-label">
-                Your clarification response
-              </label>
-              <textarea
-                ref={replyInputRef}
-                id="client-portal-reply"
-                className="request-textarea"
-                rows={4}
-                style={{ minHeight: '110px' }}
-                placeholder="Type your answers to the questions above (e.g. pages, features, timeline, budget)..."
-                value={replyDraft}
-                onChange={(e) => setReplyDraft(e.target.value)}
-              />
-              <div className="client-form-actions">
+            <form onSubmit={handleReplySubmit} className="client-reply-form form-stack">
+              <div className="form-field">
+                <label htmlFor="client-portal-reply" className="field-label">
+                  Your clarification response
+                </label>
+                <textarea
+                  ref={replyInputRef}
+                  id="client-portal-reply"
+                  className="field-textarea"
+                  rows={4}
+                  style={{ minHeight: '110px' }}
+                  placeholder="Type your answers to the questions above (e.g. pages, features, timeline, budget)..."
+                  value={replyDraft}
+                  onChange={(e) => setReplyDraft(e.target.value)}
+                />
+              </div>
+              <div className="form-actions">
                 <button
                   type="submit"
-                  className="btn btn-primary btn-sm"
+                  className="btn btn-primary"
                   disabled={!replyDraft.trim()}
                 >
                   Submit response
@@ -435,14 +437,14 @@ export function ClientPortal({
             <div className="client-feedback-buttons">
               <button
                 type="button"
-                className="btn btn-primary btn-sm"
+                className="btn btn-primary"
                 onClick={() => handleFeedbackAction('approved', 'Looks good!')}
               >
                 Looks good
               </button>
               <button
                 type="button"
-                className="btn btn-secondary btn-sm"
+                className="btn btn-secondary"
                 onClick={() =>
                   handleFeedbackAction(
                     'approved',
@@ -454,7 +456,7 @@ export function ClientPortal({
               </button>
               <button
                 type="button"
-                className="btn btn-secondary btn-sm"
+                className="btn btn-secondary"
                 onClick={() =>
                   handleFeedbackAction(
                     'changes_requested',
@@ -466,7 +468,7 @@ export function ClientPortal({
               </button>
               <button
                 type="button"
-                className="btn btn-secondary btn-sm"
+                className="btn btn-secondary"
                 onClick={() =>
                   handleFeedbackAction(
                     'comment',
