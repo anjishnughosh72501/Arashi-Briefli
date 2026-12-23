@@ -69,6 +69,18 @@ Briefli provides a **local-first interactive demo** across four routes (no real 
 
 ## Product Architecture & Main Technical Decisions
 
+```mermaid
+flowchart LR
+  Input["Client Request"] --> Polarity["Sentence Polarity & Extractors (src/engine/)"]
+  Polarity --> Verify["Verbatim Evidence Gate (verifyEvidence)"]
+  Verify --> Review["Review / Relabel / Edit (AnalysisPane)"]
+  Review --> Brief["Brief & Checklist (brief.ts)"]
+  Review --> Questions["Top-5 Questions & Pack (QuestionsTab)"]
+  Questions --> Snapshot["Frozen Client Snapshot (ClientPortal)"]
+  Input -. "Optional AI Assist" .-> API["/api/analyse (Gemini + Anthropic fallback)"]
+  API -. "Substring + Polarity Veto" .-> Verify
+```
+
 - `src/engine/` — Pure, deterministic TypeScript analysis engine (zero DOM dependencies):
   - `segment.ts`: Sentence/clause splitter preserving exact character offsets.
   - `lexicons/vague.ts`: 28-entry vague-term lexicon with reasons, questions, and priorities.
@@ -103,4 +115,19 @@ Briefli provides a **local-first interactive demo** across four routes (no real 
 - **Libraries, Fonts, Datasets & AI**: See [DISCLOSURES.md](DISCLOSURES.md) for the full list of packages, self-hosted fonts, evaluation fixtures, and optional AI configuration.
 - **Demo Script**: See [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) for the end-to-end walkthrough.
 - **Limitations**: English-first lexicons and date/responsibility patterns; simulated local client/freelancer roles without real accounts or email (unless optional Supabase mode is configured); drafting aid only—not a contract or legal advice.
+- **Privacy, Security & Accessibility**: See [docs/PRIVACY_SECURITY_ACCESSIBILITY.md](docs/PRIVACY_SECURITY_ACCESSIBILITY.md).
+- **Testing Report**: See [docs/TESTING_AND_EVALUATION.md](docs/TESTING_AND_EVALUATION.md).
 - **Roadmap**: See [docs/ROADMAP.md](docs/ROADMAP.md).
+
+## Team Contributions (Placeholder)
+
+> **[PLACEHOLDER — Fill in before submission]**
+> - Member 1: `[Name — Role & specific contributions]`
+> - Member 2: `[Name — Role & specific contributions]`
+> - Member 3: `[Name — Role & specific contributions]`
+
+## User Testing & Feedback (Placeholder)
+
+> **[PLACEHOLDER — Record real user testing results here; do not fabricate]**
+> - Target: 5 freelancers or small-team leads testing Paste → Review → Send on unseen requests.
+> - Metrics to record: task completion time, mislabels found, manual edits made, and qualitative feedback.
