@@ -214,11 +214,34 @@ describe('api/analyse handler', () => {
     expect(items.find((i) => i.title === 'Landing page')?.status).toBe('confirmed');
   });
 
-  it('netlify/functions/analyse wrapper returns JSON for GET and POST', async () => {
-    const { main } = await import('../../netlify/functions/analyse.ts');
-    const getRes = await main({ httpMethod: 'GET' });
-    expect(getRes.statusCode).toBe(200);
-    expect(getRes.headers['Content-Type']).toBe('application/json');
-    expect(JSON.parse(getRes.body).ok).toBe(true);
+  it('enforces Vercel and configured origin allowlisting while rejecting untrusted origins', async () => {
+    vi.stubEnv('VERCEL_URL', 'briefli-preview.vercel.app');
+    vi.stubEnv('VERCEL_PROJECT_PRODUCTION_URL', 'briefli.vercel.app');
+    vi.stubEnv('ALLOWED_ORIGINS', 'https://custom.briefli.dev');
+
+    const handler = await loadHandler();
+
+    const previewRes = createMockRes();
+    await handler(
+      { method: 'GET', headers: { origin: 'https://briefli-preview.vercel.app' } },
+      previewRes.res
+    );
+    expect(previewRes.getStatus()).toBe(200);
+
+    const customRes = createMockRes();
+    await handler(
+      { method: 'GET', headers: { origin: 'https://custom.briefli.dev' } },
+      customRes.res
+    );
+    expect(customRes.getStatus()).toBe(200);
+
+    const blockedRes = createMockRes();
+    await handler(
+      { method: 'GET', headers: { origin: 'https://untrusted.example.com' } },
+      blockedRes.res
+    );
+    expect(blockedRes.getStatus()).toBe(403);
+
+    vi.unstubAllEnvs();
   });
 });

@@ -92,6 +92,13 @@ function pruneRateLimitLog(now: number) {
   }
 }
 
+function normalizeOrigin(value: string | undefined): string | null {
+  if (!value) return null;
+  const trimmed = value.trim().replace(/\/+$/, '');
+  if (!trimmed) return null;
+  return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+}
+
 function isOriginAllowed(req: ApiRequest): boolean {
   const rawOrigin = req.headers?.origin ?? req.headers?.Origin;
   const origin = Array.isArray(rawOrigin) ? rawOrigin[0] : rawOrigin;
@@ -99,19 +106,19 @@ function isOriginAllowed(req: ApiRequest): boolean {
 
   const configured = (process.env.ALLOWED_ORIGINS ?? '')
     .split(',')
-    .map((o) => o.trim())
-    .filter(Boolean);
+    .map((o) => normalizeOrigin(o))
+    .filter((v): v is string => Boolean(v));
   const defaults = [
-    'https://arashibriefli.netlify.app',
     'http://localhost:5173',
     'http://localhost:4173',
-    'http://localhost:8888',
-    process.env.URL,
-    process.env.DEPLOY_PRIME_URL,
+    'http://localhost:3000',
+    normalizeOrigin(process.env.VERCEL_URL),
+    normalizeOrigin(process.env.VERCEL_PROJECT_PRODUCTION_URL),
+    normalizeOrigin(process.env.VERCEL_BRANCH_URL),
   ].filter((v): v is string => Boolean(v));
 
   const allowlist = new Set([...defaults, ...configured]);
-  return allowlist.has(origin);
+  return allowlist.has(origin.replace(/\/+$/, ''));
 }
 
 function isRateLimited(ip: string, now = Date.now()): boolean {

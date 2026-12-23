@@ -6,7 +6,7 @@
 - **Optional AI Assist (`/api/analyse`):** Off by default. When explicitly enabled by the user, an AI consent notice names the provider (**Google Gemini**, with **Anthropic** fallback if configured) and warns against sending sensitive personal data. Request text is never logged on the server.
 
 ## Security Controls
-- **HTTP Security Headers (`netlify.toml`):** Sets `Content-Security-Policy`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, and `Permissions-Policy`.
+- **HTTP Security Headers (`vercel.json`):** Sets `Content-Security-Policy`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, and `Permissions-Policy`.
 - **API Hardening (`api/analyse.ts`):**
   - Sends Gemini API keys via `x-goog-api-key` header (not URL query strings).
   - Enforces origin allowlisting, 16 KB body size limit, 1–8,000 char text limit, per-minute (10 req/min) and daily (100 req/day) IP rate limits, 12s timeout with 1 retry, and a circuit breaker.

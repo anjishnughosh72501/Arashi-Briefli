@@ -6,7 +6,7 @@
 
 **From vague requests to clear agreements.**
 
-**Live Demo:** https://arashibriefli.netlify.app
+**Deployment Target:** Vercel (`vercel.json` + `/api/analyse`)
 
 ## About
 
@@ -104,7 +104,7 @@ flowchart LR
 4. **Feedback Check, Optional ONNX NLI & Optional AI Assist**:
    - **Rule-based feedback heuristic (`src/engine/nliAdvisory.ts`, `rule-based-heuristic`)**: Synchronous, zero-network regex and lexical-overlap check (not an ML model) used as the default/fallback check alongside verbatim pointer extraction (`src/engine/pointers.ts`).
    - **Optional Browser ONNX NLI (`src/engine/nliModel.ts`, `src/workers/nliWorker.ts`)**: When explicitly enabled by the user, loads quantized `Xenova/nli-deberta-v3-xsmall` via `@huggingface/transformers` inside a Web Worker (downloads model weights from Hugging Face on first use).
-   - **Optional Server-Side AI Assist (`api/analyse.ts`, `netlify/functions/analyse.ts`)**: Off by default. When enabled with `GEMINI_API_KEY` (defaulting to `gemini-3.8-flash`) or `ANTHROPIC_API_KEY` + `AI_MODEL`, it applies per-request `<<<boundary>>>` prompt-injection isolation, a circuit breaker, SHA-256 response caching, per-IP rate limiting (10 requests/minute), and `verifyEvidence` filtering with graceful fallback to local rules.
+   - **Optional Server-Side AI Assist (`api/analyse.ts`)**: Off by default. Deployed as a Vercel Serverless Function at `/api/analyse`. When enabled with `GEMINI_API_KEY` (defaulting to `gemini-3.8-flash`) or `ANTHROPIC_API_KEY` + `AI_MODEL`, it applies per-request `<<<boundary>>>` prompt-injection isolation, a circuit breaker, SHA-256 response caching, per-IP rate limiting (10 requests/minute), and `verifyEvidence` filtering with graceful fallback to local rules.
 
 ## Automated Review Explanation
 

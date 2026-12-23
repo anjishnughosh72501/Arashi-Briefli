@@ -90,7 +90,7 @@ describe('Audit finding reproductions (expected to fail before fixes)', () => {
     expect(p3).toHaveLength(0);
   });
 
-  it('4. public/_redirects must not exist to shadow Netlify Functions', () => {
+  it('4. public/_redirects must not exist to shadow serverless /api routes', () => {
     expect(existsSync(resolve(process.cwd(), 'public/_redirects'))).toBe(false);
   });
 
