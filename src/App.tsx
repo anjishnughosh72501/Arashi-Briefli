@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { AppFooter } from './components/layout/AppFooter';
 import { AppHeader } from './components/layout/AppHeader';
@@ -6,11 +6,16 @@ import { DemoRoleSelector } from './components/DemoRoleSelector';
 import { LandingPage } from './components/LandingPage';
 import { NotFoundView } from './components/NotFoundView';
 import { SendReadyPackModal } from './components/SendReadyPackModal';
+import { AuthView } from './components/saas/AuthView';
+import { JudgeSandboxView } from './components/saas/JudgeSandboxView';
+import { PrivacyPolicyView } from './components/saas/PrivacyPolicyView';
+import { SaasWorkspace } from './components/saas/SaasWorkspace';
 import { DelayedSkeleton } from './components/ui/DelayedSkeleton';
 import { ErrorBoundary } from './components/ui/ErrorBoundary';
 import { Toast } from './components/ui/Toast';
 import { useDemoWorkspace } from './hooks/useDemoWorkspace';
 import { useTheme } from './hooks/useTheme';
+import { isSupabaseConfigured } from './lib/supabase';
 import {
   getRouteTitle,
   NAVIGATE_EVENT,
@@ -19,6 +24,8 @@ import {
   ROUTES,
   type AppRoute,
 } from './navigation/routes';
+import { SupabaseWorkspaceBackend } from './services/supabaseBackend';
+import type { ProfileRow } from './types/database';
 
 const loadFreelancerWorkspace = () => import('./components/FreelancerWorkspace');
 const loadClientPortal = () => import('./components/ClientPortal');
@@ -104,6 +111,23 @@ export function App() {
   }, [route]);
 
   const { theme, toggleTheme } = useTheme();
+  const supabaseBackend = useMemo(() => new SupabaseWorkspaceBackend(), []);
+  const [authUser, setAuthUser] = useState<ProfileRow | null>(null);
+  const [joinedProjectId, setJoinedProjectId] = useState<string | undefined>(undefined);
+  const [saasToast, setSaasToast] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!isSupabaseConfigured()) return;
+    void supabaseBackend
+      .getCurrentUser()
+      .then((u) => setAuthUser(u))
+      .catch(() => setAuthUser(null));
+  }, [supabaseBackend]);
+
+  const inviteTokenFromUrl =
+    typeof window !== 'undefined'
+      ? new URLSearchParams(window.location.search).get('token') ?? ''
+      : '';
 
   const {
     demoState,
@@ -129,6 +153,7 @@ export function App() {
     statusBanner,
     setStatusBanner,
     justAnalyzed,
+    isAnalysisStale,
     notify,
     handleDraftChange,
     handleAnalyze,
@@ -136,7 +161,9 @@ export function App() {
     handleClear,
     handleSelectScenario,
     handleResetDemo,
+    handleDeleteMyData,
     handlePublishToClient,
+    handleChangeAnalysisItems,
     handleChangeBrief,
     handleChangeQuestions,
     handleFindProposals,
@@ -208,11 +235,17 @@ export function App() {
         </div>
       )}
 
-      {statusBanner && isDemoRoute && (
+      {(statusBanner && isDemoRoute) || saasToast ? (
         <div className="floating-toast-region no-print">
-          <Toast message={statusBanner} onDismiss={() => setStatusBanner(null)} />
+          <Toast
+            message={(isDemoRoute ? statusBanner : saasToast) ?? ''}
+            onDismiss={() => {
+              setStatusBanner(null);
+              setSaasToast(null);
+            }}
+          />
         </div>
-      )}
+      ) : null}
 
       {route === 'landing' && (
         <LandingPage
@@ -220,6 +253,59 @@ export function App() {
           onNavigate={navigateTo}
           onOpenInWorkspace={handleOpenHeroInWorkspace}
         />
+      )}
+
+      {(route === 'auth' || route === 'invite') && (
+        <div id="main-content">
+          <AuthView
+            backend={supabaseBackend}
+            initialInviteToken={inviteTokenFromUrl}
+            onAuthenticated={(user, joinedId) => {
+              setAuthUser(user);
+              setJoinedProjectId(joinedId);
+              navigateTo(ROUTES.app);
+            }}
+          />
+        </div>
+      )}
+
+      {route === 'app' && (
+        <div id="main-content">
+          {authUser ? (
+            <SaasWorkspace
+              backend={supabaseBackend}
+              user={authUser}
+              initialProjectId={joinedProjectId}
+              onUserUpdated={setAuthUser}
+              onLoggedOut={() => {
+                setAuthUser(null);
+                navigateTo(ROUTES.auth);
+              }}
+              onNotify={(msg) => setSaasToast(msg)}
+            />
+          ) : (
+            <AuthView
+              backend={supabaseBackend}
+              initialInviteToken={inviteTokenFromUrl}
+              onAuthenticated={(user, joinedId) => {
+                setAuthUser(user);
+                setJoinedProjectId(joinedId);
+              }}
+            />
+          )}
+        </div>
+      )}
+
+      {route === 'sandbox' && (
+        <div id="main-content">
+          <JudgeSandboxView onNotify={(msg) => setSaasToast(msg)} />
+        </div>
+      )}
+
+      {route === 'privacy' && (
+        <div id="main-content">
+          <PrivacyPolicyView />
+        </div>
       )}
 
       {route === 'demo' && (
@@ -249,14 +335,17 @@ export function App() {
             reviewReport={reviewReport}
             showSendPack={showSendPack}
             justAnalyzed={justAnalyzed}
+            isAnalysisStale={isAnalysisStale}
             onOpenSendPack={() => setShowSendPack(true)}
             onSelectScenario={handleSelectScenario}
             onPublishToClient={handlePublishToClient}
             onResetDemo={handleResetDemo}
+            onDeleteMyData={handleDeleteMyData}
             onDraftChange={handleDraftChange}
             onAnalyze={() => void handleAnalyze()}
             onTryExample={handleTryExample}
             onClear={handleClear}
+            onChangeItems={handleChangeAnalysisItems}
             onChangeBrief={handleChangeBrief}
             onChangeQuestions={handleChangeQuestions}
             onAnnounce={setAnnouncement}

@@ -12,6 +12,12 @@ function getInitialTheme(): ThemeMode {
   } catch {
     // ignore storage access errors
   }
+  if (
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-color-scheme: dark)').matches
+  ) {
+    return 'dark';
+  }
   return 'light';
 }
 

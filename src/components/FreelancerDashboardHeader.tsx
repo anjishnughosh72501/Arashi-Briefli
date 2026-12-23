@@ -6,18 +6,22 @@ import { Dialog } from './ui/Dialog';
 
 interface FreelancerDashboardHeaderProps {
   project: DemoProject;
+  isAnalysisStale?: boolean;
   onSelectScenario: (scenarioId: string) => void;
   onPublishToClient: () => void;
   onOpenSendPack: () => void;
   onResetDemo: () => void;
+  onDeleteMyData?: () => void;
 }
 
 export function FreelancerDashboardHeader({
   project,
+  isAnalysisStale = false,
   onSelectScenario,
   onPublishToClient,
   onOpenSendPack,
   onResetDemo,
+  onDeleteMyData,
 }: FreelancerDashboardHeaderProps) {
   const [confirmResetOpen, setConfirmResetOpen] = useState(false);
   const status = deriveProjectStatus(project);
@@ -30,12 +34,14 @@ export function FreelancerDashboardHeader({
   ).length;
 
   const nextStep = !project.analysis
-    ? 'Analyse the client request to extract confirmed scope and missing decisions.'
-    : pendingRepliesCount > 0
-      ? 'Review the incoming client reply and accept or reject proposed updates.'
-      : !project.publishedToClient
-        ? 'Review the Brief and Questions tabs, then publish to the Client Portal.'
-        : 'Open the Send-ready pack when all P1 blockers are settled.';
+    ? '1. Paste the client request and click Analyse request.'
+    : isAnalysisStale
+      ? 'Request changed — click Analyse request again before publishing.'
+      : pendingRepliesCount > 0
+        ? '2. Review the incoming client reply and accept or reject proposed updates.'
+        : !project.publishedToClient
+          ? '2. Review extracted items, edit the brief, then click Publish to Client Portal.'
+          : '3. Copy the Send-ready pack or questions to send to your client.';
 
   return (
     <section className="dashboard-top no-print" aria-label="Project summary header">
@@ -80,7 +86,7 @@ export function FreelancerDashboardHeader({
           <button
             type="button"
             className="btn btn-primary btn-sm"
-            disabled={!project.analysis || !project.brief}
+            disabled={!project.analysis || !project.brief || isAnalysisStale}
             onClick={onPublishToClient}
           >
             {project.publishedToClient
@@ -104,6 +110,16 @@ export function FreelancerDashboardHeader({
           >
             Reset demo
           </button>
+
+          {onDeleteMyData && (
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={onDeleteMyData}
+            >
+              Delete my data
+            </button>
+          )}
         </div>
       </div>
 

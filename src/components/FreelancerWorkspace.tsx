@@ -2,7 +2,7 @@ import type { BriefReviewReport } from '../demo/reviewEngine';
 import type { DemoProject, TicketKind, TicketStatus } from '../demo/types';
 import type { GeneratedBrief } from '../engine/brief';
 import type { ReplyProposal } from '../engine/reply';
-import type { Question } from '../engine/types';
+import type { Item, Question } from '../engine/types';
 import { AnalysisPane } from './AnalysisPane';
 import { ClientFeedbackPanel } from './ClientFeedbackPanel';
 import { FreelancerDashboardHeader } from './FreelancerDashboardHeader';
@@ -29,14 +29,17 @@ interface FreelancerWorkspaceProps {
   reviewReport: BriefReviewReport | null;
   showSendPack: boolean;
   justAnalyzed: boolean;
+  isAnalysisStale?: boolean;
   onOpenSendPack: () => void;
   onSelectScenario: (scenarioId: string) => void;
   onPublishToClient: () => void;
   onResetDemo: () => void;
+  onDeleteMyData?: () => void;
   onDraftChange: (text: string) => void;
   onAnalyze: () => void;
   onTryExample: () => void;
   onClear: () => void;
+  onChangeItems?: (items: Item[]) => void;
   onChangeBrief: (brief: GeneratedBrief) => void;
   onChangeQuestions: (questions: Question[]) => void;
   onAnnounce: (msg: string) => void;
@@ -80,14 +83,17 @@ export function FreelancerWorkspace({
   reviewReport,
   showSendPack,
   justAnalyzed,
+  isAnalysisStale = false,
   onOpenSendPack,
   onSelectScenario,
   onPublishToClient,
   onResetDemo,
+  onDeleteMyData,
   onDraftChange,
   onAnalyze,
   onTryExample,
   onClear,
+  onChangeItems,
   onChangeBrief,
   onChangeQuestions,
   onAnnounce,
@@ -107,10 +113,12 @@ export function FreelancerWorkspace({
     <div className="freelancer-page">
       <FreelancerDashboardHeader
         project={project}
+        isAnalysisStale={isAnalysisStale}
         onSelectScenario={onSelectScenario}
         onPublishToClient={onPublishToClient}
         onOpenSendPack={onOpenSendPack}
         onResetDemo={onResetDemo}
+        onDeleteMyData={onDeleteMyData}
       />
       <main
         id="main-content"
@@ -143,15 +151,40 @@ export function FreelancerWorkspace({
             aiNotice={aiNotice}
             selectedItemId={selectedItemId}
             onSelectItem={(id) => setSelectedItemId(id)}
+            onChangeItems={onChangeItems}
             onChangeBrief={onChangeBrief}
             onChangeQuestions={onChangeQuestions}
             onAnnounce={onAnnounce}
             onPublishToClient={onPublishToClient}
             publishedToClient={project.publishedToClient}
+            isAnalysisStale={isAnalysisStale}
           />
           {project.analysis && (
-            <>
-              <div className="no-print">
+            <div className="no-print">
+              <ReplyLoopPanel
+                replyText={replyText}
+                onReplyTextChange={(val) => {
+                  setReplyText(val);
+                  setHasSearchedReplies(false);
+                }}
+                incomingReplies={project.replies}
+                onLoadIncomingReply={onLoadIncomingReply}
+                proposals={proposals}
+                hasSearched={hasSearchedReplies}
+                versionHistory={project.versionHistory}
+                onFindProposals={onFindProposals}
+                onAcceptProposal={onAcceptProposal}
+                onRejectProposal={onRejectProposal}
+              />
+            </div>
+          )}
+          <details className="demo-tools-disclosure no-print">
+            <summary className="demo-tools-summary">
+              <span>More tools — Quality review, feedback check, and tickets</span>
+              <span className="status-badge status-pill--neutral">Optional</span>
+            </summary>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)', marginTop: 'var(--space-3)' }}>
+              {project.analysis && (
                 <QualityReviewPanel
                   report={reviewReport}
                   onRunReview={onRunQualityReview}
@@ -160,47 +193,26 @@ export function FreelancerWorkspace({
                     onAnnounce('Jumped to related item.');
                   }}
                 />
-              </div>
-              <div className="no-print">
-                <ReplyLoopPanel
-                  replyText={replyText}
-                  onReplyTextChange={(val) => {
-                    setReplyText(val);
-                    setHasSearchedReplies(false);
-                  }}
-                  incomingReplies={project.replies}
-                  onLoadIncomingReply={onLoadIncomingReply}
-                  proposals={proposals}
-                  hasSearched={hasSearchedReplies}
-                  versionHistory={project.versionHistory}
-                  onFindProposals={onFindProposals}
-                  onAcceptProposal={onAcceptProposal}
-                  onRejectProposal={onRejectProposal}
-                />
-              </div>
-            </>
-          )}
-          <div className="no-print">
-            <ClientFeedbackPanel
-              originalRequest={project.originalRequest}
-              feedback={project.feedback}
-              savedPointers={project.savedPointers}
-              onUseFeedbackAsReply={
-                project.analysis ? onUseFeedbackAsReply : undefined
-              }
-              onTestLiveFeedback={onTestLiveFeedback}
-              onRemovePointer={onRemovePointer}
-              onClearPointers={onClearPointers}
-            />
-          </div>
-          <div className="no-print">
-            <TicketTrackerPanel
-              role="freelancer"
-              tickets={project.tickets ?? []}
-              onCreateTicket={onCreateTicket}
-              onUpdateTicketStatus={onUpdateTicketStatus}
-            />
-          </div>
+              )}
+              <ClientFeedbackPanel
+                originalRequest={project.originalRequest}
+                feedback={project.feedback}
+                savedPointers={project.savedPointers}
+                onUseFeedbackAsReply={
+                  project.analysis ? onUseFeedbackAsReply : undefined
+                }
+                onTestLiveFeedback={onTestLiveFeedback}
+                onRemovePointer={onRemovePointer}
+                onClearPointers={onClearPointers}
+              />
+              <TicketTrackerPanel
+                role="freelancer"
+                tickets={project.tickets ?? []}
+                onCreateTicket={onCreateTicket}
+                onUpdateTicketStatus={onUpdateTicketStatus}
+              />
+            </div>
+          </details>
         </div>
       </main>
     </div>

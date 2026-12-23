@@ -47,7 +47,12 @@ export function ClientPortal({
 
   const status = deriveProjectStatus(project);
   const latestActivity = project.activityLog[0];
-  const brief = project.brief;
+  const snapshot = project.publishedSnapshot;
+  const brief = snapshot?.brief ?? project.brief;
+  const publishedQuestions = (snapshot?.questions ?? project.questions).filter(
+    (q) => !q.resolved
+  );
+  const publishedOriginal = snapshot?.originalRequest ?? project.originalRequest;
 
   const presetTextMap: Record<Exclude<SimulatorPresetKey, 'custom'>, string> = {
     complete: scenario.replies.complete,
@@ -157,7 +162,7 @@ export function ClientPortal({
             <h2 id="client-original-heading" className="panel-title">
               Your original project request
             </h2>
-            <div className="client-original-box">{project.originalRequest}</div>
+            <div className="client-original-box">{publishedOriginal}</div>
           </section>
 
           <section className="panel" aria-labelledby="client-brief-heading">
@@ -208,11 +213,11 @@ export function ClientPortal({
                   })}
                 <div className="client-brief-block client-brief-block--outstanding">
                   <h3>Outstanding decisions</h3>
-                  {project.questions.length === 0 ? (
+                  {publishedQuestions.length === 0 ? (
                     <p>No outstanding decisions remaining.</p>
                   ) : (
                     <p>
-                      {project.questions.length} item(s) are currently{' '}
+                      {publishedQuestions.length} item(s) are currently{' '}
                       <strong>Awaiting clarification</strong> /{' '}
                       <code>To be confirmed</code>.
                     </p>
@@ -234,18 +239,34 @@ export function ClientPortal({
               <div className="empty-state" style={{ marginTop: '0.75rem' }}>
                 No questions published yet.
               </div>
-            ) : project.questions.length === 0 ? (
+            ) : publishedQuestions.length === 0 ? (
               <div className="empty-state" style={{ marginTop: '0.75rem' }}>
                 All project questions have been clarified.
               </div>
             ) : (
-              <ol className="client-question-list">
-                {project.questions.slice(0, 8).map((q, idx) => (
-                  <li key={q.id} className="client-question-item">
-                    <span className="question-number">Q{idx + 1}.</span> {q.text}
-                  </li>
-                ))}
-              </ol>
+              <>
+                <ol className="client-question-list">
+                  {publishedQuestions.slice(0, 5).map((q, idx) => (
+                    <li key={q.id} className="client-question-item">
+                      <span className="question-number">Q{idx + 1}.</span> {q.text}
+                    </li>
+                  ))}
+                </ol>
+                {publishedQuestions.length > 5 && (
+                  <details className="demo-tools-disclosure" style={{ marginTop: '0.5rem' }}>
+                    <summary className="demo-tools-summary">
+                      <span>Show {publishedQuestions.length - 5} more questions</span>
+                    </summary>
+                    <ol className="client-question-list" start={6}>
+                      {publishedQuestions.slice(5).map((q, idx) => (
+                        <li key={q.id} className="client-question-item">
+                          <span className="question-number">Q{idx + 6}.</span> {q.text}
+                        </li>
+                      ))}
+                    </ol>
+                  </details>
+                )}
+              </>
             )}
 
             <form onSubmit={handleReplySubmit} className="client-reply-form">

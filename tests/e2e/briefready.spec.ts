@@ -113,7 +113,8 @@ test('complete Briefli demo workflow: landing, role switch, client simulator, QA
   await page.getByRole('button', { name: 'Accept' }).first().click();
   await expect(page.getByText(/Version history/i)).toBeVisible();
 
-  // 19-20. Run automated QA and inspect a remaining blocker
+  // 19-20. Expand More tools, run automated QA and inspect a remaining blocker
+  await page.getByText('More tools — Quality review, feedback check, and tickets').click();
   await page.getByRole('button', { name: 'Run review' }).click();
   await expect(page.getByText(/QA Checks Passed:/i)).toBeVisible();
   await page.getByRole('button', { name: 'Expand finding' }).first().click();
@@ -127,6 +128,7 @@ test('complete Briefli demo workflow: landing, role switch, client simulator, QA
 
   // 23-24. Return to Freelancer and confirm feedback appears
   await page.getByRole('button', { name: 'Open Freelancer view' }).click();
+  await page.getByText('More tools — Quality review, feedback check, and tickets').click();
   await expect(page.getByText('Client feedback (1)')).toBeVisible();
 
   // 25-26. Open send-ready project pack and test copy functionality
@@ -209,6 +211,7 @@ test('judge live feedback pointer tester marks and stores verbatim pointers', as
   page,
 }) => {
   await page.goto('/demo/freelancer');
+  await page.getByText('More tools — Quality review, feedback check, and tickets').click();
 
   const liveInput = page.getByLabel(/Test live feedback or prompt/i);
   await liveInput.fill(
@@ -236,6 +239,7 @@ test('ticket system tracks client complaints/reviews across Client Portal and Fr
   await expect(page.getByText('Launch milestone still unconfirmed', { exact: true })).toBeVisible();
 
   await page.getByRole('button', { name: 'Open Freelancer view' }).click();
+  await page.getByText('More tools — Quality review, feedback check, and tickets').click();
   await expect(page.getByText('BRL-101', { exact: true })).toBeVisible();
 
   await page

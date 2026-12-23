@@ -20,11 +20,13 @@ interface AnalysisPaneProps {
   aiNotice?: string | null;
   selectedItemId: string | null;
   onSelectItem: (itemId: string) => void;
+  onChangeItems?: (items: Item[]) => void;
   onChangeBrief: (updated: GeneratedBrief) => void;
   onChangeQuestions: (updated: Question[]) => void;
   onAnnounce: (message: string) => void;
   onPublishToClient?: () => void;
   publishedToClient?: boolean;
+  isAnalysisStale?: boolean;
 }
 
 const STATUS_GROUPS: Array<{ status: Status; heading: string }> = [
@@ -43,15 +45,64 @@ export function AnalysisPane({
   aiNotice = null,
   selectedItemId,
   onSelectItem,
+  onChangeItems,
   onChangeBrief,
   onChangeQuestions,
   onAnnounce,
   onPublishToClient,
   publishedToClient = false,
+  isAnalysisStale = false,
 }: AnalysisPaneProps) {
   const [activeTab, setActiveTab] = useState<TabId>('review');
   const [reviewFilter, setReviewFilter] = useState<ReviewFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [newItemTitle, setNewItemTitle] = useState('');
+  const [newItemStatus, setNewItemStatus] = useState<Status>('confirmed');
+  const [editingItemId, setEditingItemId] = useState<string | null>(null);
+  const [editingItemTitle, setEditingItemTitle] = useState('');
+
+  const handleRelabelItem = (itemId: string, nextStatus: Status) => {
+    if (!analysis || !onChangeItems) return;
+    onChangeItems(
+      analysis.items.map((item) =>
+        item.id === itemId ? { ...item, status: nextStatus, source: 'user' } : item
+      )
+    );
+  };
+
+  const handleDeleteItem = (itemId: string) => {
+    if (!analysis || !onChangeItems) return;
+    onChangeItems(analysis.items.filter((item) => item.id !== itemId));
+  };
+
+  const handleSaveItemTitle = (itemId: string) => {
+    if (!analysis || !onChangeItems || !editingItemTitle.trim()) return;
+    onChangeItems(
+      analysis.items.map((item) =>
+        item.id === itemId
+          ? { ...item, title: editingItemTitle.trim(), source: 'user' }
+          : item
+      )
+    );
+    setEditingItemId(null);
+    setEditingItemTitle('');
+  };
+
+  const handleAddItem = () => {
+    if (!analysis || !onChangeItems || !newItemTitle.trim()) return;
+    const newItem: Item = {
+      id: `user-item-${Date.now()}`,
+      category: 'decision',
+      status: newItemStatus,
+      title: newItemTitle.trim(),
+      detail: newItemTitle.trim(),
+      evidence: null,
+      priority: 2,
+      source: 'user',
+    };
+    onChangeItems([...analysis.items, newItem]);
+    setNewItemTitle('');
+  };
 
   const tabItems: Array<TabItem<TabId>> = [
     { id: 'review', label: 'Review', controls: 'panel-review' },
@@ -66,46 +117,123 @@ export function AnalysisPane({
   const renderItemCard = (item: Item) => {
     const hasQuote = item.evidence !== null;
     const isSelected = item.id === selectedItemId;
+    const isEditingTitle = editingItemId === item.id;
     return (
       <li key={item.id}>
-        {hasQuote ? (
-          <button
-            type="button"
-            className={`item-card item-card--clickable item-card-btn${
-              isSelected ? ' item-card--selected' : ''
-            }`}
-            onClick={() => onSelectItem(item.id)}
-          >
-            <div className="item-card-top">
-              <span className="item-title">{item.title}</span>
-              <div className="header-actions">
-                {item.source === 'ai' && (
-                  <span className="status-badge ai-badge">AI-suggested</span>
-                )}
-                {item.priority ? (
-                  <span className="status-badge">P{item.priority}</span>
-                ) : null}
+        <div
+          className={`item-card${hasQuote ? ' item-card--clickable' : ''}${
+            isSelected ? ' item-card--selected' : ''
+          }`}
+        >
+          {hasQuote ? (
+            <button
+              type="button"
+              className="item-card-btn"
+              style={{ width: '100%', textAlign: 'left', background: 'none', border: 0, padding: 0 }}
+              onClick={() => onSelectItem(item.id)}
+            >
+              <div className="item-card-top">
+                <span className="item-title">{item.title}</span>
+                <div className="header-actions">
+                  {item.source === 'ai' && (
+                    <span className="status-badge ai-badge">AI-suggested</span>
+                  )}
+                  {item.source === 'user' && (
+                    <span className="status-badge status-unclear">Edited by you</span>
+                  )}
+                  {item.priority ? (
+                    <span className="status-badge">P{item.priority}</span>
+                  ) : null}
+                </div>
+              </div>
+              <div className="item-quote">“{item.evidence!.text}”</div>
+              {item.reason ? <p className="item-reason">{item.reason}</p> : null}
+            </button>
+          ) : (
+            <div>
+              <div className="item-card-top">
+                <span className="item-title">{item.title}</span>
+                <div className="header-actions">
+                  {item.source === 'ai' && (
+                    <span className="status-badge ai-badge">AI-suggested</span>
+                  )}
+                  {item.source === 'user' && (
+                    <span className="status-badge status-unclear">Edited by you</span>
+                  )}
+                  {item.priority ? (
+                    <span className="status-badge">P{item.priority}</span>
+                  ) : null}
+                </div>
+              </div>
+              <div className="item-quote">
+                {item.status === 'missing' ? 'To be confirmed' : item.detail}
               </div>
             </div>
-            <div className="item-quote">“{item.evidence!.text}”</div>
-            {item.reason ? <p className="item-reason">{item.reason}</p> : null}
-          </button>
-        ) : (
-          <div className="item-card">
-            <div className="item-card-top">
-              <span className="item-title">{item.title}</span>
-              <div className="header-actions">
-                {item.source === 'ai' && (
-                  <span className="status-badge ai-badge">AI-suggested</span>
-                )}
-                {item.priority ? (
-                  <span className="status-badge">P{item.priority}</span>
-                ) : null}
-              </div>
+          )}
+          {onChangeItems && (
+            <div className="header-actions" style={{ marginTop: '0.5rem', flexWrap: 'wrap' }}>
+              {isEditingTitle ? (
+                <>
+                  <input
+                    type="text"
+                    className="checklist-input"
+                    value={editingItemTitle}
+                    onChange={(e) => setEditingItemTitle(e.target.value)}
+                    aria-label="Edit item title"
+                  />
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    onClick={() => handleSaveItemTitle(item.id)}
+                  >
+                    Save
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => setEditingItemId(null)}
+                  >
+                    Cancel
+                  </button>
+                </>
+              ) : (
+                <>
+                  <select
+                    id={`relabel-${item.id}`}
+                    className="scenario-select"
+                    aria-label={`Status for ${item.title}`}
+                    value={item.status}
+                    onChange={(e) =>
+                      handleRelabelItem(item.id, e.target.value as Status)
+                    }
+                  >
+                    <option value="confirmed">Confirmed</option>
+                    <option value="unclear">Unclear</option>
+                    <option value="missing">Missing</option>
+                    <option value="excluded">Excluded</option>
+                  </select>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => {
+                      setEditingItemId(item.id);
+                      setEditingItemTitle(item.title);
+                    }}
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => handleDeleteItem(item.id)}
+                  >
+                    Delete
+                  </button>
+                </>
+              )}
             </div>
-            <div className="item-quote">To be confirmed</div>
-          </div>
-        )}
+          )}
+        </div>
       </li>
     );
   };
@@ -230,6 +358,37 @@ export function AnalysisPane({
             </div>
           );
         })}
+        {onChangeItems && (
+          <div className="header-actions" style={{ marginTop: '1rem', flexWrap: 'wrap' }}>
+            <input
+              type="text"
+              className="checklist-input"
+              value={newItemTitle}
+              onChange={(e) => setNewItemTitle(e.target.value)}
+              placeholder="Add custom requirement or note..."
+              aria-label="New requirement title"
+            />
+            <select
+              className="scenario-select"
+              value={newItemStatus}
+              onChange={(e) => setNewItemStatus(e.target.value as Status)}
+              aria-label="New requirement status"
+            >
+              <option value="confirmed">Confirmed</option>
+              <option value="unclear">Unclear</option>
+              <option value="missing">Missing</option>
+              <option value="excluded">Excluded</option>
+            </select>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              disabled={!newItemTitle.trim()}
+              onClick={handleAddItem}
+            >
+              Add item
+            </button>
+          </div>
+        )}
       </div>
     );
   };
@@ -275,6 +434,12 @@ export function AnalysisPane({
             {isLoading && (
               <div className="ai-notice-banner" role="status">
                 Running optional AI assist (local rules result already shown below)...
+              </div>
+            )}
+            {isAnalysisStale && (
+              <div className="alert-banner" role="alert">
+                Request text changed since the last analysis. Re-analyse before publishing
+                to the Client Portal.
               </div>
             )}
             {aiNotice && (

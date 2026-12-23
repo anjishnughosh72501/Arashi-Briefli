@@ -248,12 +248,54 @@ export function useDemoWorkspace() {
     notify('Demo reset to initial scenario state.');
   };
 
+  const isAnalysisStale = Boolean(
+    project.analysis &&
+      project.originalRequest.trim() !== project.analysis.original.trim()
+  );
+
   const handlePublishToClient = () => {
     if (!project.analysis || !project.brief) return;
+    if (isAnalysisStale) {
+      notify('Request text changed since last analysis. Please re-analyse before publishing.');
+      return;
+    }
     const msg = formatClientQuestionsMessage(project.questions);
     const published = publishBrief(project, msg);
     setDemoState((prev) => ({ ...prev, project: published }));
     notify('Brief and clarification questions published to Client Portal.');
+  };
+
+  const handleChangeAnalysisItems = (nextItems: NonNullable<typeof project.analysis>['items']) => {
+    if (!project.analysis) return;
+    const nextAnalysis = { ...project.analysis, items: nextItems };
+    const nextBrief = mergeBriefPreservingEdits(
+      generateBrief(nextAnalysis),
+      project.brief
+    );
+    const updated = updateProject(project, {
+      analysis: nextAnalysis,
+      brief: nextBrief,
+    });
+    setDemoState((prev) => ({ ...prev, project: updated }));
+    notify('Updated analysis item.');
+  };
+
+  const handleDeleteMyData = () => {
+    try {
+      window.localStorage.removeItem('briefli_theme_v1');
+    } catch {
+      // ignore storage errors
+    }
+    const nextState = resetDemo(project.scenarioId);
+    setDemoState(nextState);
+    setIsEditing(true);
+    setSelectedItemId(null);
+    setReplyText('');
+    setProposals([]);
+    setHasSearchedReplies(false);
+    setReviewReport(null);
+    setAiNotice(null);
+    notify('All local project data and preferences deleted.');
   };
 
   const handleChangeBrief = (updatedBrief: GeneratedBrief) => {
@@ -433,6 +475,7 @@ export function useDemoWorkspace() {
     statusBanner,
     setStatusBanner,
     justAnalyzed,
+    isAnalysisStale,
     notify,
     handleDraftChange,
     handleAnalyze,
@@ -440,7 +483,9 @@ export function useDemoWorkspace() {
     handleClear,
     handleSelectScenario,
     handleResetDemo,
+    handleDeleteMyData,
     handlePublishToClient,
+    handleChangeAnalysisItems,
     handleChangeBrief,
     handleChangeQuestions,
     handleFindProposals,

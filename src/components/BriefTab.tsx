@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import {
   renderBriefMarkdown,
   renderBriefPlainText,
@@ -15,6 +15,7 @@ interface BriefTabProps {
 }
 
 export function BriefTab({ brief, onChangeBrief, onAnnounce }: BriefTabProps) {
+  const [newChecklistLabel, setNewChecklistLabel] = useState('');
   const initialSectionsRef = useRef<Record<string, string>>(
     Object.fromEntries(brief.sections.map((s) => [s.id, s.content]))
   );
@@ -56,6 +57,34 @@ export function BriefTab({ brief, onChangeBrief, onAnnounce }: BriefTabProps) {
         c.id === entryId ? { ...c, label: newLabel, editedByUser: true } : c
       ),
     });
+  };
+
+  const handleAddChecklistItem = () => {
+    const trimmed = newChecklistLabel.trim();
+    if (!trimmed) return;
+    onChangeBrief({
+      ...brief,
+      checklist: [
+        ...brief.checklist,
+        {
+          id: `chk-user-${Date.now()}`,
+          label: trimmed,
+          checked: false,
+          isConfirmed: true,
+          editedByUser: true,
+        },
+      ],
+    });
+    setNewChecklistLabel('');
+    onAnnounce('Checklist item added.');
+  };
+
+  const handleDeleteChecklistItem = (entryId: string) => {
+    onChangeBrief({
+      ...brief,
+      checklist: brief.checklist.filter((c) => c.id !== entryId),
+    });
+    onAnnounce('Checklist item removed.');
   };
 
   const checklistText = (entries: ChecklistEntry[]) =>
@@ -170,10 +199,36 @@ export function BriefTab({ brief, onChangeBrief, onAnnounce }: BriefTabProps) {
                   onChange={(e) => handleChecklistLabelChange(entry.id, e.target.value)}
                   aria-label="Edit checklist item text"
                 />
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => handleDeleteChecklistItem(entry.id)}
+                  aria-label={`Delete checklist item: ${entry.label}`}
+                >
+                  Delete
+                </button>
               </li>
             ))}
           </ul>
         )}
+        <div className="header-actions" style={{ marginTop: '0.75rem' }}>
+          <input
+            type="text"
+            className="checklist-input"
+            value={newChecklistLabel}
+            onChange={(e) => setNewChecklistLabel(e.target.value)}
+            placeholder="Add deliverable checklist item..."
+            aria-label="New checklist item"
+          />
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            disabled={!newChecklistLabel.trim()}
+            onClick={handleAddChecklistItem}
+          >
+            Add item
+          </button>
+        </div>
       </div>
 
       <p className="brief-footer-line">{brief.footer}</p>

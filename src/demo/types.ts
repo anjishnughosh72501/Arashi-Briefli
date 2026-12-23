@@ -51,6 +51,13 @@ export interface DemoActivityEntry {
   createdAt: string;
 }
 
+export interface PublishedSnapshot {
+  brief: GeneratedBrief;
+  questions: Question[];
+  originalRequest: string;
+  publishedAt: string;
+}
+
 export interface DemoProject {
   id: string;
   scenarioId: string;
@@ -62,6 +69,7 @@ export interface DemoProject {
   brief: GeneratedBrief | null;
   questions: Question[];
   publishedToClient: boolean;
+  publishedSnapshot?: PublishedSnapshot | null;
   publishedQuestionsMessage?: string;
   replies: DemoReply[];
   feedback: DemoFeedback[];

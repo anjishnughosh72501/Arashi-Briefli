@@ -3,7 +3,7 @@ import { formatClientQuestionsMessage } from '../demo/questionFormat';
 import type { Question } from '../engine/types';
 import { CopyButton } from './CopyButton';
 
-const DEFAULT_VISIBLE_COUNT = 12;
+const DEFAULT_VISIBLE_COUNT = 5;
 
 const PRIORITY_GROUPS: Array<{ priority: 1 | 2 | 3; heading: string }> = [
   { priority: 1, heading: 'P1 — Blocking decisions' },
@@ -28,6 +28,7 @@ export function QuestionsTab({
 }: QuestionsTabProps) {
   const [showAll, setShowAll] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
+  const [newQuestionText, setNewQuestionText] = useState('');
 
   const openQuestions = questions.filter((q) => !q.resolved);
   const resolvedCount = questions.length - openQuestions.length;
@@ -44,6 +45,27 @@ export function QuestionsTab({
     onChangeQuestions(
       questions.map((q) => (q.id === id ? { ...q, resolved: !q.resolved } : q))
     );
+  };
+
+  const handleAddQuestion = () => {
+    const trimmed = newQuestionText.trim();
+    if (!trimmed) return;
+    onChangeQuestions([
+      ...questions,
+      {
+        id: `q-user-${Date.now()}`,
+        itemId: `user-item-${Date.now()}`,
+        priority: 2,
+        text: trimmed,
+      },
+    ]);
+    setNewQuestionText('');
+    onAnnounce('Question added.');
+  };
+
+  const handleDeleteQuestion = (id: string) => {
+    onChangeQuestions(questions.filter((q) => q.id !== id));
+    onAnnounce('Question deleted.');
   };
 
   if (questions.length === 0) {
@@ -152,6 +174,14 @@ export function QuestionsTab({
                           className="btn btn-sm"
                           onCopied={onAnnounce}
                         />
+                        <button
+                          type="button"
+                          className="btn btn-secondary btn-sm"
+                          onClick={() => handleDeleteQuestion(q.id)}
+                          aria-label={`Delete question ${overallIdx + 1}`}
+                        >
+                          Delete
+                        </button>
                       </div>
                     </div>
                     <label htmlFor={`q-input-${q.id}`} className="sr-only">
@@ -185,6 +215,25 @@ export function QuestionsTab({
           </button>
         </div>
       )}
+
+      <div className="header-actions" style={{ marginTop: '1rem' }}>
+        <input
+          type="text"
+          className="checklist-input"
+          value={newQuestionText}
+          onChange={(e) => setNewQuestionText(e.target.value)}
+          placeholder="Add a clarification question for the client..."
+          aria-label="New clarification question"
+        />
+        <button
+          type="button"
+          className="btn btn-secondary btn-sm"
+          disabled={!newQuestionText.trim()}
+          onClick={handleAddQuestion}
+        >
+          Add question
+        </button>
+      </div>
     </div>
   );
 }

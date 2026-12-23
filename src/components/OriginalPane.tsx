@@ -198,7 +198,9 @@ export function OriginalPane({
                       ? 'Confirmed'
                       : selectedItem.status === 'unclear'
                         ? 'Unclear'
-                        : 'Missing'}
+                        : selectedItem.status === 'excluded'
+                          ? 'Excluded'
+                          : 'Missing'}
                   </span>
                   {selectedItem.priority && (
                     <span className={`status-badge priority-badge--p${selectedItem.priority}`}>
@@ -224,15 +226,16 @@ export function OriginalPane({
               </div>
               {selectedItem.evidence && (
                 <div className="item-quote" style={{ marginTop: 'var(--space-1)' }}>
-                  Exact quote ({selectedItem.evidence.start}–{selectedItem.evidence.end}):
-                  “{selectedItem.evidence.text}”
+                  Exact quote: “{selectedItem.evidence.text}”
                 </div>
               )}
               <p className="item-reason" style={{ marginTop: 'var(--space-1)' }}>
                 {selectedItem.reason ??
                   (selectedItem.status === 'confirmed'
-                    ? 'Matched deterministically against explicit client wording.'
-                    : 'Flagged as ambiguous or incomplete; confirm before quoting.')}
+                    ? 'Matched against explicit client wording.'
+                    : selectedItem.status === 'excluded'
+                      ? 'Explicitly excluded or mentioned as background.'
+                      : 'Flagged as ambiguous or incomplete; confirm before quoting.')}
               </p>
               {selectedQuestion && (
                 <p className="evidence-inspector-question">
@@ -276,9 +279,10 @@ export function OriginalPane({
             </label>
             {aiAssistEnabled && (
               <p className="ai-privacy-notice">
-                When enabled, your request text is sent to the configured AI provider via{' '}
-                <code>/api/analyse</code>. All suggestions are still checked by the quote
-                verifier.
+                <strong>AI consent notice:</strong> When enabled, your request text is sent
+                to Google Gemini (or Anthropic fallback, if configured) to suggest extra
+                items. Do not include sensitive personal data. All suggestions are still
+                checked against the client’s exact words.
               </p>
             )}
           </div>

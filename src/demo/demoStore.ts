@@ -253,6 +253,14 @@ export function publishBrief(
   return updateProject(withActivity, {
     publishedToClient: true,
     publishedQuestionsMessage: questionsMessage ?? project.publishedQuestionsMessage,
+    publishedSnapshot: project.brief
+      ? {
+          brief: structuredClone(project.brief),
+          questions: structuredClone(project.questions),
+          originalRequest: project.originalRequest,
+          publishedAt: new Date().toISOString(),
+        }
+      : project.publishedSnapshot ?? null,
   });
 }
 
