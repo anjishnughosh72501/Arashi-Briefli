@@ -117,6 +117,73 @@ console.log(
 console.log(`  evidence_invariant_violations: ${invariantViolations}`);
 console.log(`  unsupported_confirmed_items:   ${unsupportedConfirmed}`);
 
-if (invariantViolations > 0 || unsupportedConfirmed > 0) {
+// Adversarial suite evaluation
+interface AdversarialFixture {
+  id: string;
+  text: string;
+  forbiddenConfirmed: string[];
+  expectedConfirmedQuotes: string[];
+}
+
+const advPath = resolve(process.cwd(), 'tests/fixtures/adversarial.json');
+const advFixtures = JSON.parse(readFileSync(advPath, 'utf-8')) as AdversarialFixture[];
+let advFalseConfirmed = 0;
+let advTp = 0;
+let advFn = 0;
+let advFp = 0;
+
+for (const fx of advFixtures) {
+  const analysis = analyzeRequest(fx.text, '2026-12-17T00:00:00.000Z');
+  for (const item of analysis.items) {
+    if (item.status === 'missing') {
+      if (item.evidence !== null) invariantViolations++;
+    } else if (
+      !item.evidence ||
+      fx.text.slice(item.evidence.start, item.evidence.end) !== item.evidence.text
+    ) {
+      invariantViolations++;
+      if (item.status === 'confirmed') unsupportedConfirmed++;
+    }
+  }
+
+  const confirmedItems = analysis.items.filter((i) => i.status === 'confirmed');
+  const confirmedTexts = confirmedItems.map((i) =>
+    `${i.title} ${i.evidence?.text ?? i.detail}`.toLowerCase()
+  );
+
+  for (const forbidden of fx.forbiddenConfirmed) {
+    const fLower = forbidden.toLowerCase();
+    if (confirmedTexts.some((c) => c.includes(fLower))) {
+      advFalseConfirmed++;
+      console.error(`[FAIL] False Confirmed in ${fx.id}: "${forbidden}" in "${fx.text}"`);
+    }
+  }
+
+  const actualQuotes = confirmedItems
+    .filter((i) => i.evidence)
+    .map((i) => i.evidence!.text.toLowerCase());
+  const expectedQuotes = fx.expectedConfirmedQuotes.map((q) => q.toLowerCase());
+
+  for (const exp of expectedQuotes) {
+    if (actualQuotes.some((a) => a === exp || a.includes(exp) || exp.includes(a))) {
+      advTp++;
+    } else {
+      advFn++;
+    }
+  }
+  for (const act of actualQuotes) {
+    if (!expectedQuotes.some((e) => act === e || act.includes(e) || e.includes(act))) {
+      advFp++;
+    }
+  }
+}
+
+console.log(`\nEvaluated ${advFixtures.length} adversarial fixtures:`);
+console.log(
+  `  confirmed:  recall=${pct(advTp, advTp + advFn)}, precision=${pct(advTp, advTp + advFp)}`
+);
+console.log(`  false_confirmed_on_adversarial: ${advFalseConfirmed}`);
+
+if (invariantViolations > 0 || unsupportedConfirmed > 0 || advFalseConfirmed > 0) {
   process.exit(1);
 }
