@@ -109,6 +109,7 @@ function isOriginAllowed(req: ApiRequest): boolean {
     .map((o) => normalizeOrigin(o))
     .filter((v): v is string => Boolean(v));
   const defaults = [
+    'https://arashi-briefli.vercel.app',
     'http://localhost:5173',
     'http://localhost:4173',
     'http://localhost:3000',

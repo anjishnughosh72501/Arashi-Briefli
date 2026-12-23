@@ -1,15 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
-  <rect width="1200" height="630" fill="#EEF1F6"/>
-  <circle cx="940" cy="240" r="240" fill="#3546C4" fill-opacity="0.12"/>
-  <circle cx="1040" cy="390" r="180" fill="#FFE66D" fill-opacity="0.35"/>
-  <rect x="88" y="96" width="64" height="64" rx="14" fill="#FFFFFF" stroke="#151A2D" stroke-opacity="0.12"/>
-  <path fill="#151A2D" d="M104 112H132V120H112V140H104Z"/>
-  <path fill="#151A2D" d="M136 144H116V136H128V124H136Z"/>
-  <rect x="114" y="122" width="12" height="12" rx="2" fill="#FFE66D"/>
-  <text x="172" y="138" fill="#151A2D" font-family="system-ui, sans-serif" font-size="32" font-weight="600">Briefli</text>
-  <text x="88" y="268" fill="#151A2D" font-family="system-ui, sans-serif" font-size="60" font-weight="700">Turn vague requests into</text>
-  <text x="88" y="342" fill="#3546C4" font-family="system-ui, sans-serif" font-size="60" font-weight="700">clear agreements</text>
-  <text x="88" y="416" fill="#4A5270" font-family="system-ui, sans-serif" font-size="26">Evidence-backed project briefs and prioritised questions before you quote.</text>
-  <rect x="88" y="472" width="290" height="52" rx="26" fill="#FFE66D"/>
-  <text x="114" y="505" fill="#151A2D" font-family="system-ui, sans-serif" font-size="20" font-weight="600">100% local · Zero API key</text>
+  <rect width="1200" height="630" fill="#F5EEE6"/>
+  <circle cx="960" cy="210" r="240" fill="#662046" fill-opacity="0.08"/>
+  <circle cx="1050" cy="410" r="180" fill="#815D4E" fill-opacity="0.08"/>
+  <rect x="88" y="92" width="64" height="64" rx="14" fill="#FFFCF9" stroke="#D9C9BD" stroke-width="2"/>
+  <path fill="#662046" d="M104 108H132V116H112V136H104Z"/>
+  <path fill="#662046" d="M136 140H116V132H128V120H136Z"/>
+  <rect x="114" y="118" width="12" height="12" rx="2" fill="#F4DC9A"/>
+  <text x="172" y="135" fill="#382B30" font-family="system-ui, -apple-system, sans-serif" font-size="34" font-weight="700">Briefli</text>
+  <text x="88" y="264" fill="#382B30" font-family="system-ui, -apple-system, sans-serif" font-size="64" font-weight="700">Clear scope.</text>
+  <text x="88" y="340" fill="#662046" font-family="system-ui, -apple-system, sans-serif" font-size="64" font-weight="700">Better projects.</text>
+  <text x="88" y="416" fill="#6D5B61" font-family="system-ui, -apple-system, sans-serif" font-size="26">Turn scattered client messages into clear, structured project agreements before committing to work.</text>
+  <rect x="88" y="476" width="248" height="52" rx="26" fill="#662046"/>
+  <text x="128" y="509" fill="#FFFCF9" font-family="system-ui, -apple-system, sans-serif" font-size="20" font-weight="600">Try Briefli Free</text>
 </svg>

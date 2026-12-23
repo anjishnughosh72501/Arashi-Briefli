@@ -1,6 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><title>Briefli</title><rect width="256" height="256" rx="57.6" fill="#ffffff"/><g transform="translate(22.14 22.14) scale(0.827)">
-  <title id="title">Briefli Agreement Brackets mark</title>
-  <path fill="#151a2d" d="M 32 32 H 152 V 64 H 64 V 152 H 32 Z" />
-  <path fill="#151a2d" d="M 224 224 H 104 V 192 H 192 V 104 H 224 Z" />
-  <rect x="104" y="104" width="48" height="48" rx="8" fill="#ffe66d" />
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>Briefli</title>
+  <rect x="4" y="4" width="248" height="248" rx="56" fill="#FFFCF9" stroke="#D9C9BD" stroke-width="6"/>
+  <g transform="translate(22.14 22.14) scale(0.827)">
+    <path fill="#662046" d="M 32 32 H 152 V 64 H 64 V 152 H 32 Z" />
+    <path fill="#662046" d="M 224 224 H 104 V 192 H 192 V 104 H 224 Z" />
+    <rect x="104" y="104" width="48" height="48" rx="8" fill="#F4DC9A" />
+  </g>
+</svg>
