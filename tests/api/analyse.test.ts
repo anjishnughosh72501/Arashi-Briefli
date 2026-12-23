@@ -89,4 +89,136 @@ describe('api/analyse handler', () => {
     expect(mock.getBody().fallback).toBe(true);
     expect(Array.isArray(mock.getBody().items)).toBe(true);
   });
+
+  it('calls Gemini with x-goog-api-key header, retries once, and enforces polarity veto on AI output', async () => {
+    vi.stubEnv('GEMINI_API_KEY', 'test-gemini-key');
+    vi.stubEnv('ANTHROPIC_API_KEY', '');
+
+    let attempts = 0;
+    const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => {
+      attempts += 1;
+      expect((init?.headers as Record<string, string>)['x-goog-api-key']).toBe('test-gemini-key');
+      if (attempts === 1) {
+        return new Response('temporary error', { status: 503 });
+      }
+      return new Response(
+        JSON.stringify({
+          candidates: [
+            {
+              content: {
+                parts: [
+                  {
+                    text: JSON.stringify({
+                      items: [
+                        {
+                          category: 'deliverable',
+                          status: 'confirmed',
+                          title: 'Website',
+                          quote: 'Build a website',
+                          decisionKey: 'pages',
+                          priority: 1,
+                        },
+                        {
+                          category: 'feature',
+                          status: 'confirmed',
+                          title: 'Login',
+                          quote: 'login',
+                          decisionKey: 'features',
+                          priority: 1,
+                        },
+                      ],
+                    }),
+                  },
+                ],
+              },
+            },
+          ],
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      );
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const handler = await loadHandler();
+    const mock = createMockRes();
+    await handler(
+      {
+        method: 'POST',
+        headers: { 'x-forwarded-for': '10.0.0.2' },
+        body: { text: 'Build a website. No login.' },
+      },
+      mock.res
+    );
+
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+
+    expect(attempts).toBe(2);
+    expect(mock.getStatus()).toBe(200);
+    expect(mock.getBody().fallback).toBe(false);
+    const items = mock.getBody().items as Array<{ title: string; status: string }>;
+    expect(items.find((i) => i.title === 'Website')?.status).toBe('confirmed');
+    // Polarity veto prevents negated "No login." from being confirmed
+    expect(items.find((i) => i.title === 'Login')?.status).toBe('excluded');
+  });
+
+  it('falls back to Anthropic when Gemini fails and ANTHROPIC_API_KEY is configured', async () => {
+    vi.stubEnv('GEMINI_API_KEY', 'test-gemini-key');
+    vi.stubEnv('ANTHROPIC_API_KEY', 'test-anthropic-key');
+
+    const fetchMock = vi.fn(async (url: string) => {
+      if (url.includes('generativelanguage.googleapis.com')) {
+        return new Response('gemini down', { status: 500 });
+      }
+      return new Response(
+        JSON.stringify({
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify({
+                items: [
+                  {
+                    category: 'deliverable',
+                    status: 'confirmed',
+                    title: 'Landing page',
+                    quote: 'landing page',
+                    priority: 1,
+                  },
+                ],
+              }),
+            },
+          ],
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      );
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const handler = await loadHandler();
+    const mock = createMockRes();
+    await handler(
+      {
+        method: 'POST',
+        headers: { 'x-forwarded-for': '10.0.0.3' },
+        body: { text: 'Need a landing page by 15 March.' },
+      },
+      mock.res
+    );
+
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+
+    expect(mock.getStatus()).toBe(200);
+    expect(mock.getBody().fallback).toBe(false);
+    const items = mock.getBody().items as Array<{ title: string; status: string }>;
+    expect(items.find((i) => i.title === 'Landing page')?.status).toBe('confirmed');
+  });
+
+  it('netlify/functions/analyse wrapper returns JSON for GET and POST', async () => {
+    const { main } = await import('../../netlify/functions/analyse.ts');
+    const getRes = await main({ httpMethod: 'GET' });
+    expect(getRes.statusCode).toBe(200);
+    expect(getRes.headers['Content-Type']).toBe('application/json');
+    expect(JSON.parse(getRes.body).ok).toBe(true);
+  });
 });

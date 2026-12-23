@@ -397,7 +397,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
 
   const geminiKey = process.env.GEMINI_API_KEY;
   const anthropicKey = process.env.ANTHROPIC_API_KEY;
-  const model = process.env.AI_MODEL || DEFAULT_GEMINI_MODEL;
+  const model = process.env.AI_MODEL || process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL;
   const isConfigured = Boolean(geminiKey || anthropicKey);
 
   if (req.method === 'GET') {
