@@ -9,7 +9,7 @@ export function DemoRoleSelector({ onNavigate, onResetDemo }: DemoRoleSelectorPr
   return (
     <main className="shell-container">
       <section className="role-selector-header" aria-labelledby="demo-welcome-title">
-        <span className="section-eyebrow">Interactive demo</span>
+        <span className="section-eyebrow">Interactive workspace</span>
         <h1 id="demo-welcome-title" className="role-selector-title">
           Choose a perspective
         </h1>
@@ -25,8 +25,8 @@ export function DemoRoleSelector({ onNavigate, onResetDemo }: DemoRoleSelectorPr
             <span className="role-pill role-pill--freelancer">Freelancer workspace</span>
             <h2 className="role-card-title">Continue as Freelancer</h2>
             <p className="role-card-desc">
-              Analyse client requests, verify evidence, refine the 7-section brief, and
-              publish clarification questions.
+              Analyse client requests, verify verbatim evidence, refine the 7-section
+              brief, run QA checks, and publish clarification questions.
             </p>
           </div>
           <div className="role-card-actions">
@@ -45,8 +45,8 @@ export function DemoRoleSelector({ onNavigate, onResetDemo }: DemoRoleSelectorPr
             <span className="role-pill role-pill--client">Client portal</span>
             <h2 className="role-card-title">Continue as Client</h2>
             <p className="role-card-desc">
-              Review the proposed project brief, answer prioritised questions, and approve
-              or request changes.
+              Review the proposed project brief in plain language, answer prioritised
+              questions, and approve drafts or request changes.
             </p>
           </div>
           <div className="role-card-actions">
@@ -66,10 +66,10 @@ export function DemoRoleSelector({ onNavigate, onResetDemo }: DemoRoleSelectorPr
         aria-label="Demo privacy and controls"
       >
         <div>
-          <h2 style={{ fontSize: '1rem', fontWeight: 500, marginBottom: '4px' }}>
+          <h2 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '4px' }}>
             Local demo data &amp; controls
           </h2>
-          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--ink-muted)' }}>
+          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
             All drafts, questions, client replies, and feedback stay inside your
             browser&apos;s <code>localStorage</code>. Nothing is sent to a server unless
             you enable optional AI assist.

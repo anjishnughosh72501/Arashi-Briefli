@@ -245,10 +245,10 @@ export function ClarificationPanel({
                         </p>
                       )}
                       {resp.is_unknown && (
-                        <span style={{ fontSize: '0.82rem', color: '#b45309' }}>Marked as unknown · </span>
+                        <span style={{ fontSize: '0.82rem', color: 'var(--status-unclear-ink)' }}>Marked as unknown · </span>
                       )}
                       {resp.needs_clarification && (
-                        <span style={{ fontSize: '0.82rem', color: '#b45309' }}>
+                        <span style={{ fontSize: '0.82rem', color: 'var(--status-unclear-ink)' }}>
                           Requested further clarification ·{' '}
                         </span>
                       )}

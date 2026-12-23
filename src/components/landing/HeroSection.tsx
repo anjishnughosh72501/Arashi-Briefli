@@ -1,5 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { analyzeRequest } from '../../engine/analyze';
+import { calculateReadiness } from '../../engine/readiness';
 import { ROUTES } from '../../navigation/routes';
 import { Badge, Dialog, Surface } from '../ui';
 
@@ -91,6 +92,10 @@ export function HeroSection({
     () => analysis?.items.filter((i) => i.status === 'missing') ?? [],
     [analysis]
   );
+  const readiness = useMemo(
+    () => (analysis ? calculateReadiness(analysis) : null),
+    [analysis]
+  );
 
   const highlightRanges = useMemo(() => {
     const ranges: Array<{ start: number; end: number; status: 'confirmed' | 'unclear' }> =
@@ -132,13 +137,16 @@ export function HeroSection({
     <section className="shell-container hero-section" aria-labelledby="hero-title">
       <div className="hero-grid">
         <div className="hero-copy">
-          <span className="hero-eyebrow">Client communication &amp; scoping</span>
+          <span className="hero-eyebrow">
+            <span className="hero-eyebrow-dot" aria-hidden="true" />
+            Briefli — Clarity before commitment
+          </span>
           <h1 id="hero-title" className="hero-headline">
-            Turn vague requests into <em>clear agreements</em>
+            Turn vague requests into <em>clear agreements</em>.
           </h1>
           <p className="hero-subtitle">
-            Transform unstructured client messages into verified project briefs,
-            evidence-backed requirements, and prioritised questions before you quote.
+            Transform unstructured client messages into evidence-backed project briefs,
+            prioritised clarification questions, and send-ready project packs.
           </p>
           <div className="hero-actions">
             <button
@@ -146,19 +154,27 @@ export function HeroSection({
               className="btn btn-primary btn-pill btn-lg"
               onClick={() => onNavigate(ROUTES.demo)}
             >
-              Get started — it&apos;s free
+              Start for free
             </button>
             <button
               type="button"
               className="btn btn-secondary btn-pill btn-lg"
               onClick={() => scrollToSection('how-it-works')}
             >
-              See how it works
+              Explore how it works
             </button>
           </div>
-          <p className="hero-meta">
-            100% local rules engine · Zero API key required · No account needed
-          </p>
+          <div className="hero-meta-strip">
+            <span>100% local deterministic rules</span>
+            <span className="hero-meta-sep" aria-hidden="true">
+              ·
+            </span>
+            <span>Zero API key required</span>
+            <span className="hero-meta-sep" aria-hidden="true">
+              ·
+            </span>
+            <span>Evidence-linked scoping</span>
+          </div>
         </div>
 
         <Surface
@@ -168,8 +184,15 @@ export function HeroSection({
           aria-label="Live Briefli demo"
         >
           <div className="preview-card-header">
-            <span className="preview-label">Live interactive demo</span>
-            <Badge tone="accent">Evidence-verified</Badge>
+            <span className="preview-label">Live interactive brief engine</span>
+            <div className="header-actions">
+              {readiness && (
+                <Badge tone={readiness.readyToQuote ? 'confirmed' : 'neutral'}>
+                  Readiness {readiness.score}%
+                </Badge>
+              )}
+              <Badge tone="accent">Evidence-verified</Badge>
+            </div>
           </div>
 
           <div className="hero-presets" role="group" aria-label="Sample requests">
@@ -201,7 +224,7 @@ export function HeroSection({
           />
 
           <div className="preview-input-box" aria-live="polite">
-            <div className="preview-field-label">Highlighted evidence</div>
+            <div className="preview-field-label">Highlighted request evidence</div>
             <p className="hero-highlighted-quote">
               {heroText.trim()
                 ? renderHighlightedPreview(heroText, highlightRanges)
@@ -259,7 +282,7 @@ export function HeroSection({
           </div>
 
           <div className="hero-demo-footer">
-            <span className="hero-demo-note">Runs locally; saves nothing</span>
+            <span className="hero-demo-note">Runs locally in browser · Saves nothing</span>
             <button
               type="button"
               className="btn btn-secondary btn-sm"
@@ -279,7 +302,7 @@ export function HeroSection({
         <h2 id="replace-draft-title" className="section-title" style={{ fontSize: '1.25rem' }}>
           Replace your saved workspace draft?
         </h2>
-        <p style={{ color: 'var(--ink-secondary)', marginTop: 'var(--space-2)' }}>
+        <p style={{ color: 'var(--text-secondary)', marginTop: 'var(--space-2)' }}>
           You already have a saved request in your local workspace. Opening this hero
           example will replace that draft.
         </p>

@@ -1,60 +1,118 @@
 :root {
-  /* Core Palette — Warm Off-White, Deep Forest Green, Charcoal, Muted Sage & Warm Grey */
-  --color-canvas: #f5f4ef;
-  --color-surface: #fcfbf8;
-  --color-subtle: #eceae2;
-  --color-ink: #1c211e;
-  --color-ink-secondary: #343b37;
-  --color-ink-muted: #58615b;
+  /* ==========================================================================
+     BRIEFLI DESIGN SYSTEM — QATAR-INSPIRED EDITORIAL LUXURY (LIGHT MODE)
+     Deep Burgundy + Warm Coffee + Parchment
+     ========================================================================== */
 
-  /* Brand, Accent & Evidence Highlighter */
-  --accent-primary: #1b4332;
-  --accent-primary-hover: #133124;
-  --accent-primary-soft: rgba(27, 67, 50, 0.11);
-  --accent-sage: #4a6b5b;
-  --highlighter: #f4df8d;
-  --highlighter-soft: rgba(244, 223, 141, 0.45);
+  /* Brand — Deep Burgundy & Restrained Plum */
+  --brand-burgundy: #662046;
+  --brand-burgundy-hover: #78305A;
+  --brand-burgundy-active: #43162E;
+  --brand-burgundy-soft: #F0E3EB;
+  --brand-plum: #874260;
+  --brand-highlight: #662046;
 
-  /* Semantic Statuses (4.5:1+ contrast on warm pale tints) */
-  --status-confirmed-bg: #e7f0ea;
-  --status-confirmed-border: rgba(27, 67, 50, 0.28);
-  --status-confirmed-ink: #1b4332;
+  /* Supporting Warm Coffee */
+  --brand-coffee: #815D4E;
+  --brand-coffee-dark: #594035;
+  --brand-coffee-soft: #E9DDD1;
 
-  --status-unclear-bg: #f6efe0;
-  --status-unclear-border: rgba(122, 88, 22, 0.3);
-  --status-unclear-ink: #6e4e10;
+  /* Qatar-Inspired Neutral Grey References */
+  --qr-grey-1: #818A8F;
+  --qr-grey-2: #5E6A71;
+  --qr-grey-3: #8E8F8B;
 
-  --status-missing-bg: #f8e9ea;
-  --status-missing-border: rgba(153, 41, 52, 0.28);
-  --status-missing-ink: #8f232e;
+  /* Canvas & Surfaces */
+  --background: #F5EEE6;
+  --background-secondary: #EEE4DB;
+  --surface: #FFFCF9;
+  --surface-elevated: #FFFFFF;
+  --surface-secondary: #F1E9E2;
+  --surface-glass: rgba(255, 252, 249, 0.84);
+  --surface-overlay: rgba(255, 252, 249, 0.96);
+
+  /* Typography Ink */
+  --text-primary: #382B30;
+  --text-secondary: #6D5B61;
+  --text-muted: #92848A;
+
+  /* Borders */
+  --border: #D9C9BD;
+  --border-subtle: #E9DED7;
+  --border-line: 1px solid var(--border);
+  --border-line-subtle: 1px solid var(--border-subtle);
+  --border-strong: 1px solid #C5B1A3;
 
   /* Semantic Aliases */
-  --bg-canvas: var(--color-canvas);
-  --bg-surface: var(--color-surface);
-  --bg-subtle: var(--color-subtle);
-  --ink: var(--color-ink);
-  --ink-secondary: var(--color-ink-secondary);
-  --ink-muted: var(--color-ink-muted);
+  --bg-canvas: var(--background);
+  --bg-surface: var(--surface);
+  --bg-elevated: var(--surface-elevated);
+  --bg-subtle: var(--surface-secondary);
+  --surface-1: var(--surface);
+  --surface-2: var(--surface-secondary);
+  --ink: var(--text-primary);
+  --ink-secondary: var(--text-secondary);
+  --ink-muted: var(--text-muted);
+
+  --accent-primary: var(--brand-burgundy);
+  --accent-primary-hover: var(--brand-burgundy-hover);
+  --accent-primary-active: var(--brand-burgundy-active);
+  --accent-primary-soft: var(--brand-burgundy-soft);
+  --accent-text: var(--brand-burgundy);
+  --accent: var(--accent-text);
+  --on-burgundy: #FFFCF9;
+
+  /* Evidence Highlighter (Warm Parchment Amber) */
+  --highlighter: #F4DC9A;
+  --highlighter-soft: rgba(244, 220, 154, 0.45);
+  --highlighter-ink: #382B30;
+
+  /* Semantic Statuses (4.5:1+ Accessible Contrast on Warm Surfaces) */
+  --status-confirmed-bg: #E7F0EA;
+  --status-confirmed-border: rgba(27, 74, 53, 0.24);
+  --status-confirmed-ink: #1B4A35;
+
+  --status-unclear-bg: #F6ECE0;
+  --status-unclear-border: rgba(124, 77, 18, 0.26);
+  --status-unclear-ink: #7C4D12;
+
+  --status-missing-bg: #F9E7EC;
+  --status-missing-border: rgba(143, 30, 56, 0.24);
+  --status-missing-ink: #8F1E38;
 
   --status-confirmed: var(--status-confirmed-bg);
   --status-unclear: var(--status-unclear-bg);
   --status-missing: var(--status-missing-bg);
 
-  /* Borders & Two Elevation Levels */
-  --hairline: rgba(28, 33, 30, 0.12);
-  --hairline-strong: rgba(28, 33, 30, 0.22);
-  --border: 1px solid var(--hairline);
-  --border-strong: 1px solid var(--hairline-strong);
-  --shadow-sm: 0 1px 3px rgba(28, 33, 30, 0.06), 0 1px 2px rgba(28, 33, 30, 0.04);
-  --shadow-md: 0 10px 26px rgba(28, 33, 30, 0.09), 0 2px 6px rgba(28, 33, 30, 0.04);
+  /* Elevation Scale — Ambient Diffused Warm Shadows (Smooth Background Fade) */
+  --shadow-xs:
+    0 1px 3px rgba(56, 38, 44, 0.055),
+    0 4px 12px rgba(56, 38, 44, 0.065),
+    0 10px 24px rgba(56, 38, 44, 0.04);
+  --shadow-sm:
+    0 2px 5px rgba(56, 38, 44, 0.05),
+    0 8px 22px rgba(56, 38, 44, 0.075),
+    0 18px 42px rgba(56, 38, 44, 0.045);
+  --shadow-md:
+    0 3px 8px rgba(56, 38, 44, 0.055),
+    0 12px 30px rgba(56, 38, 44, 0.09),
+    0 26px 60px rgba(56, 38, 44, 0.055);
+  --shadow-lg:
+    0 4px 12px rgba(56, 38, 44, 0.06),
+    0 18px 44px rgba(56, 38, 44, 0.105),
+    0 36px 84px rgba(102, 32, 70, 0.065);
+  --shadow-xl:
+    0 8px 20px rgba(56, 38, 44, 0.075),
+    0 26px 64px rgba(56, 38, 44, 0.13),
+    0 48px 104px rgba(56, 38, 44, 0.08);
 
-  /* Clean Floating Surfaces (Restrained, no excessive glassmorphism) */
-  --glass-bg: rgba(252, 251, 248, 0.96);
-  --glass-bg-solid: #fcfbf8;
-  --glass-border: rgba(28, 33, 30, 0.16);
-  --glass-blur: blur(6px);
+  /* Restrained Glassmorphism */
+  --glass-bg: var(--surface-glass);
+  --glass-bg-solid: var(--surface);
+  --glass-border: var(--border-subtle);
+  --glass-blur: blur(16px) saturate(135%);
 
-  /* Radii: 8px controls, 12px cards, 16px dialogs */
+  /* Radii */
   --radius-xs: 6px;
   --radius-sm: 8px;
   --radius-control: 8px;
@@ -63,7 +121,7 @@
   --radius-floating: 16px;
   --radius-pill: 9999px;
 
-  /* Self-Hosted Typography */
+  /* Self-Hosted Editorial Typography */
   --font-display: 'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-body: 'Source Sans 3', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -80,54 +138,104 @@
   --space-12: 96px;
 
   /* Layout */
-  --container-max: 1120px;
+  --container-max: 1140px;
   --workspace-max: 1360px;
 
-  /* Motion */
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Unified Motion & Transition Tokens */
   --duration-fast: 140ms;
-  --duration-normal: 200ms;
-  --duration-score: 360ms;
-  --duration-analyze: 420ms;
+  --duration-normal: 220ms;
+  --duration-slow: 320ms;
+  --duration-enter: 420ms;
 
-  /* Focus Ring (3:1+ contrast on canvas & surface) */
-  --focus-ring: 2px solid var(--accent-primary);
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+
+  /* Legacy alias mapped to unified tokens */
+  --ease-out: var(--ease-standard);
+
+  /* Focus Ring */
+  --focus-ring: 2px solid var(--brand-burgundy);
 }
 
 [data-theme='dark'] {
-  /* Deep Charcoal & Muted Sage Dark Mode */
-  --color-canvas: #151816;
-  --color-surface: #1e2320;
-  --color-subtle: #272d29;
-  --color-ink: #f0efe9;
-  --color-ink-secondary: #c7cdc8;
-  --color-ink-muted: #98a29b;
+  /* ==========================================================================
+     BRIEFLI DESIGN SYSTEM — DARK MODE
+     Deep Burgundy + Charcoal + Graphite + Silver Grey
+     ========================================================================== */
 
-  --accent-primary: #6ea88a;
-  --accent-primary-hover: #83b99d;
-  --accent-primary-soft: rgba(110, 168, 138, 0.16);
-  --accent-sage: #83b99d;
-  --highlighter: #e6cc6d;
-  --highlighter-soft: rgba(230, 204, 109, 0.32);
+  --brand-burgundy: #662046;
+  --brand-burgundy-hover: #814062;
+  --brand-burgundy-active: #4A1C35;
+  --brand-burgundy-soft: rgba(135, 66, 96, 0.24);
+  --brand-plum: #874260;
+  --brand-highlight: #AC8295;
 
-  --status-confirmed-bg: #182a21;
-  --status-confirmed-border: rgba(110, 168, 138, 0.34);
-  --status-confirmed-ink: #8fd1ad;
+  --brand-coffee: #A88475;
+  --brand-coffee-dark: #815D4E;
+  --brand-coffee-soft: rgba(129, 93, 78, 0.20);
 
-  --status-unclear-bg: #2a2417;
-  --status-unclear-border: rgba(217, 179, 92, 0.34);
-  --status-unclear-ink: #e8c776;
+  --background: #19181B;
+  --background-secondary: #201E22;
+  --surface: #252327;
+  --surface-elevated: #302C32;
+  --surface-secondary: #29252B;
+  --surface-glass: rgba(45, 38, 45, 0.82);
+  --surface-overlay: rgba(39, 35, 41, 0.94);
 
-  --status-missing-bg: #2d1b1e;
-  --status-missing-border: rgba(224, 122, 134, 0.34);
-  --status-missing-ink: #f09aa4;
+  --text-primary: #EDE7EA;
+  --text-secondary: #B9ACB3;
+  --text-muted: #91858D;
 
-  --hairline: rgba(240, 239, 233, 0.12);
-  --hairline-strong: rgba(240, 239, 233, 0.24);
-  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.28), 0 1px 2px rgba(0, 0, 0, 0.2);
-  --shadow-md: 0 12px 28px rgba(0, 0, 0, 0.42), 0 2px 6px rgba(0, 0, 0, 0.24);
+  --border: #514951;
+  --border-subtle: #39333A;
+  --border-line: 1px solid var(--border);
+  --border-line-subtle: 1px solid var(--border-subtle);
+  --border-strong: 1px solid #655B65;
 
-  --glass-bg: rgba(30, 35, 32, 0.94);
-  --glass-bg-solid: #1e2320;
-  --glass-border: rgba(240, 239, 233, 0.14);
+  --accent-text: var(--brand-highlight);
+  --accent: var(--brand-highlight);
+  --on-burgundy: #EDE7EA;
+
+  /* Evidence Highlighter */
+  --highlighter: #D7BA72;
+  --highlighter-soft: rgba(215, 186, 114, 0.28);
+  --highlighter-ink: #19181B;
+
+  /* Semantic Statuses */
+  --status-confirmed-bg: #1A2B23;
+  --status-confirmed-border: rgba(138, 208, 169, 0.34);
+  --status-confirmed-ink: #8FD1AD;
+
+  --status-unclear-bg: #2B2318;
+  --status-unclear-border: rgba(231, 192, 114, 0.34);
+  --status-unclear-ink: #E8C776;
+
+  --status-missing-bg: #321C23;
+  --status-missing-border: rgba(235, 148, 168, 0.34);
+  --status-missing-ink: #F2A2B3;
+
+  /* Elevation Scale — Surface Differentiation + Wide Diffused Dark Shadows */
+  --shadow-xs:
+    0 2px 6px rgba(0, 0, 0, 0.22),
+    0 8px 22px rgba(0, 0, 0, 0.18);
+  --shadow-sm:
+    0 3px 10px rgba(0, 0, 0, 0.24),
+    0 12px 32px rgba(0, 0, 0, 0.22);
+  --shadow-md:
+    0 6px 16px rgba(0, 0, 0, 0.26),
+    0 18px 46px rgba(0, 0, 0, 0.26);
+  --shadow-lg:
+    0 8px 22px rgba(0, 0, 0, 0.30),
+    0 24px 62px rgba(0, 0, 0, 0.30),
+    0 36px 84px rgba(102, 32, 70, 0.12);
+  --shadow-xl:
+    0 12px 28px rgba(0, 0, 0, 0.34),
+    0 32px 80px rgba(0, 0, 0, 0.38);
+
+  --glass-bg: var(--surface-glass);
+  --glass-bg-solid: var(--surface);
+  --glass-border: var(--border-subtle);
+
+  --focus-ring: 2px solid var(--brand-highlight);
 }

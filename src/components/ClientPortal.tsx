@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { deriveProjectStatus } from '../demo/projectStatus';
 import { getScenarioById } from '../demo/scenarios';
 import type {
@@ -7,11 +7,13 @@ import type {
   TicketKind,
 } from '../demo/types';
 import { ROUTES } from '../navigation/routes';
+import { FoldSend } from './reactbits/FoldSend';
+import { GhostComplete } from './reactbits/GhostComplete';
 import { TicketTrackerPanel } from './TicketTrackerPanel';
 
 interface ClientPortalProps {
   project: DemoProject;
-  onSubmitReply: (text: string) => void;
+  onSubmitReply: (text: string) => boolean | void | Promise<boolean | void>;
   onSubmitFeedback: (
     type: DemoFeedback['type'],
     text: string,
@@ -29,6 +31,46 @@ interface ClientPortalProps {
 
 type SimulatorPresetKey = 'complete' | 'partial' | 'changeRequest' | 'custom';
 
+function buildLocalReplySuggestions(
+  questions: Array<{ text: string }>,
+  completeExample: string
+): string[] {
+  const dynamic: string[] = [];
+  const joined = questions.map((q) => q.text.toLowerCase()).join(' ');
+
+  if (/\bpages?|screens?\b/.test(joined)) {
+    dynamic.push(
+      'We need 5 pages (Home, About, Services, Case Studies, Contact) with a contact form.'
+    );
+  }
+  if (/\bdeadline|launch|date|timeframe\b/.test(joined)) {
+    dynamic.push(
+      'The proposed deadline works for me — let us target 15 March once remaining questions are settled.'
+    );
+  }
+  if (/\bbudget|pricing\b/.test(joined)) {
+    dynamic.push(
+      'Our budget range is $3,500 for the core scope, with 2 rounds of revisions included.'
+    );
+  }
+  if (/\bcontent|copy|images?\b/.test(joined)) {
+    dynamic.push(
+      'Our team will supply final copy and images before the build phase begins.'
+    );
+  }
+  if (completeExample.trim()) {
+    dynamic.push(completeExample.trim());
+  }
+
+  return [
+    ...dynamic,
+    'I can confirm that all listed deliverables match our scope, and our team will provide final copy and assets.',
+    'Could you clarify whether hosting, analytics, and post-launch maintenance are included in this estimate?',
+    'I would prefer to change the timeline and add a design review checkpoint before development starts.',
+    'I have one additional requirement: please include mobile responsiveness and accessibility checks.',
+  ];
+}
+
 export function ClientPortal({
   project,
   onSubmitReply,
@@ -42,6 +84,7 @@ export function ClientPortal({
   const [replyDraft, setReplyDraft] = useState('');
   const [feedbackDraft, setFeedbackDraft] = useState('');
   const [replyConfirmation, setReplyConfirmation] = useState<string | null>(null);
+  const [replyError, setReplyError] = useState<string | null>(null);
   const [feedbackConfirmation, setFeedbackConfirmation] = useState<string | null>(null);
   const replyInputRef = useRef<HTMLTextAreaElement | null>(null);
 
@@ -49,10 +92,16 @@ export function ClientPortal({
   const latestActivity = project.activityLog[0];
   const snapshot = project.publishedSnapshot;
   const brief = snapshot?.brief ?? project.brief;
-  const publishedQuestions = (snapshot?.questions ?? project.questions).filter(
-    (q) => !q.resolved
+  const publishedQuestions = useMemo(
+    () => (snapshot?.questions ?? project.questions).filter((q) => !q.resolved),
+    [snapshot?.questions, project.questions]
   );
   const publishedOriginal = snapshot?.originalRequest ?? project.originalRequest;
+
+  const replySuggestions = useMemo(
+    () => buildLocalReplySuggestions(publishedQuestions, scenario.replies.complete),
+    [publishedQuestions, scenario.replies.complete]
+  );
 
   const presetTextMap: Record<Exclude<SimulatorPresetKey, 'custom'>, string> = {
     complete: scenario.replies.complete,
@@ -68,6 +117,7 @@ export function ClientPortal({
     }
     setReplyDraft(presetTextMap[selectedPreset]);
     setReplyConfirmation(null);
+    setReplyError(null);
   };
 
   const handleEditResponse = () => {
@@ -77,17 +127,33 @@ export function ClientPortal({
     replyInputRef.current?.focus();
   };
 
-  const handleSendResponse = (textToSend?: string) => {
+  const handleSendResponse = async (textToSend?: string): Promise<boolean> => {
     const finalText = (textToSend ?? replyDraft).trim();
-    if (!finalText) return;
-    onSubmitReply(finalText);
-    setReplyDraft('');
+    if (!finalText) return false;
+    setReplyError(null);
+    const result = await onSubmitReply(finalText);
+    if (result === false) {
+      setReplyError(
+        'Could not save your response. Your draft is preserved — click Retry save to try again.'
+      );
+      return false;
+    }
+    if (textToSend === undefined) {
+      setReplyDraft('');
+    } else if (finalText === replyDraft.trim()) {
+      setReplyDraft('');
+    }
     setReplyConfirmation('Response received and queued as pending freelancer review.');
+    return true;
   };
 
   const handleReplySubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    handleSendResponse();
+    void handleSendResponse().catch(() => {
+      setReplyError(
+        'Could not save your response. Your draft is preserved — click Retry save to try again.'
+      );
+    });
   };
 
   const handleFeedbackAction = (
@@ -156,27 +222,47 @@ export function ClientPortal({
       </section>
 
       <nav className="panel workflow-step-nav no-print" aria-label="Client portal sections">
-        <span className="field-label" style={{ margin: 0 }}>Jump to</span>
+        <span className="field-label" style={{ margin: 0 }}>
+          Jump to
+        </span>
         <div className="workflow-step-links">
-          <a className="workflow-step-pill" href="#client-request">Original request</a>
-          <a className="workflow-step-pill" href="#client-brief">Proposed brief</a>
-          <a className="workflow-step-pill" href="#client-questions">Questions ({publishedQuestions.length})</a>
-          <a className="workflow-step-pill" href="#client-review">Draft review</a>
-          <a className="workflow-step-pill" href="#client-tickets">Tickets ({(project.tickets ?? []).length})</a>
+          <a className="workflow-step-pill" href="#client-request">
+            Original request
+          </a>
+          <a className="workflow-step-pill" href="#client-brief">
+            Proposed brief
+          </a>
+          <a className="workflow-step-pill" href="#client-questions">
+            Questions ({publishedQuestions.length})
+          </a>
+          <a className="workflow-step-pill" href="#client-review">
+            Draft review
+          </a>
+          <a className="workflow-step-pill" href="#client-tickets">
+            Tickets ({(project.tickets ?? []).length})
+          </a>
         </div>
       </nav>
 
       <div className="client-grid">
         {/* Left Column: Original Request & Proposed Brief */}
         <div className="client-column">
-          <section id="client-request" className="panel" aria-labelledby="client-original-heading">
+          <section
+            id="client-request"
+            className="panel"
+            aria-labelledby="client-original-heading"
+          >
             <h2 id="client-original-heading" className="panel-title">
               Your original project request
             </h2>
             <div className="client-original-box">{publishedOriginal}</div>
           </section>
 
-          <section id="client-brief" className="panel" aria-labelledby="client-brief-heading">
+          <section
+            id="client-brief"
+            className="panel"
+            aria-labelledby="client-brief-heading"
+          >
             <div className="panel-header">
               <h2 id="client-brief-heading" className="panel-title">
                 Proposed project brief
@@ -239,9 +325,13 @@ export function ClientPortal({
           </section>
         </div>
 
-        {/* Right Column: Questions, Response Simulator & Review Actions */}
+        {/* Right Column: Questions, Ghost Complete + Fold Send Composer, & Review Actions */}
         <div className="client-column">
-          <section id="client-questions" className="panel" aria-labelledby="client-questions-heading">
+          <section
+            id="client-questions"
+            className="panel"
+            aria-labelledby="client-questions-heading"
+          >
             <h2 id="client-questions-heading" className="panel-title">
               Questions from your freelancer
             </h2>
@@ -264,7 +354,10 @@ export function ClientPortal({
                   ))}
                 </ol>
                 {publishedQuestions.length > 5 && (
-                  <details className="demo-tools-disclosure" style={{ marginTop: '0.5rem' }}>
+                  <details
+                    className="demo-tools-disclosure"
+                    style={{ marginTop: '0.5rem' }}
+                  >
                     <summary className="demo-tools-summary">
                       <span>Show {publishedQuestions.length - 5} more questions</span>
                     </summary>
@@ -285,27 +378,43 @@ export function ClientPortal({
                 <label htmlFor="client-portal-reply" className="field-label">
                   Your clarification response
                 </label>
-                <textarea
-                  ref={replyInputRef}
+                <GhostComplete
                   id="client-portal-reply"
-                  className="field-textarea"
-                  rows={4}
-                  style={{ minHeight: '110px' }}
-                  placeholder="Type your answers to the questions above (e.g. pages, features, timeline, budget)..."
+                  inputRef={replyInputRef}
                   value={replyDraft}
-                  onChange={(e) => setReplyDraft(e.target.value)}
+                  onChange={(val) => {
+                    setReplyDraft(val);
+                    if (replyError) setReplyError(null);
+                  }}
+                  suggestions={replySuggestions}
+                  recipient={project.freelancerName}
+                  ariaLabel="Your clarification response"
+                  placeholder="Type your answers to the questions above (e.g. pages, features, timeline, budget)..."
                 />
               </div>
+
               <div className="form-actions">
-                <button
-                  type="submit"
-                  className="btn btn-primary"
+                <FoldSend
+                  label="Send response"
+                  pendingLabel="Saving"
+                  successLabel="Response saved"
+                  retryLabel="Retry save"
                   disabled={!replyDraft.trim()}
-                >
-                  Submit response
-                </button>
+                  onSend={() => handleSendResponse()}
+                  onError={() => {
+                    setReplyError(
+                      'Could not save your response. Your draft is preserved — click Retry save to try again.'
+                    );
+                  }}
+                />
               </div>
-              {replyConfirmation && (
+
+              {replyError && (
+                <div className="alert-banner" role="alert">
+                  {replyError}
+                </div>
+              )}
+              {replyConfirmation && !replyError && (
                 <div
                   className="ai-notice-banner"
                   role="status"
@@ -395,7 +504,7 @@ export function ClientPortal({
                     className="btn btn-primary btn-sm"
                     disabled={selectedPreset === 'custom' && !replyDraft.trim()}
                     onClick={() =>
-                      handleSendResponse(
+                      void handleSendResponse(
                         replyDraft.trim() ||
                           (selectedPreset !== 'custom'
                             ? presetTextMap[selectedPreset]
@@ -410,7 +519,11 @@ export function ClientPortal({
             </details>
           </section>
 
-          <section id="client-review" className="panel" aria-labelledby="client-feedback-heading">
+          <section
+            id="client-review"
+            className="panel"
+            aria-labelledby="client-feedback-heading"
+          >
             <h2 id="client-feedback-heading" className="panel-title">
               Draft review actions
             </h2>

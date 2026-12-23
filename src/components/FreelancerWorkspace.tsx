@@ -167,6 +167,7 @@ export function FreelancerWorkspace({
                   setReplyText(val);
                   setHasSearchedReplies(false);
                 }}
+                analysisItems={project.analysis.items}
                 incomingReplies={project.replies}
                 onLoadIncomingReply={onLoadIncomingReply}
                 proposals={proposals}

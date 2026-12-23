@@ -1,0 +1,250 @@
+/* Adapted from React Bits GhostComplete (https://reactbits.dev/micro/ghost-complete) */
+.ghost-complete {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  padding: 6px;
+  box-sizing: border-box;
+  border-radius: var(--radius-md);
+  background: var(--surface-secondary);
+  border: 1px solid var(--border);
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+
+.ghost-complete[data-disabled='true'] {
+  opacity: 0.55;
+}
+
+.ghost-complete__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 6px 8px;
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+}
+
+.ghost-complete__recipient {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ghost-complete__name {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.ghost-complete__switch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.75rem;
+  line-height: 1;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.ghost-complete__switch[data-enabled='true'] {
+  background: var(--brand-burgundy-soft);
+  border-color: rgba(102, 32, 70, 0.24);
+  color: var(--accent-text);
+}
+
+[data-theme='dark'] .ghost-complete__switch[data-enabled='true'] {
+  border-color: rgba(172, 130, 149, 0.34);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ghost-complete__switch:hover:not(:disabled) {
+    border-color: var(--brand-coffee);
+  }
+}
+
+.ghost-complete__editor {
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  transition:
+    border-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+}
+
+.ghost-complete__editor:focus-within {
+  background: var(--surface-elevated);
+  border-color: var(--brand-burgundy);
+  box-shadow: 0 0 0 3px var(--brand-burgundy-soft);
+}
+
+[data-theme='dark'] .ghost-complete__editor:focus-within {
+  border-color: var(--brand-highlight);
+}
+
+.ghost-complete__field {
+  position: relative;
+  overflow: hidden;
+  font-family: var(--font-body);
+  line-height: var(--gc-row, 23px);
+  font-size: 0.9375rem;
+  font-weight: 400;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: normal;
+  tab-size: 4;
+  text-align: left;
+}
+
+.ghost-complete__mirror {
+  position: absolute;
+  width: max-content;
+  max-width: 100%;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  pointer-events: none;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+.ghost-complete__marker {
+  display: inline-block;
+  width: 0;
+  height: 1px;
+  vertical-align: top;
+}
+
+.ghost-complete__ghost {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  pointer-events: none;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  color: var(--text-muted);
+  opacity: 0.85;
+}
+
+.ghost-complete__input {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 92px;
+  box-sizing: border-box;
+  resize: vertical;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  outline: none;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  font: inherit;
+  tab-size: 4;
+  color: var(--text-primary);
+  caret-color: var(--accent-text);
+}
+
+.ghost-complete__input::placeholder {
+  color: var(--text-secondary);
+  opacity: 0.68;
+}
+
+.ghost-complete__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+  min-height: 30px;
+}
+
+.ghost-complete__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ghost-complete__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 8px;
+  min-height: 30px;
+  font-size: 0.75rem;
+  font-family: inherit;
+  font-weight: 600;
+  background: var(--surface-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xs);
+  cursor: pointer;
+  color: var(--text-secondary);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ghost-complete__action:hover:not(:disabled) {
+    background: var(--brand-burgundy-soft);
+    border-color: rgba(102, 32, 70, 0.24);
+    color: var(--accent-text);
+  }
+}
+
+.ghost-complete__key {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 18px;
+  box-sizing: border-box;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1;
+  border-radius: 4px;
+  padding: 0 5px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+}
+
+.ghost-complete__hint-note {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+}
+
+.ghost-complete__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

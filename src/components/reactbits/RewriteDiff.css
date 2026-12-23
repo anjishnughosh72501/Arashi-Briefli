@@ -1,0 +1,158 @@
+/* Adapted from React Bits RewriteDiff (https://reactbits.dev/micro/rewrite-diff) */
+.rewrite-diff {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px;
+  border-radius: var(--radius-md);
+  background: var(--surface-secondary);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  line-height: 1.45;
+}
+
+.rewrite-diff__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 6px 8px;
+  min-height: 28px;
+}
+
+.rewrite-diff__heading {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.rewrite-diff__pager {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--text-secondary);
+}
+
+.rewrite-diff__position {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  min-width: 36px;
+  text-align: center;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.rewrite-diff__nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .rewrite-diff__nav:hover:not(:disabled) {
+    background: var(--surface);
+    border-color: var(--border-subtle);
+  }
+}
+
+.rewrite-diff__nav:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.rewrite-diff__text {
+  padding: 12px 14px;
+  box-sizing: border-box;
+  font-size: 0.9375rem;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+}
+
+.rewrite-diff__change {
+  box-sizing: border-box;
+  cursor: pointer;
+  touch-action: manipulation;
+  padding: 1px 3px;
+  border: 0;
+  margin: 0;
+  font-family: inherit;
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: baseline;
+  line-height: 1.65;
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  text-align: start;
+  overflow-wrap: anywhere;
+  background: transparent;
+  border-radius: 6px;
+}
+
+.rewrite-diff__change[aria-pressed='true'] {
+  outline: 2px solid var(--brand-burgundy);
+  outline-offset: 1px;
+}
+
+[data-theme='dark'] .rewrite-diff__change[aria-pressed='true'] {
+  outline-color: var(--brand-highlight);
+}
+
+.rewrite-diff__removed {
+  color: var(--status-missing-ink);
+  background: var(--status-missing-bg);
+  padding: 2px 5px;
+  border-radius: 5px;
+  box-decoration-break: clone;
+}
+
+.rewrite-diff__inserted {
+  color: var(--status-confirmed-ink);
+  background: var(--status-confirmed-bg);
+  padding: 2px 5px;
+  border-radius: 5px;
+  box-decoration-break: clone;
+  font-weight: 500;
+}
+
+.rewrite-diff__clip {
+  overflow: hidden;
+}
+
+.rewrite-diff__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 2px 2px;
+}
+
+.rewrite-diff__undo-wrap {
+  margin-right: auto;
+}
+
+.rewrite-diff__word {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: baseline;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

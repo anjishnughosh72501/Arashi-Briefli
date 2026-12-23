@@ -55,7 +55,7 @@ test('complete Briefli demo workflow: landing, role switch, client simulator, QA
   ).toBeVisible();
 
   // 2. Navigate to demo login
-  await page.getByRole('button', { name: "Get started — it's free" }).click();
+  await page.getByRole('button', { name: 'Start for free' }).click();
   await expect(page.getByText('Choose a perspective')).toBeVisible();
   await expect(
     page.getByText(/Demo environment — no account required/i)
@@ -99,7 +99,7 @@ test('complete Briefli demo workflow: landing, role switch, client simulator, QA
   // 13-14. Use predefined complete response and submit it
   await page.getByText('Demo tools — simulate a client reply').click();
   await page.getByRole('button', { name: 'Complete response' }).click();
-  await page.getByRole('button', { name: 'Send response' }).click();
+  await page.locator('.simulator-box').getByRole('button', { name: 'Send response' }).click();
   await expect(
     page.getByText('Response received and queued as pending freelancer review.')
   ).toBeVisible();

@@ -306,7 +306,7 @@ export function SaasWorkspace({
 
       {error && (
         <Surface padding="md">
-          <div role="alert" style={{ color: '#b91c1c' }}>
+          <div role="alert" style={{ color: 'var(--status-missing-ink)' }}>
             {error}
           </div>
         </Surface>
@@ -580,7 +580,7 @@ export function SaasWorkspace({
 
               {bundle.project.owner_id === user.id && (
                 <Surface padding="md">
-                  <h3 style={{ marginTop: 0, color: '#b91c1c' }}>Danger Zone</h3>
+                  <h3 style={{ marginTop: 0, color: 'var(--status-missing-ink)' }}>Danger Zone</h3>
                   <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)' }}>
                     Permanently delete this project and all associated briefs, deliverables, and activity logs.
                   </p>

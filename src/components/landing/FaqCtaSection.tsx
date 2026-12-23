@@ -75,7 +75,7 @@ export function FaqCtaSection({ onNavigate }: FaqCtaSectionProps) {
 
       <div className="final-cta-card">
         <div className="final-cta-copy">
-          <span className="section-eyebrow">Ready to try it</span>
+          <span className="section-eyebrow">Clarity before commitment</span>
           <h2 className="final-cta-headline">Make your next project easier to scope</h2>
           <p>
             Explore both the Freelancer workspace and Client portal with seeded demo

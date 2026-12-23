@@ -5,6 +5,7 @@ import { CopyButton } from './CopyButton';
 import { Dialog } from './ui/Dialog';
 
 interface SendReadyPackModalProps {
+  open?: boolean;
   project: DemoProject;
   reviewReport: BriefReviewReport | null;
   onClose: () => void;
@@ -119,6 +120,7 @@ function buildPackPlainText(
 }
 
 export function SendReadyPackModal({
+  open = true,
   project,
   reviewReport,
   onClose,
@@ -151,7 +153,7 @@ export function SendReadyPackModal({
 
   return (
     <Dialog
-      open
+      open={open}
       onClose={onClose}
       labelledBy="send-pack-title"
       className="pack-dialog"
@@ -159,7 +161,7 @@ export function SendReadyPackModal({
       <div className="pack-modal">
         <div className="pack-modal-header no-print">
           <div>
-            <span className="brand-badge">SEND-READY PROJECT PACK</span>
+            <span className="brand-badge">BRIEFLI — SEND-READY PROJECT PACK</span>
             <h2 id="send-pack-title" style={{ marginTop: '0.5rem' }}>
               {project.name}
             </h2>

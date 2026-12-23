@@ -7,6 +7,7 @@ import {
   loadDemoState,
   publishBrief,
   resetDemo,
+  saveDemoState,
   subscribeToDemoStorage,
   updateProject,
   updateTicketStatus,
@@ -348,10 +349,18 @@ export function useDemoWorkspace() {
     setAnnouncement('Proposal rejected.');
   };
 
-  const handleClientSubmitReply = (text: string) => {
+  const handleClientSubmitReply = (text: string): boolean => {
     const updated = addReply(project, text);
+    if (demoState.storageAvailable) {
+      const persisted = saveDemoState(updated);
+      if (!persisted.ok) {
+        setAnnouncement('Could not save client response.');
+        return false;
+      }
+    }
     setDemoState((prev) => ({ ...prev, project: updated }));
     setAnnouncement('Client response submitted.');
+    return true;
   };
 
   const handleClientSubmitFeedback = (

@@ -210,13 +210,13 @@ export function AuthView({ backend, initialInviteToken = '', onAuthenticated }: 
           )}
 
           {error && (
-            <div role="alert" style={{ color: '#b91c1c', fontSize: '0.9rem', fontWeight: 500 }}>
+            <div role="alert" style={{ color: 'var(--status-missing-ink)', fontSize: '0.9rem', fontWeight: 500 }}>
               {error}
             </div>
           )}
 
           {notice && (
-            <div role="status" style={{ color: '#047857', fontSize: '0.9rem', fontWeight: 500 }}>
+            <div role="status" style={{ color: 'var(--status-confirmed-ink)', fontSize: '0.9rem', fontWeight: 500 }}>
               {notice}
             </div>
           )}

@@ -13,7 +13,7 @@ const TONE_CLASS: Record<BadgeTone, string> = {
   unclear: 'status-badge--unclear',
   missing: 'status-badge--missing',
   neutral: 'status-pill--neutral',
-  accent: 'status-pill--blue',
+  accent: 'status-pill--accent',
 };
 
 export function Badge({

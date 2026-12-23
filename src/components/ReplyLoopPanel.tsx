@@ -1,10 +1,13 @@
 import { useState } from 'react';
 import type { DemoReply } from '../demo/types';
 import type { ReplyProposal, VersionEntry } from '../engine/reply';
+import type { Item } from '../engine/types';
+import { RewriteDiff } from './reactbits/RewriteDiff';
 
 interface ReplyLoopPanelProps {
   replyText: string;
   onReplyTextChange: (text: string) => void;
+  analysisItems?: Item[];
   incomingReplies?: DemoReply[];
   onLoadIncomingReply?: (reply: DemoReply) => void;
   proposals: ReplyProposal[];
@@ -18,6 +21,7 @@ interface ReplyLoopPanelProps {
 export function ReplyLoopPanel({
   replyText,
   onReplyTextChange,
+  analysisItems = [],
   incomingReplies = [],
   onLoadIncomingReply,
   proposals,
@@ -28,6 +32,9 @@ export function ReplyLoopPanel({
   onRejectProposal,
 }: ReplyLoopPanelProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const [diffDecisions, setDiffDecisions] = useState<
+    Record<string, { resolvedText: string; remaining: number }>
+  >({});
   const pendingCount = incomingReplies.filter((r) => r.status === 'pending').length;
 
   const handleLoadReply = (reply: DemoReply) => {
@@ -145,45 +152,79 @@ export function ReplyLoopPanel({
                 Proposed resolutions ({proposals.length})
               </h3>
               <ul className="item-list">
-                {proposals.map((prop) => (
-                  <li key={prop.id} className="item-card">
-                    <div className="item-card-top">
-                      <span className="item-title">{prop.itemTitle}</span>
-                      <div className="header-actions">
-                        {prop.decisionKey && (
-                          <span className="status-badge status-pill--neutral">
-                            {prop.decisionKey}
+                {proposals.map((prop) => {
+                  const matchedItem = analysisItems.find((i) => i.id === prop.itemId);
+                  const currentWording =
+                    matchedItem?.status === 'unclear' && matchedItem.evidence?.text
+                      ? matchedItem.evidence.text
+                      : matchedItem?.detail || 'To be confirmed';
+                  const diffState = diffDecisions[prop.id];
+                  const allEditsSkipped =
+                    diffState !== undefined &&
+                    diffState.remaining === 0 &&
+                    diffState.resolvedText === currentWording;
+
+                  return (
+                    <li key={prop.id} className="item-card">
+                      <div className="item-card-top">
+                        <span className="item-title">{prop.itemTitle}</span>
+                        <div className="header-actions">
+                          {prop.decisionKey && (
+                            <span className="status-badge status-pill--neutral">
+                              {prop.decisionKey}
+                            </span>
+                          )}
+                          <span className="status-badge status-badge--unclear">
+                            PROPOSED
                           </span>
-                        )}
-                        <span className="status-badge status-badge--unclear">
-                          PROPOSED
-                        </span>
+                        </div>
                       </div>
-                    </div>
-                    <div className="item-quote">
-                      Reply quote: “{prop.evidence.text}”
-                    </div>
-                    <p className="item-reason">
-                      Suggested value: <strong>{prop.proposedDetail}</strong>
-                    </p>
-                    <div className="header-actions" style={{ marginTop: '0.75rem' }}>
-                      <button
-                        type="button"
-                        className="btn btn-primary btn-sm"
-                        onClick={() => onAcceptProposal(prop)}
-                      >
-                        Accept
-                      </button>
-                      <button
-                        type="button"
-                        className="btn btn-sm"
-                        onClick={() => onRejectProposal(prop.id)}
-                      >
-                        Reject
-                      </button>
-                    </div>
-                  </li>
-                ))}
+                      <div className="item-quote">
+                        Reply quote: “{prop.evidence.text}”
+                      </div>
+
+                      <div style={{ marginTop: '0.75rem' }}>
+                        <RewriteDiff
+                          original={currentWording}
+                          suggestion={prop.proposedDetail}
+                          title="Compare current vs. client resolution"
+                          onChange={(resolvedText, remaining) => {
+                            setDiffDecisions((prev) => ({
+                              ...prev,
+                              [prop.id]: { resolvedText, remaining },
+                            }));
+                          }}
+                        />
+                      </div>
+
+                      {allEditsSkipped && (
+                        <p className="item-reason" role="status">
+                          All wording changes were skipped in the diff preview. Click{' '}
+                          <strong>Undo diff</strong> to restore, or{' '}
+                          <strong>Reject</strong> to discard this proposal.
+                        </p>
+                      )}
+
+                      <div className="header-actions" style={{ marginTop: '0.75rem' }}>
+                        <button
+                          type="button"
+                          className="btn btn-primary btn-sm"
+                          disabled={allEditsSkipped}
+                          onClick={() => onAcceptProposal(prop)}
+                        >
+                          Accept
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-sm"
+                          onClick={() => onRejectProposal(prop.id)}
+                        >
+                          Reject
+                        </button>
+                      </div>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           )}

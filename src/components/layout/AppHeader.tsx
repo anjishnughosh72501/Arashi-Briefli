@@ -52,8 +52,8 @@ export function AppHeader({
         >
           <span className="brand-mark" aria-hidden="true">
             <svg
-              width="26"
-              height="26"
+              width="28"
+              height="28"
               viewBox="0 0 256 256"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
@@ -70,10 +70,15 @@ export function AppHeader({
               />
             </svg>
           </span>
-          <span className="brand-title">Briefli</span>
+          <span className="brand-title-lockup">
+            <span className="brand-title">Briefli</span>
+            {!isDemoRoute && (
+              <span className="brand-positioning">Clarity before commitment</span>
+            )}
+          </span>
         </a>
         {isDemoRoute && (
-          <span className="brand-badge">From vague requests to clear agreements</span>
+          <span className="brand-badge">Clarity before commitment</span>
         )}
       </div>
 
@@ -131,7 +136,7 @@ export function AppHeader({
             <>
               <button
                 type="button"
-                className="nav-link"
+                className={`nav-link${route === 'sandbox' ? ' nav-link--active' : ''}`}
                 onClick={() => handleNavClick(ROUTES.sandbox)}
               >
                 Judge Sandbox
@@ -240,6 +245,20 @@ export function AppHeader({
           )}
           {isDemoRoute ? (
             <>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => handleNavClick(ROUTES.freelancer)}
+              >
+                Freelancer
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => handleNavClick(ROUTES.client)}
+              >
+                Client
+              </button>
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"

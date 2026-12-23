@@ -388,8 +388,9 @@ export function App() {
         </div>
       )}
 
-      {showSendPack && (
+      {project.analysis && project.brief && (
         <SendReadyPackModal
+          open={showSendPack}
           project={project}
           reviewReport={reviewReport}
           onClose={() => setShowSendPack(false)}
