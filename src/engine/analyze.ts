@@ -1,4 +1,6 @@
+import { detectConflicts } from './conflicts.ts';
 import { evaluateMissingDecisions } from './decisions.ts';
+import { detectProjectDomain, extractDomainSpecificItems } from './domains.ts';
 import {
   extractConstraints,
   extractCounts,
@@ -13,15 +15,25 @@ import { splitSentences } from './segment.ts';
 import type { Analysis, Item, Question } from './types.ts';
 import { verifyEvidence } from './verify.ts';
 
+export const ANALYSIS_ENGINE_VERSION = '2.0.0';
+export const MAX_REQUEST_LENGTH = 20000;
+
 export function analyzeRequest(
-  original: string,
+  rawOriginal: string,
   createdAt = new Date().toISOString()
 ): Analysis {
+  const original =
+    rawOriginal.length > MAX_REQUEST_LENGTH
+      ? rawOriginal.slice(0, MAX_REQUEST_LENGTH)
+      : rawOriginal;
+
   let seq = 1;
   const nextId = () => `item-${seq++}`;
 
   // Split into sentences (available for structural context & determinism)
   splitSentences(original);
+
+  const domain = detectProjectDomain(original);
 
   // 1. Run all extractors on untouched original
   const candidates: CandidateMatch[] = [
@@ -31,6 +43,7 @@ export function analyzeRequest(
     ...extractConstraints(original, nextId),
     ...extractDates(original, nextId),
     ...extractResponsibilities(original, nextId),
+    ...extractDomainSpecificItems(original, nextId),
     ...extractVagueTerms(original, nextId),
   ];
 
@@ -48,7 +61,19 @@ export function analyzeRequest(
     }
   }
 
-  // 3. Evaluate 12-key decision checklist against confirmed items
+  // 3. Detect contradictions / conflicts among extracted items & request text
+  const conflictCandidates = detectConflicts(original, verifiedExtracted, nextId);
+  for (const conflict of conflictCandidates) {
+    const verified = verifyEvidence(original, conflict.item);
+    if (verified) {
+      verifiedExtracted.push(verified);
+      if (conflict.questionText) {
+        questionByItemId.set(verified.id, conflict.questionText);
+      }
+    }
+  }
+
+  // 4. Evaluate 12-key decision checklist against confirmed items
   const confirmedItems = verifiedExtracted.filter((i) => i.status === 'confirmed');
   const missingDecisions = evaluateMissingDecisions(original, confirmedItems, nextId);
 
@@ -61,7 +86,7 @@ export function analyzeRequest(
     }
   }
 
-  // 4. Build questions for Unclear and Missing items only, sorted by priority then appearance
+  // 5. Build questions for Conflict, Unclear, and Missing items only, sorted by priority then appearance
   const itemOrder = new Map<string, number>();
   allItems.forEach((item, index) => itemOrder.set(item.id, index));
 
@@ -94,5 +119,7 @@ export function analyzeRequest(
     items: allItems,
     questions,
     createdAt,
+    engineVersion: ANALYSIS_ENGINE_VERSION,
+    domain,
   };
 }

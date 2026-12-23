@@ -1,7 +1,22 @@
-export type AppRoute = 'landing' | 'demo' | 'freelancer' | 'client' | 'not-found';
+export type AppRoute =
+  | 'landing'
+  | 'auth'
+  | 'invite'
+  | 'app'
+  | 'sandbox'
+  | 'privacy'
+  | 'demo'
+  | 'freelancer'
+  | 'client'
+  | 'not-found';
 
 export const ROUTES = {
   landing: '/',
+  auth: '/auth',
+  invite: '/invite',
+  app: '/app',
+  sandbox: '/sandbox',
+  privacy: '/privacy',
   demo: '/demo',
   freelancer: '/demo/freelancer',
   client: '/demo/client',
@@ -9,7 +24,8 @@ export const ROUTES = {
 
 export function normalizePathname(pathname: string): string {
   if (!pathname || pathname === '/') return '/';
-  return pathname.replace(/\/+$/, '') || '/';
+  const [pathOnly] = pathname.split('?');
+  return (pathOnly || '/').replace(/\/+$/, '') || '/';
 }
 
 export function parseRoute(pathname: string): AppRoute {
@@ -17,6 +33,16 @@ export function parseRoute(pathname: string): AppRoute {
   switch (clean) {
     case '/':
       return 'landing';
+    case '/auth':
+      return 'auth';
+    case '/invite':
+      return 'invite';
+    case '/app':
+      return 'app';
+    case '/sandbox':
+      return 'sandbox';
+    case '/privacy':
+      return 'privacy';
     case '/demo':
       return 'demo';
     case '/demo/freelancer':
@@ -32,6 +58,16 @@ export function getRouteTitle(route: AppRoute): string {
   switch (route) {
     case 'landing':
       return 'Briefli — From vague requests to clear agreements';
+    case 'auth':
+      return 'Sign in or register — Briefli';
+    case 'invite':
+      return 'Accept project invitation — Briefli';
+    case 'app':
+      return 'Workspace — Briefli';
+    case 'sandbox':
+      return 'Judge Sandbox (Simulation) — Briefli';
+    case 'privacy':
+      return 'Privacy, Deletion & AI Disclosure — Briefli';
     case 'demo':
       return 'Choose a perspective — Briefli';
     case 'freelancer':
@@ -46,10 +82,13 @@ export function getRouteTitle(route: AppRoute): string {
 export const NAVIGATE_EVENT = 'briefli:navigate';
 
 export function navigateTo(path: string): void {
-  const target = normalizePathname(path);
   if (typeof window === 'undefined') return;
-  if (normalizePathname(window.location.pathname) !== target) {
-    window.history.pushState({}, '', target);
+  const [rawPath, rawSearch] = path.split('?');
+  const targetPath = normalizePathname(rawPath || '/');
+  const fullTarget = rawSearch ? `${targetPath}?${rawSearch}` : targetPath;
+  const currentFull = `${normalizePathname(window.location.pathname)}${window.location.search}`;
+  if (currentFull !== fullTarget) {
+    window.history.pushState({}, '', fullTarget);
   }
-  window.dispatchEvent(new CustomEvent(NAVIGATE_EVENT, { detail: { path: target } }));
+  window.dispatchEvent(new CustomEvent(NAVIGATE_EVENT, { detail: { path: fullTarget } }));
 }

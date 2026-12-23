@@ -1,3 +1,5 @@
+import { ROUTES, navigateTo } from '../../navigation/routes';
+
 export function AppFooter() {
   return (
     <footer className="site-footer no-print">
@@ -10,11 +12,28 @@ export function AppFooter() {
           </p>
         </div>
         <div>
-          <div className="site-footer-title">Privacy &amp; Demo Disclaimer</div>
+          <div className="site-footer-title">Platform &amp; Privacy</div>
           <p style={{ margin: 0 }}>
-            Demonstration environment — no real accounts or server-side project storage.
-            Project data stays in your browser&apos;s localStorage. Optional AI assist
-            is off by default.
+            Authenticated workspaces use PostgreSQL + Row-Level Security.{' '}
+            <a
+              href={ROUTES.privacy}
+              onClick={(e) => {
+                e.preventDefault();
+                navigateTo(ROUTES.privacy);
+              }}
+            >
+              Privacy, Deletion &amp; AI Disclosure
+            </a>
+            {' · '}
+            <a
+              href={ROUTES.sandbox}
+              onClick={(e) => {
+                e.preventDefault();
+                navigateTo(ROUTES.sandbox);
+              }}
+            >
+              Judge Sandbox
+            </a>
           </p>
         </div>
         <div>

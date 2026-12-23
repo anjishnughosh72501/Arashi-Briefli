@@ -4,6 +4,7 @@ export type BadgeTone = 'confirmed' | 'unclear' | 'missing' | 'neutral' | 'accen
 
 interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
   tone?: BadgeTone;
+  variant?: BadgeTone;
   children: ReactNode;
 }
 
@@ -16,12 +17,14 @@ const TONE_CLASS: Record<BadgeTone, string> = {
 };
 
 export function Badge({
-  tone = 'neutral',
+  tone,
+  variant,
   className = '',
   children,
   ...rest
 }: BadgeProps) {
-  const classes = ['status-badge', TONE_CLASS[tone], className]
+  const resolved = tone ?? variant ?? 'neutral';
+  const classes = ['status-badge', TONE_CLASS[resolved], className]
     .filter(Boolean)
     .join(' ');
 
