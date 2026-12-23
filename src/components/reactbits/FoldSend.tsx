@@ -178,6 +178,12 @@ export function FoldSend({
       ? errorBackground
       : background;
   const activeColor = done ? successColor : failed ? errorColor : color;
+  const pillRadius = Math.min(height / 2, radius);
+  const targetWidth = pending
+    ? height + 12
+    : done
+      ? Math.max(width, height + 44 + successLabel.length * 7.2)
+      : width;
 
   return (
     <motion.button
@@ -192,9 +198,9 @@ export function FoldSend({
       style={
         {
           color: activeColor,
-          minWidth: width,
           height,
-          borderRadius: Math.min(height / 2, radius),
+          borderRadius: pillRadius,
+          padding: pending ? '0 12px' : '0 18px',
           cursor: isBlocked
             ? 'not-allowed'
             : pending
@@ -206,25 +212,21 @@ export function FoldSend({
         } as CSSProperties
       }
       initial={false}
+      animate={{
+        minWidth: targetWidth,
+        width: pending ? height + 12 : 'auto',
+      }}
       whileTap={isBlocked || pending || done || reduce ? undefined : { scale: 0.975 }}
-      transition={{ scale: { type: 'spring', stiffness: 520, damping: 28 } }}
+      transition={{
+        minWidth: { duration: weight, ease, delay: collapseDelay },
+        width: { duration: weight, ease, delay: collapseDelay },
+        scale: { type: 'spring', stiffness: 520, damping: 28 },
+      }}
     >
-      <motion.span
+      <span
         aria-hidden="true"
         className="fold-send__surface"
         style={{ background: surfaceBackground }}
-        initial={false}
-        animate={{
-          width: pending
-            ? height + 10
-            : done
-              ? Math.max(width, height + 42 + successLabel.length * 7.2)
-              : width,
-          borderRadius: pending
-            ? Math.min(height / 2, radius + 4)
-            : Math.min(height / 2, radius),
-        }}
-        transition={{ duration: weight, ease, delay: collapseDelay }}
       />
       <span className="fold-send__row" aria-hidden="true">
         <span className="fold-send__tile" style={{ width: glyph, height: glyph }}>

@@ -127,12 +127,13 @@ test('complete Briefli demo workflow: landing, role switch, client simulator, QA
   await page.getByRole('button', { name: 'Expand finding' }).first().click();
   await expect(page.getByText(/Recommended action:/i)).toBeVisible();
 
-  // 21-22. Open Client again and submit approval & change request feedback
+  // 21-22. Open Client again, expand Approve or request changes dropdown, and submit feedback
   await page.getByRole('button', { name: 'Switch role' }).click();
   await page.getByRole('button', { name: 'Open Client portal' }).click();
+  await page.getByRole('button', { name: /Approve or request changes/i }).click();
   await page.getByRole('button', { name: 'Looks good' }).click();
   await expect(page.getByText(/Feedback recorded\. Your freelancer/i)).toBeVisible();
-  await page.getByRole('button', { name: 'Request changes' }).click();
+  await page.getByRole('button', { name: 'Request changes', exact: true }).click();
   await expect(page.getByText(/Feedback recorded\. Your freelancer/i)).toBeVisible();
 
   // 23-24. Return to Freelancer and confirm feedback appears
@@ -254,6 +255,7 @@ test('ticket system tracks client complaints/reviews across Client Portal and Fr
 }) => {
   await page.goto('/demo/client');
 
+  await page.getByRole('button', { name: /Complaint & review tickets/i }).click();
   await page.getByText('Demo options — raise a sample ticket').click();
   await page.getByRole('button', { name: 'Timeline complaint' }).click();
 
@@ -272,6 +274,7 @@ test('ticket system tracks client complaints/reviews across Client Portal and Fr
 
   await page.getByRole('button', { name: 'Switch role' }).click();
   await page.getByRole('button', { name: 'Open Client portal' }).click();
+  await page.getByRole('button', { name: /Complaint & review tickets/i }).click();
   await expect(page.getByText('Resolved', { exact: true })).toBeVisible();
   await expect(page.getByText('Confirmed 15 March target in brief.')).toBeVisible();
 });

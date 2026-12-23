@@ -30,6 +30,26 @@ interface ClientPortalProps {
 }
 
 type SimulatorPresetKey = 'complete' | 'partial' | 'changeRequest' | 'custom';
+type RightAccordionKey = 'questions' | 'review' | 'tickets';
+
+function AccordionChevron() {
+  return (
+    <svg
+      className="client-accordion-chevron"
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <polyline points="6 9 12 15 18 9" />
+    </svg>
+  );
+}
 
 function buildLocalReplySuggestions(
   questions: Array<{ text: string }>,
@@ -86,6 +106,11 @@ export function ClientPortal({
   const [replyConfirmation, setReplyConfirmation] = useState<string | null>(null);
   const [replyError, setReplyError] = useState<string | null>(null);
   const [feedbackConfirmation, setFeedbackConfirmation] = useState<string | null>(null);
+  const [openAccordions, setOpenAccordions] = useState<Record<RightAccordionKey, boolean>>({
+    questions: true,
+    review: false,
+    tickets: false,
+  });
   const replyInputRef = useRef<HTMLTextAreaElement | null>(null);
 
   const status = deriveProjectStatus(project);
@@ -97,6 +122,8 @@ export function ClientPortal({
     [snapshot?.questions, project.questions]
   );
   const publishedOriginal = snapshot?.originalRequest ?? project.originalRequest;
+  const tickets = project.tickets ?? [];
+  const openTicketsCount = tickets.filter((t) => t.status !== 'resolved').length;
 
   const replySuggestions = useMemo(
     () => buildLocalReplySuggestions(publishedQuestions, scenario.replies.complete),
@@ -107,6 +134,17 @@ export function ClientPortal({
     complete: scenario.replies.complete,
     partial: scenario.replies.partial,
     changeRequest: scenario.replies.changeRequest,
+  };
+
+  const toggleAccordion = (key: RightAccordionKey) => {
+    setOpenAccordions((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
+  const jumpToRightSection = (key: RightAccordionKey, id: string) => {
+    setOpenAccordions((prev) => ({ ...prev, [key]: true }));
+    window.requestAnimationFrame(() => {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
   };
 
   const handleUseResponse = () => {
@@ -219,15 +257,27 @@ export function ClientPortal({
           <a className="workflow-step-pill" href="#client-brief">
             Project brief
           </a>
-          <a className="workflow-step-pill" href="#client-questions">
+          <button
+            type="button"
+            className="workflow-step-pill"
+            onClick={() => jumpToRightSection('questions', 'client-questions')}
+          >
             Questions ({publishedQuestions.length})
-          </a>
-          <a className="workflow-step-pill" href="#client-review">
+          </button>
+          <button
+            type="button"
+            className="workflow-step-pill"
+            onClick={() => jumpToRightSection('review', 'client-review')}
+          >
             Approval &amp; changes
-          </a>
-          <a className="workflow-step-pill" href="#client-tickets">
-            Tickets ({(project.tickets ?? []).length})
-          </a>
+          </button>
+          <button
+            type="button"
+            className="workflow-step-pill"
+            onClick={() => jumpToRightSection('tickets', 'client-tickets')}
+          >
+            Tickets ({tickets.length})
+          </button>
           <a className="workflow-step-pill" href="#client-request">
             Original request
           </a>
@@ -325,309 +375,386 @@ export function ClientPortal({
           </section>
         </div>
 
-        {/* Right Column: Questions, Ghost Complete + Fold Send Composer, & Review Actions */}
+        {/* Right Column: Compact Collapsible Dropdowns (First Open by Default) */}
         <div className="client-column">
+          {/* 1. Questions & Clarification Response (Open by Default) */}
           <section
             id="client-questions"
-            className="panel"
+            className="panel client-accordion"
             aria-labelledby="client-questions-heading"
           >
-            <h2 id="client-questions-heading" className="panel-title">
-              Questions from your freelancer
-            </h2>
+            <button
+              type="button"
+              className="client-accordion-trigger"
+              aria-expanded={openAccordions.questions}
+              aria-controls="client-questions-body"
+              onClick={() => toggleAccordion('questions')}
+            >
+              <span className="client-accordion-title-group">
+                <h2 id="client-questions-heading" className="panel-title">
+                  Questions from your freelancer
+                </h2>
+                <span
+                  className={`status-badge ${
+                    publishedQuestions.length > 0 ? 'status-unclear' : 'status-pill--neutral'
+                  }`}
+                >
+                  {project.publishedToClient
+                    ? `${publishedQuestions.length} open`
+                    : 'Not published'}
+                </span>
+              </span>
+              <AccordionChevron />
+            </button>
 
-            {!project.publishedToClient ? (
-              <div className="empty-state" style={{ marginTop: '0.75rem' }}>
-                No questions published yet.
-              </div>
-            ) : publishedQuestions.length === 0 ? (
-              <div className="empty-state" style={{ marginTop: '0.75rem' }}>
-                All project questions have been clarified.
-              </div>
-            ) : (
-              <>
-                <ol className="client-question-list">
-                  {publishedQuestions.slice(0, 5).map((q, idx) => (
-                    <li key={q.id} className="client-question-item">
-                      <span className="question-number">Q{idx + 1}.</span> {q.text}
-                    </li>
-                  ))}
-                </ol>
-                {publishedQuestions.length > 5 && (
-                  <details
-                    className="demo-tools-disclosure"
-                    style={{ marginTop: '0.5rem' }}
-                  >
-                    <summary className="demo-tools-summary">
-                      <span>Show {publishedQuestions.length - 5} more questions</span>
-                    </summary>
-                    <ol className="client-question-list" start={6}>
-                      {publishedQuestions.slice(5).map((q, idx) => (
+            {openAccordions.questions && (
+              <div id="client-questions-body" className="client-accordion-body">
+                {!project.publishedToClient ? (
+                  <div className="empty-state">No questions published yet.</div>
+                ) : publishedQuestions.length === 0 ? (
+                  <div className="empty-state">
+                    All project questions have been clarified.
+                  </div>
+                ) : (
+                  <>
+                    <ol className="client-question-list">
+                      {publishedQuestions.slice(0, 5).map((q, idx) => (
                         <li key={q.id} className="client-question-item">
-                          <span className="question-number">Q{idx + 6}.</span> {q.text}
+                          <span className="question-number">Q{idx + 1}.</span> {q.text}
                         </li>
                       ))}
                     </ol>
-                  </details>
+                    {publishedQuestions.length > 5 && (
+                      <details
+                        className="demo-tools-disclosure"
+                        style={{ marginTop: '0.5rem' }}
+                      >
+                        <summary className="demo-tools-summary">
+                          <span>Show {publishedQuestions.length - 5} more questions</span>
+                        </summary>
+                        <ol className="client-question-list" start={6}>
+                          {publishedQuestions.slice(5).map((q, idx) => (
+                            <li key={q.id} className="client-question-item">
+                              <span className="question-number">Q{idx + 6}.</span> {q.text}
+                            </li>
+                          ))}
+                        </ol>
+                      </details>
+                    )}
+                  </>
                 )}
-              </>
+
+                <form onSubmit={handleReplySubmit} className="client-reply-form form-stack">
+                  <div className="form-field">
+                    <label htmlFor="client-portal-reply" className="field-label">
+                      Your clarification response
+                    </label>
+                    <GhostComplete
+                      id="client-portal-reply"
+                      inputRef={replyInputRef}
+                      value={replyDraft}
+                      onChange={(val) => {
+                        setReplyDraft(val);
+                        if (replyError) setReplyError(null);
+                      }}
+                      suggestions={replySuggestions}
+                      recipient={project.freelancerName}
+                      ariaLabel="Your clarification response"
+                      placeholder="Type your answers to the questions above (e.g. pages, features, timeline, budget)..."
+                    />
+                  </div>
+
+                  <div className="form-actions">
+                    <FoldSend
+                      label="Send response"
+                      pendingLabel="Saving"
+                      successLabel="Response saved"
+                      retryLabel="Retry save"
+                      disabled={!replyDraft.trim()}
+                      onSend={() => handleSendResponse()}
+                      onError={() => {
+                        setReplyError(
+                          'Could not save your response. Your draft is preserved — click Retry save to try again.'
+                        );
+                      }}
+                    />
+                  </div>
+
+                  {replyError && (
+                    <div className="alert-banner" role="alert">
+                      {replyError}
+                    </div>
+                  )}
+                  {replyConfirmation && !replyError && (
+                    <div
+                      className="ai-notice-banner"
+                      role="status"
+                      style={{ marginTop: '0.75rem' }}
+                    >
+                      {replyConfirmation}
+                    </div>
+                  )}
+                </form>
+
+                {/* Demo response simulator (collapsed by default) */}
+                <details className="demo-tools-disclosure">
+                  <summary className="demo-tools-summary">
+                    <span>Demo tools — simulate a client reply</span>
+                    <span className="status-badge status-pill--neutral">Optional</span>
+                  </summary>
+                  <div className="simulator-box" aria-labelledby="demo-response-title">
+                    <div className="simulator-header">
+                      <h3 id="demo-response-title" className="simulator-title">
+                        Try a demo response
+                      </h3>
+                    </div>
+                    <p className="simulator-hint">
+                      Select a sample client reply for this scenario or write your own custom
+                      response.
+                    </p>
+
+                    <div
+                      className="simulator-presets"
+                      role="group"
+                      aria-label="Response presets"
+                    >
+                      {(
+                        [
+                          ['complete', 'Complete response'],
+                          ['partial', 'Partial response'],
+                          ['changeRequest', 'Change request'],
+                          ['custom', 'Custom response'],
+                        ] as const
+                      ).map(([key, label]) => (
+                        <button
+                          key={key}
+                          type="button"
+                          className={`btn btn-sm ${
+                            selectedPreset === key ? 'btn-primary' : 'btn-secondary'
+                          }`}
+                          onClick={() => {
+                            setSelectedPreset(key);
+                            if (key === 'custom') {
+                              setReplyDraft('');
+                            } else {
+                              setReplyDraft(presetTextMap[key]);
+                            }
+                          }}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+
+                    {selectedPreset !== 'custom' && (
+                      <div className="simulator-preview">
+                        <div className="field-label">Preset preview</div>
+                        <p className="simulator-preview-text">
+                          {presetTextMap[selectedPreset]}
+                        </p>
+                      </div>
+                    )}
+
+                    <div className="simulator-actions">
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        onClick={handleUseResponse}
+                      >
+                        Use response
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        onClick={handleEditResponse}
+                      >
+                        Edit response
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-primary btn-sm"
+                        disabled={selectedPreset === 'custom' && !replyDraft.trim()}
+                        onClick={() =>
+                          void handleSendResponse(
+                            replyDraft.trim() ||
+                              (selectedPreset !== 'custom'
+                                ? presetTextMap[selectedPreset]
+                                : '')
+                          )
+                        }
+                      >
+                        Send response
+                      </button>
+                    </div>
+                  </div>
+                </details>
+              </div>
             )}
+          </section>
 
-            <form onSubmit={handleReplySubmit} className="client-reply-form form-stack">
-              <div className="form-field">
-                <label htmlFor="client-portal-reply" className="field-label">
-                  Your clarification response
-                </label>
-                <GhostComplete
-                  id="client-portal-reply"
-                  inputRef={replyInputRef}
-                  value={replyDraft}
-                  onChange={(val) => {
-                    setReplyDraft(val);
-                    if (replyError) setReplyError(null);
-                  }}
-                  suggestions={replySuggestions}
-                  recipient={project.freelancerName}
-                  ariaLabel="Your clarification response"
-                  placeholder="Type your answers to the questions above (e.g. pages, features, timeline, budget)..."
-                />
-              </div>
+          {/* 2. Approve or Request Changes (Collapsed by Default) */}
+          <section
+            id="client-review"
+            className="panel client-accordion"
+            aria-labelledby="client-feedback-heading"
+          >
+            <button
+              type="button"
+              className="client-accordion-trigger"
+              aria-expanded={openAccordions.review}
+              aria-controls="client-review-body"
+              onClick={() => toggleAccordion('review')}
+            >
+              <span className="client-accordion-title-group">
+                <h2 id="client-feedback-heading" className="panel-title">
+                  Approve or request changes
+                </h2>
+                <span className="status-badge status-pill--neutral">
+                  {project.feedback.length > 0
+                    ? `${project.feedback.length} submitted`
+                    : 'Draft review'}
+                </span>
+              </span>
+              <AccordionChevron />
+            </button>
 
-              <div className="form-actions">
-                <FoldSend
-                  label="Send response"
-                  pendingLabel="Saving"
-                  successLabel="Response saved"
-                  retryLabel="Retry save"
-                  disabled={!replyDraft.trim()}
-                  onSend={() => handleSendResponse()}
-                  onError={() => {
-                    setReplyError(
-                      'Could not save your response. Your draft is preserved — click Retry save to try again.'
-                    );
-                  }}
-                />
-              </div>
-
-              {replyError && (
-                <div className="alert-banner" role="alert">
-                  {replyError}
-                </div>
-              )}
-              {replyConfirmation && !replyError && (
-                <div
-                  className="ai-notice-banner"
-                  role="status"
-                  style={{ marginTop: '0.75rem' }}
-                >
-                  {replyConfirmation}
-                </div>
-              )}
-            </form>
-
-            {/* Demo response simulator (collapsed by default for clean client view) */}
-            <details className="demo-tools-disclosure">
-              <summary className="demo-tools-summary">
-                <span>Demo tools — simulate a client reply</span>
-                <span className="status-badge status-pill--neutral">Optional</span>
-              </summary>
-              <div className="simulator-box" aria-labelledby="demo-response-title">
-                <div className="simulator-header">
-                  <h3 id="demo-response-title" className="simulator-title">
-                    Try a demo response
-                  </h3>
-                </div>
-                <p className="simulator-hint">
-                  Select a sample client reply for this scenario or write your own custom
-                  response.
+            {openAccordions.review && (
+              <div id="client-review-body" className="client-accordion-body">
+                <p className="client-feedback-note" style={{ marginTop: 0 }}>
+                  Let your freelancer know whether this draft matches your expectations.
                 </p>
 
-                <div
-                  className="simulator-presets"
-                  role="group"
-                  aria-label="Response presets"
-                >
-                  {(
-                    [
-                      ['complete', 'Complete response'],
-                      ['partial', 'Partial response'],
-                      ['changeRequest', 'Change request'],
-                      ['custom', 'Custom response'],
-                    ] as const
-                  ).map(([key, label]) => (
-                    <button
-                      key={key}
-                      type="button"
-                      className={`btn btn-sm ${
-                        selectedPreset === key ? 'btn-primary' : 'btn-secondary'
-                      }`}
-                      onClick={() => {
-                        setSelectedPreset(key);
-                        if (key === 'custom') {
-                          setReplyDraft('');
-                        } else {
-                          setReplyDraft(presetTextMap[key]);
-                        }
-                      }}
-                    >
-                      {label}
-                    </button>
-                  ))}
+                <div className="form-field">
+                  <label htmlFor="client-feedback-input" className="field-label">
+                    Comment or change details (optional)
+                  </label>
+                  <textarea
+                    id="client-feedback-input"
+                    className="field-textarea"
+                    rows={2}
+                    placeholder="Add any comments or requested changes..."
+                    value={feedbackDraft}
+                    onChange={(e) => setFeedbackDraft(e.target.value)}
+                  />
                 </div>
 
-                {selectedPreset !== 'custom' && (
-                  <div className="simulator-preview">
-                    <div className="field-label">Preset preview</div>
-                    <p className="simulator-preview-text">
-                      {presetTextMap[selectedPreset]}
-                    </p>
-                  </div>
-                )}
-
-                <div className="simulator-actions">
+                <div className="client-feedback-buttons">
                   <button
                     type="button"
-                    className="btn btn-secondary btn-sm"
-                    onClick={handleUseResponse}
-                  >
-                    Use response
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-secondary btn-sm"
-                    onClick={handleEditResponse}
-                  >
-                    Edit response
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-primary btn-sm"
-                    disabled={selectedPreset === 'custom' && !replyDraft.trim()}
+                    className="btn btn-primary"
                     onClick={() =>
-                      void handleSendResponse(
-                        replyDraft.trim() ||
-                          (selectedPreset !== 'custom'
-                            ? presetTextMap[selectedPreset]
-                            : '')
+                      handleFeedbackAction(
+                        'approved',
+                        'Approved current draft for next steps.'
                       )
                     }
                   >
-                    Send response
+                    Approve current draft
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    onClick={() => handleFeedbackAction('approved', 'Looks good!')}
+                  >
+                    Looks good
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-warning-outline"
+                    onClick={() =>
+                      handleFeedbackAction(
+                        'changes_requested',
+                        'Requested changes to the proposed brief.'
+                      )
+                    }
+                  >
+                    Request changes
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-ghost"
+                    onClick={() =>
+                      handleFeedbackAction(
+                        'comment',
+                        'Added a comment on the proposed brief.'
+                      )
+                    }
+                  >
+                    Add comment
                   </button>
                 </div>
-              </div>
-            </details>
-          </section>
 
-          <section
-            id="client-review"
-            className="panel"
-            aria-labelledby="client-feedback-heading"
-          >
-            <h2 id="client-feedback-heading" className="panel-title">
-              Approve or request changes
-            </h2>
-            <p className="client-feedback-note">
-              Let your freelancer know whether this draft matches your expectations.
-            </p>
+                <details className="demo-tools-disclosure">
+                  <summary className="demo-tools-summary">
+                    <span>Demo simulation feedback presets</span>
+                    <span className="status-badge status-pill--neutral">Optional</span>
+                  </summary>
+                  <div className="client-feedback-buttons">
+                    {scenario.feedbackFixtures.map((fix) => (
+                      <button
+                        key={fix.id}
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        onClick={() => handleFeedbackAction(fix.type, fix.text, true)}
+                      >
+                        {fix.label}
+                      </button>
+                    ))}
+                  </div>
+                </details>
 
-            <div className="form-field">
-              <label htmlFor="client-feedback-input" className="field-label">
-                Comment or change details (optional)
-              </label>
-              <textarea
-                id="client-feedback-input"
-                className="field-textarea"
-                rows={2}
-                placeholder="Add any comments or requested changes..."
-                value={feedbackDraft}
-                onChange={(e) => setFeedbackDraft(e.target.value)}
-              />
-            </div>
-
-            <div className="client-feedback-buttons">
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() =>
-                  handleFeedbackAction(
-                    'approved',
-                    'Approved current draft for next steps.'
-                  )
-                }
-              >
-                Approve current draft
-              </button>
-              <button
-                type="button"
-                className="btn btn-secondary"
-                onClick={() => handleFeedbackAction('approved', 'Looks good!')}
-              >
-                Looks good
-              </button>
-              <button
-                type="button"
-                className="btn btn-warning-outline"
-                onClick={() =>
-                  handleFeedbackAction(
-                    'changes_requested',
-                    'Requested changes to the proposed brief.'
-                  )
-                }
-              >
-                Request changes
-              </button>
-              <button
-                type="button"
-                className="btn btn-ghost"
-                onClick={() =>
-                  handleFeedbackAction(
-                    'comment',
-                    'Added a comment on the proposed brief.'
-                  )
-                }
-              >
-                Add comment
-              </button>
-            </div>
-
-            <details className="demo-tools-disclosure">
-              <summary className="demo-tools-summary">
-                <span>Demo simulation feedback presets</span>
-                <span className="status-badge status-pill--neutral">Optional</span>
-              </summary>
-              <div className="client-feedback-buttons">
-                {scenario.feedbackFixtures.map((fix) => (
-                  <button
-                    key={fix.id}
-                    type="button"
-                    className="btn btn-secondary btn-sm"
-                    onClick={() => handleFeedbackAction(fix.type, fix.text, true)}
+                {feedbackConfirmation && (
+                  <div
+                    className="ai-notice-banner"
+                    role="status"
+                    style={{ marginTop: '0.75rem' }}
                   >
-                    {fix.label}
-                  </button>
-                ))}
-              </div>
-            </details>
-
-            {feedbackConfirmation && (
-              <div
-                className="ai-notice-banner"
-                role="status"
-                style={{ marginTop: '0.75rem' }}
-              >
-                {feedbackConfirmation}
+                    {feedbackConfirmation}
+                  </div>
+                )}
               </div>
             )}
           </section>
 
-          <div id="client-tickets">
-            <TicketTrackerPanel
-              role="client"
-              tickets={project.tickets ?? []}
-              onCreateTicket={onCreateTicket}
-            />
-          </div>
+          {/* 3. Complaint & Review Tickets (Collapsed by Default) */}
+          <section
+            id="client-tickets"
+            className="panel client-accordion"
+            aria-labelledby="ticket-tracker-heading"
+          >
+            <button
+              type="button"
+              className="client-accordion-trigger"
+              aria-expanded={openAccordions.tickets}
+              aria-controls="client-tickets-body"
+              onClick={() => toggleAccordion('tickets')}
+            >
+              <span className="client-accordion-title-group">
+                <h2 id="ticket-tracker-heading" className="panel-title">
+                  Complaint &amp; review tickets ({tickets.length})
+                </h2>
+                <span
+                  className={`status-badge ${
+                    openTicketsCount > 0 ? 'status-unclear' : 'status-pill--neutral'
+                  }`}
+                >
+                  {openTicketsCount} open
+                </span>
+              </span>
+              <AccordionChevron />
+            </button>
+
+            {openAccordions.tickets && (
+              <div id="client-tickets-body" className="client-accordion-body">
+                <TicketTrackerPanel
+                  role="client"
+                  embedded
+                  tickets={tickets}
+                  onCreateTicket={onCreateTicket}
+                />
+              </div>
+            )}
+          </section>
         </div>
       </div>
     </main>

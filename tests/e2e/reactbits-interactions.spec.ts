@@ -91,6 +91,23 @@ test.describe('React Bits micro-interactions in Briefli', () => {
     await foldBtn.click();
     // Rapid second click during fold/flight/done must be ignored by lock
     await foldBtn.evaluate((el) => (el as HTMLButtonElement).click());
+
+    // Surface and button stay concentric/aligned during animation and done states
+    const alignmentDelta = await page.evaluate(() => {
+      const btn = document.querySelector('.client-reply-form .fold-send');
+      const surf = document.querySelector('.client-reply-form .fold-send__surface');
+      if (!btn || !surf) return 999;
+      const b = btn.getBoundingClientRect();
+      const s = surf.getBoundingClientRect();
+      return Math.max(
+        Math.abs(b.left - s.left),
+        Math.abs(b.right - s.right),
+        Math.abs(b.top - s.top),
+        Math.abs(b.bottom - s.bottom)
+      );
+    });
+    expect(alignmentDelta).toBeLessThanOrEqual(2);
+
     await expect(foldBtn).toHaveAttribute('data-state', 'done');
     await expect(foldBtn).toContainText('Response saved');
     await expect(textarea).toHaveValue('');

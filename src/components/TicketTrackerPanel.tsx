@@ -6,6 +6,7 @@ import { Badge, type BadgeTone } from './ui/Badge';
 interface TicketTrackerPanelProps {
   role: 'client' | 'freelancer';
   tickets: DemoTicket[];
+  embedded?: boolean;
   onCreateTicket: (
     kind: TicketKind,
     subject: string,
@@ -34,6 +35,7 @@ const STATUS_LABEL: Record<TicketStatus, string> = {
 export function TicketTrackerPanel({
   role,
   tickets,
+  embedded = false,
   onCreateTicket,
   onUpdateTicketStatus,
 }: TicketTrackerPanelProps) {
@@ -59,18 +61,20 @@ export function TicketTrackerPanel({
       ? tickets
       : tickets.filter((t) => t.status === statusFilter);
 
-  return (
-    <section className="panel" aria-labelledby="ticket-tracker-heading">
-      <div className="panel-header">
-        <div>
-          <h2 id="ticket-tracker-heading" className="panel-title">
-            Complaint &amp; review tickets ({tickets.length})
-          </h2>
-          <p className="field-label" style={{ marginTop: 'var(--space-1)', marginBottom: 0 }}>
-            {openCount} open · Tracked by token across Client Portal and Freelancer workspace
-          </p>
+  const content = (
+    <>
+      {!embedded && (
+        <div className="panel-header">
+          <div>
+            <h2 id="ticket-tracker-heading" className="panel-title">
+              Complaint &amp; review tickets ({tickets.length})
+            </h2>
+            <p className="field-label" style={{ marginTop: 'var(--space-1)', marginBottom: 0 }}>
+              {openCount} open · Tracked by token across Client Portal and Freelancer workspace
+            </p>
+          </div>
         </div>
-      </div>
+      )}
 
       {role === 'client' && (
         <form onSubmit={handleSubmit} className="live-pointer-tester form-stack">
@@ -302,6 +306,16 @@ export function TicketTrackerPanel({
           )}
         </>
       )}
+    </>
+  );
+
+  if (embedded) {
+    return <div className="client-embedded-panel">{content}</div>;
+  }
+
+  return (
+    <section className="panel" aria-labelledby="ticket-tracker-heading">
+      {content}
     </section>
   );
 }
