@@ -171,16 +171,25 @@ export function ClientFeedbackPanel({
               {liveNli && (
                 <div className="nli-advisory-row">
                   <Badge tone={NLI_TONE[liveNli.predictedLabel]}>
-                    NLI: {NLI_LABEL[liveNli.predictedLabel]}
+                    {liveNli.mode === 'onnx-nli' ? 'ONNX NLI: ' : 'Rule check: '}
+                    {NLI_LABEL[liveNli.predictedLabel]}
                   </Badge>
-                  <span className="nli-scores">
-                    E {(liveNli.entailmentScore * 100).toFixed(0)}% · N{' '}
-                    {(liveNli.neutralScore * 100).toFixed(0)}% · C{' '}
-                    {(liveNli.contradictionScore * 100).toFixed(0)}%
-                  </span>
-                  <span className="nli-model-tag">
-                    {liveNli.modelId} ({liveNli.mode})
-                  </span>
+                  {liveNli.mode === 'onnx-nli' ? (
+                    <>
+                      <span className="nli-scores">
+                        E {(liveNli.entailmentScore * 100).toFixed(0)}% · N{' '}
+                        {(liveNli.neutralScore * 100).toFixed(0)}% · C{' '}
+                        {(liveNli.contradictionScore * 100).toFixed(0)}%
+                      </span>
+                      <span className="nli-model-tag">
+                        {liveNli.modelId} (ONNX)
+                      </span>
+                    </>
+                  ) : (
+                    <span className="nli-model-tag">
+                      Heuristic rules (no ML model)
+                    </span>
+                  )}
                 </div>
               )}
               {liveNli && (

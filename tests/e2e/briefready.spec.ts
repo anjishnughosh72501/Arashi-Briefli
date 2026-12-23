@@ -215,7 +215,7 @@ test('judge live feedback pointer tester marks and stores verbatim pointers', as
     'Need 6 pages with Stripe checkout by 15 March, budget $3,500, and unlimited revisions.'
   );
 
-  await expect(page.getByText(/NLI:/i)).toBeVisible();
+  await expect(page.getByText(/Rule check:/i)).toBeVisible();
   await expect(page.getByText(/Live detected pointers/i)).toBeVisible();
   await page.getByRole('button', { name: /Mark & store pointers/i }).click();
 

@@ -11,7 +11,7 @@ export interface NliAdvisoryResult {
   latencyMs: number;
 }
 
-export const NLI_MODEL_ID = 'cross-encoder/nli-MiniLM2-L6-H768';
+export const NLI_MODEL_ID = 'rule-based-heuristic';
 export const NLI_ENTAILMENT_THRESHOLD = 0.7;
 export const NLI_CONTRADICTION_THRESHOLD = 0.6;
 
@@ -37,10 +37,9 @@ function tokenize(text: string): Set<string> {
 }
 
 /**
- * Local NLI Advisory classifier inspired by Custodia's NliClassifier
- * (`cross-encoder/nli-MiniLM2-L6-H768`). Premise = original client request;
- * Hypothesis = live feedback or prompt. Outputs are advisory semantic
- * diagnostics; deterministic extraction rules remain authoritative.
+ * Deterministic rule-based feedback heuristic (not an ML/NLI model).
+ * Premise = original client request; Hypothesis = live feedback or prompt.
+ * Outputs are advisory diagnostics; deterministic extraction rules remain authoritative.
  */
 export function classifyNliAdvisory(
   premise: string,

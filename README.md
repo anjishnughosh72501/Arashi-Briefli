@@ -32,9 +32,9 @@ No account, API key, database, or network connection is required after load.
 ### Testing & Verification
 
 ```bash
-npm run check      # Runs ESLint, TypeScript, 25 Vitest unit tests, and 20-fixture eval
+npm run check      # Runs ESLint, TypeScript, Vitest unit/integration tests, and fixture eval
 npm run build      # Production build (dist/)
-npm run test:e2e   # 3 Playwright end-to-end tests (requires Playwright browsers)
+npm run test:e2e   # 7 Playwright end-to-end tests (requires Playwright browsers)
 ```
 
 ## How the Website Works
@@ -89,7 +89,10 @@ Briefli provides a **local-first interactive demo** across four routes (no real 
 1. **Deterministic Rules + Verbatim Evidence Gate**: All extraction and brief generation run locally in TypeScript with zero network dependency. Every Confirmed or Unclear item must pass `verifyEvidence` so assumptions are never presented as facts.
 2. **Local-First Persistence**: Project state lives in `localStorage` (`briefli_demo_project_v1`) with cross-tab synchronization and automatic migration from `briefready_draft_v1`.
 3. **Self-Hosted Fonts & Offline Readiness**: Heading (`Schibsted Grotesk`) and body (`Source Sans 3`) fonts are self-hosted via `@fontsource`, and lazy-loaded route chunks are preloaded on idle.
-4. **Local NLI Advisory & Optional AI Assist (Custodia Architecture)**: Live feedback testing runs a zero-network 3-class NLI Advisory check (`src/engine/nliAdvisory.ts`, modeled after Custodia's `cross-encoder/nli-MiniLM2-L6-H768` advisory module) alongside verbatim pointer extraction (`src/engine/pointers.ts`). Optional server-side AI assist (`/api/analyse`) is off by default; when enabled with `GEMINI_API_KEY` (defaulting to `gemini-3.8-flash`) or `ANTHROPIC_API_KEY` + `AI_MODEL`, it applies per-request `<<<boundary>>>` prompt-injection isolation, a circuit breaker, SHA-256 response caching, per-IP rate limiting (10 requests/minute), and `verifyEvidence` filtering with graceful fallback to local rules.
+4. **Feedback Check, Optional ONNX NLI & Optional AI Assist**:
+   - **Rule-based feedback heuristic (`src/engine/nliAdvisory.ts`, `rule-based-heuristic`)**: Synchronous, zero-network regex and lexical-overlap check (not an ML model) used as the default/fallback check alongside verbatim pointer extraction (`src/engine/pointers.ts`).
+   - **Optional Browser ONNX NLI (`src/engine/nliModel.ts`, `src/workers/nliWorker.ts`)**: When explicitly enabled by the user, loads quantized `Xenova/nli-deberta-v3-xsmall` via `@huggingface/transformers` inside a Web Worker (downloads model weights from Hugging Face on first use).
+   - **Optional Server-Side AI Assist (`api/analyse.ts`, `netlify/functions/analyse.ts`)**: Off by default. When enabled with `GEMINI_API_KEY` (defaulting to `gemini-3.8-flash`) or `ANTHROPIC_API_KEY` + `AI_MODEL`, it applies per-request `<<<boundary>>>` prompt-injection isolation, a circuit breaker, SHA-256 response caching, per-IP rate limiting (10 requests/minute), and `verifyEvidence` filtering with graceful fallback to local rules.
 
 ## Automated Review Explanation
 
@@ -97,7 +100,7 @@ Briefli provides a **local-first interactive demo** across four routes (no real 
 
 ## Disclosures, Privacy & Known Limitations
 
-- **Libraries, Fonts, Datasets & AI**: See [DISCLOSURES.md](file:///c:/A%20folder/Code%20Projects/Arashi-BriefReady/DISCLOSURES.md) for the full list of packages, self-hosted fonts, evaluation fixtures, and optional AI configuration.
-- **Demo Script**: See [docs/DEMO_SCRIPT.md](file:///c:/A%20folder/Code%20Projects/Arashi-BriefReady/docs/DEMO_SCRIPT.md) for the end-to-end walkthrough.
-- **Limitations**: English-first lexicons and date/responsibility patterns; simulated local client/freelancer roles without real accounts or email; drafting aid only—not a contract or legal advice.
-- **Roadmap**: See [docs/ROADMAP.md](file:///c:/A%20folder/Code%20Projects/Arashi-BriefReady/docs/ROADMAP.md).
+- **Libraries, Fonts, Datasets & AI**: See [DISCLOSURES.md](DISCLOSURES.md) for the full list of packages, self-hosted fonts, evaluation fixtures, and optional AI configuration.
+- **Demo Script**: See [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) for the end-to-end walkthrough.
+- **Limitations**: English-first lexicons and date/responsibility patterns; simulated local client/freelancer roles without real accounts or email (unless optional Supabase mode is configured); drafting aid only—not a contract or legal advice.
+- **Roadmap**: See [docs/ROADMAP.md](docs/ROADMAP.md).
