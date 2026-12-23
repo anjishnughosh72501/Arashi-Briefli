@@ -8,13 +8,15 @@ import { ReadinessMeter } from './ReadinessMeter';
 import { StatusBadge } from './StatusBadge';
 import { Tabs, type TabItem } from './ui/Tabs';
 
-type TabId = 'review' | 'brief' | 'questions';
+export type AnalysisTabId = 'review' | 'brief' | 'questions';
 type ReviewFilter = 'all' | 'p1' | 'confirmed' | 'unclear' | 'missing' | 'excluded';
 
 interface AnalysisPaneProps {
   analysis: Analysis | null;
   brief: GeneratedBrief | null;
   questions: Question[];
+  activeTab?: AnalysisTabId;
+  onTabChange?: (tab: AnalysisTabId) => void;
   isLoading?: boolean;
   errorMessage?: string | null;
   aiNotice?: string | null;
@@ -40,6 +42,8 @@ export function AnalysisPane({
   analysis,
   brief,
   questions,
+  activeTab: controlledTab,
+  onTabChange,
   isLoading = false,
   errorMessage = null,
   aiNotice = null,
@@ -53,7 +57,13 @@ export function AnalysisPane({
   publishedToClient = false,
   isAnalysisStale = false,
 }: AnalysisPaneProps) {
-  const [activeTab, setActiveTab] = useState<TabId>('review');
+  const [internalTab, setInternalTab] = useState<AnalysisTabId>('review');
+  const activeTab = controlledTab ?? internalTab;
+  const setActiveTab = (next: AnalysisTabId) => {
+    setInternalTab(next);
+    onTabChange?.(next);
+  };
+
   const [reviewFilter, setReviewFilter] = useState<ReviewFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [newItemTitle, setNewItemTitle] = useState('');
@@ -104,7 +114,7 @@ export function AnalysisPane({
     setNewItemTitle('');
   };
 
-  const tabItems: Array<TabItem<TabId>> = [
+  const tabItems: Array<TabItem<AnalysisTabId>> = [
     { id: 'review', label: 'Review', controls: 'panel-review' },
     { id: 'brief', label: 'Brief', controls: 'panel-brief' },
     {
@@ -129,7 +139,6 @@ export function AnalysisPane({
             <button
               type="button"
               className="item-card-btn"
-              style={{ width: '100%', textAlign: 'left', background: 'none', border: 0, padding: 0 }}
               onClick={() => onSelectItem(item.id)}
             >
               <div className="item-card-top">
@@ -139,14 +148,16 @@ export function AnalysisPane({
                     <span className="status-badge ai-badge">AI-suggested</span>
                   )}
                   {item.source === 'user' && (
-                    <span className="status-badge status-unclear">Edited by you</span>
+                    <span className="status-badge status-unclear">Edited</span>
                   )}
                   {item.priority ? (
-                    <span className="status-badge">P{item.priority}</span>
+                    <span className={`status-badge priority-badge--p${item.priority}`}>
+                      P{item.priority}
+                    </span>
                   ) : null}
                 </div>
               </div>
-              <div className="item-quote">“{item.evidence!.text}”</div>
+              <div className="item-quote">&ldquo;{item.evidence!.text}&rdquo;</div>
               {item.reason ? <p className="item-reason">{item.reason}</p> : null}
             </button>
           ) : (
@@ -158,10 +169,12 @@ export function AnalysisPane({
                     <span className="status-badge ai-badge">AI-suggested</span>
                   )}
                   {item.source === 'user' && (
-                    <span className="status-badge status-unclear">Edited by you</span>
+                    <span className="status-badge status-unclear">Edited</span>
                   )}
                   {item.priority ? (
-                    <span className="status-badge">P{item.priority}</span>
+                    <span className={`status-badge priority-badge--p${item.priority}`}>
+                      P{item.priority}
+                    </span>
                   ) : null}
                 </div>
               </div>
@@ -171,7 +184,7 @@ export function AnalysisPane({
             </div>
           )}
           {onChangeItems && (
-            <div className="header-actions" style={{ marginTop: '0.5rem', flexWrap: 'wrap' }}>
+            <div className="item-card-actions">
               {isEditingTitle ? (
                 <>
                   <input
@@ -200,7 +213,7 @@ export function AnalysisPane({
                 <>
                   <select
                     id={`relabel-${item.id}`}
-                    className="scenario-select"
+                    className="scenario-select item-status-select"
                     aria-label={`Status for ${item.title}`}
                     value={item.status}
                     onChange={(e) =>
@@ -214,7 +227,7 @@ export function AnalysisPane({
                   </select>
                   <button
                     type="button"
-                    className="btn btn-secondary btn-sm"
+                    className="btn btn-ghost btn-sm"
                     onClick={() => {
                       setEditingItemId(item.id);
                       setEditingItemTitle(item.title);
@@ -224,7 +237,7 @@ export function AnalysisPane({
                   </button>
                   <button
                     type="button"
-                    className="btn btn-secondary btn-sm"
+                    className="btn btn-ghost btn-sm"
                     onClick={() => handleDeleteItem(item.id)}
                   >
                     Delete
@@ -242,6 +255,7 @@ export function AnalysisPane({
     const confirmedCount = data.items.filter((i) => i.status === 'confirmed').length;
     const unclearCount = data.items.filter((i) => i.status === 'unclear').length;
     const missingCount = data.items.filter((i) => i.status === 'missing').length;
+    const excludedCount = data.items.filter((i) => i.status === 'excluded').length;
     const p1Count = data.items.filter((i) => (i.priority ?? 2) === 1).length;
     const q = searchQuery.trim().toLowerCase();
 
@@ -253,6 +267,9 @@ export function AnalysisPane({
         reviewFilter === 'excluded'
       ) {
         return status === reviewFilter;
+      }
+      if (status === 'excluded' && excludedCount === 0) {
+        return false;
       }
       return true;
     });
@@ -270,14 +287,6 @@ export function AnalysisPane({
 
     return (
       <div>
-        <div className="review-summary-strip" aria-label="Analysis status counts">
-          <span className="status-badge status-confirmed">
-            Confirmed: {confirmedCount}
-          </span>
-          <span className="status-badge status-unclear">Unclear: {unclearCount}</span>
-          <span className="status-badge status-missing">Missing: {missingCount}</span>
-        </div>
-
         <div className="review-filter-bar" role="region" aria-label="Filter analysis items">
           <div className="filter-pills-row" role="group" aria-label="Filter by status or priority">
             {(
@@ -359,7 +368,7 @@ export function AnalysisPane({
           );
         })}
         {onChangeItems && (
-          <div className="header-actions" style={{ marginTop: '1rem', flexWrap: 'wrap' }}>
+          <div className="add-item-bar">
             <input
               type="text"
               className="checklist-input"
@@ -412,8 +421,7 @@ export function AnalysisPane({
         {isLoading && !analysis ? (
           <div className="skeleton-stack" role="status" aria-label="Analysing request">
             <div className="skeleton-status-text">
-              Reading request · Extracting requirements · Checking evidence · Preparing
-              brief
+              Reading request · Extracting requirements · Checking evidence · Preparing brief
             </div>
             <div className="skeleton-line skeleton-line--lg" />
             <div className="skeleton-line" />
@@ -425,9 +433,9 @@ export function AnalysisPane({
           </div>
         ) : !analysis || !brief ? (
           <div className="empty-state">
-            Paste a project request on the left and click <strong>Analyse request</strong>{' '}
-            (or click <strong>Try an example</strong>) to see Confirmed, Unclear, and
-            Missing items.
+            Paste a project request on the left and click <strong>Analyse request</strong> (or
+            click <strong>Try an example</strong>) to see Confirmed, Unclear, and Missing
+            items.
           </div>
         ) : (
           <>
@@ -438,8 +446,8 @@ export function AnalysisPane({
             )}
             {isAnalysisStale && (
               <div className="alert-banner" role="alert">
-                Request text changed since the last analysis. Re-analyse before publishing
-                to the Client Portal.
+                Request text changed since the last analysis. Re-analyse before publishing to
+                the Client Portal.
               </div>
             )}
             {aiNotice && (

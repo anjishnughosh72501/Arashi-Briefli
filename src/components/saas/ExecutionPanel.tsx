@@ -35,7 +35,6 @@ export function ExecutionPanel({
   onRefresh,
   onNotify,
 }: ExecutionPanelProps) {
-  // Deliverable creation
   const [delName, setDelName] = useState('');
   const [delDesc, setDelDesc] = useState('');
   const [delDue, setDelDue] = useState('');
@@ -43,13 +42,11 @@ export function ExecutionPanel({
   const [delMilestoneId, setDelMilestoneId] = useState('');
   const [delNotes, setDelNotes] = useState<Record<string, string>>({});
 
-  // Milestone creation
   const [msTitle, setMsTitle] = useState('');
   const [msDesc, setMsDesc] = useState('');
   const [msStart, setMsStart] = useState('');
   const [msDue, setMsDue] = useState('');
 
-  // Change request creation
   const [crTitle, setCrTitle] = useState('');
   const [crDesc, setCrDesc] = useState('');
   const [crReqId, setCrReqId] = useState('');
@@ -65,42 +62,44 @@ export function ExecutionPanel({
 
   if (section === 'milestones') {
     return (
-      <div style={{ display: 'grid', gap: 16 }}>
+      <div className="stack-md">
         {role === 'freelancer' && (
           <Surface padding="md">
-            <h3 style={{ marginTop: 0 }}>Add Milestone</h3>
-            <div style={{ display: 'grid', gap: 8 }}>
+            <div className="panel-header">
+              <h2 className="panel-title">Add milestone</h2>
+            </div>
+            <div className="form-stack">
               <input
                 type="text"
                 value={msTitle}
                 onChange={(e) => setMsTitle(e.target.value)}
                 placeholder="Milestone title (e.g., Phase 1: Design Sign-off)"
-                className="input-field"
+                className="field-input"
               />
               <input
                 type="text"
                 value={msDesc}
                 onChange={(e) => setMsDesc(e.target.value)}
                 placeholder="Description"
-                className="input-field"
+                className="field-input"
               />
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                <label style={{ fontSize: '0.85rem' }}>
-                  Start:{' '}
+              <div className="form-inline-row">
+                <label className="field-label" style={{ margin: 0 }}>
+                  Start
                   <input
                     type="date"
                     value={msStart}
                     onChange={(e) => setMsStart(e.target.value)}
-                    className="input-field"
+                    className="field-input"
                   />
                 </label>
-                <label style={{ fontSize: '0.85rem' }}>
-                  Due:{' '}
+                <label className="field-label" style={{ margin: 0 }}>
+                  Due
                   <input
                     type="date"
                     value={msDue}
                     onChange={(e) => setMsDue(e.target.value)}
-                    className="input-field"
+                    className="field-input"
                   />
                 </label>
                 <Button
@@ -129,21 +128,22 @@ export function ExecutionPanel({
 
         {milestones.length === 0 ? (
           <Surface padding="lg">
-            <p style={{ margin: 0, color: 'var(--text-muted)' }}>No milestones defined yet.</p>
+            <p className="muted-copy">No milestones defined yet.</p>
           </Surface>
         ) : (
           milestones.map((m) => {
             const linked = deliverables.filter((d) => d.milestone_id === m.id);
             return (
               <Surface key={m.id} padding="md">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                <div className="item-card-top">
                   <div>
-                    <strong>{m.title}</strong>
-                    <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-                      {m.start_date || '—'} → {m.due_date || '—'} · {linked.length} deliverable(s)
+                    <strong className="item-title">{m.title}</strong>
+                    <div className="muted-copy">
+                      {m.start_date || '—'} → {m.due_date || '—'} · {linked.length}{' '}
+                      deliverable(s)
                     </div>
                   </div>
-                  <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                  <div className="header-actions">
                     <Badge variant={m.status === 'completed' ? 'confirmed' : 'neutral'}>
                       {m.status.replace('_', ' ').toUpperCase()}
                     </Badge>
@@ -163,7 +163,7 @@ export function ExecutionPanel({
                     )}
                   </div>
                 </div>
-                {m.description && <p style={{ margin: '8px 0 0', fontSize: '0.9rem' }}>{m.description}</p>}
+                {m.description && <p className="feedback-body-text">{m.description}</p>}
               </Surface>
             );
           })
@@ -174,40 +174,42 @@ export function ExecutionPanel({
 
   if (section === 'changes') {
     return (
-      <div style={{ display: 'grid', gap: 16 }}>
+      <div className="stack-md">
         <Surface padding="md">
-          <h3 style={{ marginTop: 0 }}>Submit Scope Change Request</h3>
-          <p style={{ marginTop: 0, fontSize: '0.9rem', color: 'var(--text-muted)' }}>
-            After brief approval, all new requirements or scope changes must be logged and
-            decided here rather than silently overwriting approved scope.
+          <div className="panel-header">
+            <h2 className="panel-title">Submit scope change request</h2>
+          </div>
+          <p className="muted-copy" style={{ marginBottom: 'var(--space-3)' }}>
+            After brief approval, log and decide new requirements or scope changes here rather
+            than silently overwriting approved scope.
           </p>
-          <div style={{ display: 'grid', gap: 8 }}>
+          <div className="form-stack">
             <input
               type="text"
               value={crTitle}
               onChange={(e) => setCrTitle(e.target.value)}
               placeholder="Change title"
-              className="input-field"
+              className="field-input"
             />
             <textarea
               rows={2}
               value={crDesc}
               onChange={(e) => setCrDesc(e.target.value)}
               placeholder="Why is this change needed?"
-              className="input-field"
+              className="field-textarea"
             />
             <input
               type="text"
               value={crProposed}
               onChange={(e) => setCrProposed(e.target.value)}
               placeholder="Proposed new requirement"
-              className="input-field"
+              className="field-input"
             />
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 8 }}>
+            <div className="saas-grid-auto">
               <select
                 value={crReqId}
                 onChange={(e) => setCrReqId(e.target.value)}
-                className="input-field"
+                className="scenario-select"
               >
                 <option value="">Related requirement (optional)</option>
                 {requirements.map((r) => (
@@ -221,21 +223,21 @@ export function ExecutionPanel({
                 value={crScope}
                 onChange={(e) => setCrScope(e.target.value)}
                 placeholder="Scope impact (e.g., +2 pages)"
-                className="input-field"
+                className="field-input"
               />
               <input
                 type="text"
                 value={crDeadline}
                 onChange={(e) => setCrDeadline(e.target.value)}
                 placeholder="Deadline impact (e.g., +5 days)"
-                className="input-field"
+                className="field-input"
               />
               <input
                 type="text"
                 value={crBudget}
                 onChange={(e) => setCrBudget(e.target.value)}
                 placeholder="Budget impact (e.g., +$600)"
-                className="input-field"
+                className="field-input"
               />
             </div>
             <div>
@@ -271,8 +273,8 @@ export function ExecutionPanel({
 
         {changeRequests.map((cr) => (
           <Surface key={cr.id} padding="md">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
-              <strong>{cr.title}</strong>
+            <div className="item-card-top">
+              <strong className="item-title">{cr.title}</strong>
               <Badge
                 variant={
                   cr.decision === 'approved'
@@ -285,24 +287,25 @@ export function ExecutionPanel({
                 {cr.decision.toUpperCase()}
               </Badge>
             </div>
-            <p style={{ margin: '6px 0', fontSize: '0.9rem' }}>{cr.description}</p>
-            <div style={{ fontSize: '0.86rem', color: 'var(--text-muted)' }}>
+            <p className="feedback-body-text">{cr.description}</p>
+            <div className="muted-copy" style={{ marginTop: 'var(--space-2)' }}>
               <strong>Proposed:</strong> {cr.proposed_requirement} · <strong>Scope:</strong>{' '}
-              {cr.scope_impact || '—'} · <strong>Deadline:</strong> {cr.deadline_impact || '—'} ·{' '}
-              <strong>Budget:</strong> {cr.budget_impact || '—'}
+              {cr.scope_impact || '—'} · <strong>Deadline:</strong> {cr.deadline_impact || '—'}{' '}
+              · <strong>Budget:</strong> {cr.budget_impact || '—'}
             </div>
             {cr.decision_note && (
-              <div style={{ marginTop: 6, fontSize: '0.88rem' }}>Decision note: {cr.decision_note}</div>
+              <div className="muted-copy" style={{ marginTop: 'var(--space-2)' }}>
+                Decision note: {cr.decision_note}
+              </div>
             )}
             {role === 'freelancer' && cr.decision === 'pending' && (
-              <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
+              <div className="saas-inline-form" style={{ marginTop: 'var(--space-3)' }}>
                 <input
                   type="text"
                   value={crNotes[cr.id] ?? ''}
                   onChange={(e) => setCrNotes((p) => ({ ...p, [cr.id]: e.target.value }))}
                   placeholder="Decision rationale..."
-                  className="input-field"
-                  style={{ flex: 1, minWidth: 180 }}
+                  className="field-input"
                 />
                 <Button
                   variant="primary"
@@ -334,14 +337,13 @@ export function ExecutionPanel({
     );
   }
 
-  // Deliverables view
   return (
-    <div style={{ display: 'grid', gap: 16 }}>
+    <div className="stack-md">
       <Surface padding="md">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+        <div className="saas-toolbar-row">
           <div>
-            <h3 style={{ margin: 0 }}>Execution Progress (Separate from Brief Readiness)</h3>
-            <p style={{ margin: '4px 0 0', fontSize: '0.88rem', color: 'var(--text-muted)' }}>
+            <h2 className="panel-title">Execution progress</h2>
+            <p className="muted-copy">
               {acceptedCount} of {deliverables.length} deliverables accepted ({executionPct}%)
             </p>
           </div>
@@ -353,21 +355,22 @@ export function ExecutionPanel({
 
       {role === 'freelancer' && (
         <Surface padding="md">
-          <h3 style={{ marginTop: 0 }}>Add Deliverable</h3>
-          <div style={{ display: 'grid', gap: 8 }}>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <div className="panel-header">
+            <h3 className="panel-title">Add deliverable</h3>
+          </div>
+          <div className="form-stack">
+            <div className="saas-inline-form">
               <input
                 type="text"
                 value={delName}
                 onChange={(e) => setDelName(e.target.value)}
                 placeholder="Deliverable name"
-                className="input-field"
-                style={{ flex: 1, minWidth: 200 }}
+                className="field-input"
               />
               <select
                 value={delMilestoneId}
                 onChange={(e) => setDelMilestoneId(e.target.value)}
-                className="input-field"
+                className="scenario-select"
               >
                 <option value="">No milestone</option>
                 {milestones.map((m) => (
@@ -380,7 +383,7 @@ export function ExecutionPanel({
                 type="date"
                 value={delDue}
                 onChange={(e) => setDelDue(e.target.value)}
-                className="input-field"
+                className="field-input"
               />
             </div>
             <input
@@ -388,14 +391,14 @@ export function ExecutionPanel({
               value={delDesc}
               onChange={(e) => setDelDesc(e.target.value)}
               placeholder="Description"
-              className="input-field"
+              className="field-input"
             />
             <input
               type="text"
               value={delCriteria}
               onChange={(e) => setDelCriteria(e.target.value)}
               placeholder="Acceptance criteria"
-              className="input-field"
+              className="field-input"
             />
             <div>
               <Button
@@ -426,7 +429,7 @@ export function ExecutionPanel({
 
       {deliverables.length === 0 ? (
         <Surface padding="lg">
-          <p style={{ margin: 0, color: 'var(--text-muted)' }}>No deliverables created yet.</p>
+          <p className="muted-copy">No deliverables created yet.</p>
         </Surface>
       ) : (
         deliverables.map((d) => {
@@ -439,10 +442,10 @@ export function ExecutionPanel({
 
           return (
             <Surface key={d.id} padding="md">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+              <div className="item-card-top">
                 <div>
-                  <strong>{d.name}</strong>
-                  <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+                  <strong className="item-title">{d.name}</strong>
+                  <div className="muted-copy">
                     Due: {d.due_date || 'TBD'} · Criteria: {d.acceptance_criteria || 'Standard'}
                   </div>
                 </div>
@@ -458,30 +461,25 @@ export function ExecutionPanel({
                   {d.status.replace('_', ' ').toUpperCase()}
                 </Badge>
               </div>
-              {d.description && <p style={{ margin: '6px 0', fontSize: '0.9rem' }}>{d.description}</p>}
+              {d.description && <p className="feedback-body-text">{d.description}</p>}
               {d.submission_note && (
-                <div style={{ fontSize: '0.86rem', color: 'var(--text-muted)' }}>
-                  Submission note: {d.submission_note}
-                </div>
+                <div className="muted-copy">Submission note: {d.submission_note}</div>
               )}
-              {d.review_note && (
-                <div style={{ fontSize: '0.86rem', color: 'var(--text-muted)' }}>
-                  Review note: {d.review_note}
-                </div>
-              )}
+              {d.review_note && <div className="muted-copy">Review note: {d.review_note}</div>}
 
-              <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
+              <div className="form-actions" style={{ marginTop: 'var(--space-3)' }}>
                 {role === 'freelancer' &&
                   nextFreelancerActions.map((act) => (
-                    <div key={act.status} style={{ display: 'flex', gap: 8, flex: 1, flexWrap: 'wrap' }}>
+                    <div key={act.status} className="saas-inline-form" style={{ flex: 1 }}>
                       {act.status === 'submitted' && (
                         <input
                           type="text"
                           value={delNotes[d.id] ?? ''}
-                          onChange={(e) => setDelNotes((p) => ({ ...p, [d.id]: e.target.value }))}
+                          onChange={(e) =>
+                            setDelNotes((p) => ({ ...p, [d.id]: e.target.value }))
+                          }
                           placeholder="Submission note..."
-                          className="input-field"
-                          style={{ flex: 1, minWidth: 180 }}
+                          className="field-input"
                         />
                       )}
                       <Button
@@ -502,14 +500,15 @@ export function ExecutionPanel({
                   ))}
 
                 {role === 'client' && (d.status === 'submitted' || d.status === 'under_review') && (
-                  <div style={{ display: 'flex', gap: 8, flex: 1, flexWrap: 'wrap' }}>
+                  <div className="saas-inline-form" style={{ flex: 1 }}>
                     <input
                       type="text"
                       value={delNotes[d.id] ?? ''}
-                      onChange={(e) => setDelNotes((p) => ({ ...p, [d.id]: e.target.value }))}
+                      onChange={(e) =>
+                        setDelNotes((p) => ({ ...p, [d.id]: e.target.value }))
+                      }
                       placeholder="Review feedback..."
-                      className="input-field"
-                      style={{ flex: 1, minWidth: 180 }}
+                      className="field-input"
                     />
                     <Button
                       variant="primary"

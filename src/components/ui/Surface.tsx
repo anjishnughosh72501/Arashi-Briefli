@@ -1,35 +1,34 @@
 import type { HTMLAttributes, ReactNode } from 'react';
 
-export type SurfaceVariant = 'solid' | 'glass';
+export type SurfaceVariant = 'solid' | 'glass' | 'subtle';
 
 interface SurfaceProps extends HTMLAttributes<HTMLElement> {
   variant?: SurfaceVariant;
-  padding?: 'sm' | 'md' | 'lg';
+  padding?: 'none' | 'sm' | 'md' | 'lg';
   as?: 'div' | 'section' | 'article' | 'aside';
   children: ReactNode;
 }
 
-const PADDING_MAP = { sm: 12, md: 16, lg: 24 } as const;
-
 export function Surface({
   variant = 'solid',
-  padding,
+  padding = 'none',
   as: Tag = 'div',
   className = '',
   style,
   children,
   ...rest
 }: SurfaceProps) {
-  const classes = ['ui-surface', `ui-surface--${variant}`, className]
+  const classes = [
+    'ui-surface',
+    `ui-surface--${variant}`,
+    padding !== 'none' ? `ui-surface--pad-${padding}` : '',
+    className,
+  ]
     .filter(Boolean)
     .join(' ');
 
   return (
-    <Tag
-      className={classes}
-      style={padding ? { padding: PADDING_MAP[padding], ...style } : style}
-      {...rest}
-    >
+    <Tag className={classes} style={style} {...rest}>
       {children}
     </Tag>
   );

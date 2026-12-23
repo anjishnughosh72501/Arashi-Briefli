@@ -4,11 +4,14 @@ import { calculateReadiness } from '../../engine/readiness';
 import { ROUTES } from '../../navigation/routes';
 import { Badge, Dialog, Surface } from '../ui';
 
+const DEFAULT_HERO_REQUEST =
+  'We need a five-page website with a contact form. The launch date is flexible and the budget is still under discussion.';
+
 const HERO_PRESETS = [
   {
     id: 'website',
-    label: 'Modern website',
-    text: 'Build a modern website quickly for our studio with a contact form.',
+    label: 'Website',
+    text: DEFAULT_HERO_REQUEST,
   },
   {
     id: 'ecommerce',
@@ -51,10 +54,7 @@ function renderHighlightedPreview(
       nodes.push(text.slice(cursor, r.start));
     }
     nodes.push(
-      <mark
-        key={`${r.start}-${r.end}`}
-        className={`hero-mark hero-mark--${r.status}`}
-      >
+      <mark key={`${r.start}-${r.end}`} className={`hero-mark hero-mark--${r.status}`}>
         {text.slice(r.start, r.end)}
       </mark>
     );
@@ -71,7 +71,8 @@ export function HeroSection({
   onNavigate,
   onOpenInWorkspace,
 }: HeroSectionProps) {
-  const [heroText, setHeroText] = useState<string>(HERO_PRESETS[0].text);
+  const [interactiveOpen, setInteractiveOpen] = useState(false);
+  const [heroText, setHeroText] = useState<string>(DEFAULT_HERO_REQUEST);
   const [confirmReplaceOpen, setConfirmReplaceOpen] = useState(false);
 
   const analysis = useMemo(() => {
@@ -137,16 +138,12 @@ export function HeroSection({
     <section className="shell-container hero-section" aria-labelledby="hero-title">
       <div className="hero-grid">
         <div className="hero-copy">
-          <span className="hero-eyebrow">
-            <span className="hero-eyebrow-dot" aria-hidden="true" />
-            Briefli — Clarity before commitment
-          </span>
           <h1 id="hero-title" className="hero-headline">
-            Turn vague requests into <em>clear agreements</em>.
+            Clear scope. <em>Better projects.</em>
           </h1>
           <p className="hero-subtitle">
-            Transform unstructured client messages into evidence-backed project briefs,
-            prioritised clarification questions, and send-ready project packs.
+            Turn scattered client messages into clear, structured project agreements before
+            committing to work.
           </p>
           <div className="hero-actions">
             <button
@@ -154,143 +151,186 @@ export function HeroSection({
               className="btn btn-primary btn-pill btn-lg"
               onClick={() => onNavigate(ROUTES.demo)}
             >
-              Start for free
+              Try Briefli
             </button>
             <button
               type="button"
               className="btn btn-secondary btn-pill btn-lg"
               onClick={() => scrollToSection('how-it-works')}
             >
-              Explore how it works
+              See how it works
             </button>
-          </div>
-          <div className="hero-meta-strip">
-            <span>100% local deterministic rules</span>
-            <span className="hero-meta-sep" aria-hidden="true">
-              ·
-            </span>
-            <span>Zero API key required</span>
-            <span className="hero-meta-sep" aria-hidden="true">
-              ·
-            </span>
-            <span>Evidence-linked scoping</span>
           </div>
         </div>
 
         <Surface
-          variant="glass"
+          variant="solid"
           as="aside"
           className="hero-demo-card"
-          aria-label="Live Briefli demo"
+          aria-label="Briefli scope transformation preview"
         >
           <div className="preview-card-header">
-            <span className="preview-label">Live interactive brief engine</span>
-            <div className="header-actions">
-              {readiness && (
-                <Badge tone={readiness.readyToQuote ? 'confirmed' : 'neutral'}>
-                  Readiness {readiness.score}%
-                </Badge>
-              )}
-              <Badge tone="accent">Evidence-verified</Badge>
+            <div className="preview-window-dots" aria-hidden="true">
+              <span />
+              <span />
+              <span />
             </div>
-          </div>
-
-          <div className="hero-presets" role="group" aria-label="Sample requests">
-            {HERO_PRESETS.map((preset) => (
-              <button
-                key={preset.id}
-                type="button"
-                className={`hero-preset-btn ${
-                  heroText === preset.text ? 'hero-preset-btn--active' : ''
-                }`}
-                onClick={() => setHeroText(preset.text)}
-              >
-                {preset.label}
-              </button>
-            ))}
-          </div>
-
-          <label className="sr-only" htmlFor="hero-demo-input">
-            Try typing a client request
-          </label>
-          <textarea
-            id="hero-demo-input"
-            className="hero-demo-input"
-            rows={2}
-            maxLength={1200}
-            value={heroText}
-            onChange={(e) => setHeroText(e.target.value)}
-            placeholder="Paste or type a client request..."
-          />
-
-          <div className="preview-input-box" aria-live="polite">
-            <div className="preview-field-label">Highlighted request evidence</div>
-            <p className="hero-highlighted-quote">
-              {heroText.trim()
-                ? renderHighlightedPreview(heroText, highlightRanges)
-                : 'Type a request above to see live phrase highlighting.'}
-            </p>
-          </div>
-
-          <div className="preview-groups">
-            <div className="preview-group preview-group--confirmed">
-              <div className="preview-group-head">
-                <Badge tone="confirmed">Confirmed</Badge>
-                <span className="preview-count">{confirmed.length}</span>
-              </div>
-              <p className="preview-group-body">
-                {confirmed.length > 0 ? (
-                  <>
-                    <strong>{confirmed[0]?.title}</strong> — quoted from{' '}
-                    <code>&ldquo;{confirmed[0]?.evidence?.text}&rdquo;</code>
-                  </>
-                ) : (
-                  'No confirmed items yet.'
-                )}
-              </p>
-            </div>
-
-            <div className="preview-group preview-group--unclear">
-              <div className="preview-group-head">
-                <Badge tone="unclear">Unclear</Badge>
-                <span className="preview-count">{unclear.length}</span>
-              </div>
-              <p className="preview-group-body">
-                {unclear.length > 0
-                  ? `${unclear
-                      .slice(0, 3)
-                      .map((u) => `"${u.evidence?.text ?? u.title}"`)
-                      .join(', ')} — flagged for clarification`
-                  : 'No vague terms detected.'}
-              </p>
-            </div>
-
-            <div className="preview-group preview-group--missing">
-              <div className="preview-group-head">
-                <Badge tone="missing">Missing</Badge>
-                <span className="preview-count">{missing.length}</span>
-              </div>
-              <p className="preview-group-body">
-                {missing.length > 0
-                  ? `${missing
-                      .slice(0, 3)
-                      .map((m) => m.title)
-                      .join(', ')} remain To be confirmed.`
-                  : 'All checklist items accounted for.'}
-              </p>
-            </div>
-          </div>
-
-          <div className="hero-demo-footer">
-            <span className="hero-demo-note">Runs locally in browser · Saves nothing</span>
+            <span className="preview-label">Scope Brief Preview</span>
             <button
               type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={handleCarryToWorkspace}
+              className="btn btn-ghost btn-sm"
+              aria-expanded={interactiveOpen}
+              onClick={() => setInteractiveOpen((prev) => !prev)}
             >
-              Open in Freelancer workspace
+              {interactiveOpen ? 'Simple view' : 'Try live input'}
             </button>
           </div>
+
+          {!interactiveOpen ? (
+            <div className="hero-static-preview">
+              <div className="hero-source-card">
+                <div className="hero-source-label">Original request</div>
+                <p className="hero-source-quote">
+                  &ldquo;We need a{' '}
+                  <mark className="hero-mark hero-mark--confirmed">five-page website</mark>{' '}
+                  with a <mark className="hero-mark hero-mark--confirmed">contact form</mark>.
+                  The <mark className="hero-mark hero-mark--unclear">launch date is flexible</mark>{' '}
+                  and the <mark className="hero-mark hero-mark--unclear">budget is still under discussion</mark>.&rdquo;
+                </p>
+              </div>
+
+              <div className="hero-outcome-list" aria-label="Structured scope summary">
+                <div className="hero-outcome-row">
+                  <Badge tone="confirmed">Confirmed</Badge>
+                  <span className="hero-outcome-text">Five-page website</span>
+                </div>
+                <div className="hero-outcome-row">
+                  <Badge tone="confirmed">Confirmed</Badge>
+                  <span className="hero-outcome-text">Contact form</span>
+                </div>
+                <div className="hero-outcome-row">
+                  <Badge tone="unclear">Needs clarification</Badge>
+                  <span className="hero-outcome-text">Launch date</span>
+                </div>
+                <div className="hero-outcome-row">
+                  <Badge tone="unclear">Needs clarification</Badge>
+                  <span className="hero-outcome-text">Budget</span>
+                </div>
+              </div>
+
+              <div className="hero-demo-footer">
+                <button
+                  type="button"
+                  className="link-btn"
+                  onClick={() => setInteractiveOpen(true)}
+                >
+                  Test with your own client message →
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={handleCarryToWorkspace}
+                >
+                  Open in workspace
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="hero-interactive-preview">
+              <div className="hero-presets" role="group" aria-label="Sample requests">
+                {HERO_PRESETS.map((preset) => (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    className={`hero-preset-btn ${
+                      heroText === preset.text ? 'hero-preset-btn--active' : ''
+                    }`}
+                    onClick={() => setHeroText(preset.text)}
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+
+              <div>
+                <label className="sr-only" htmlFor="hero-demo-input">
+                  Try typing a client request
+                </label>
+                <textarea
+                  id="hero-demo-input"
+                  className="hero-demo-input"
+                  rows={2}
+                  maxLength={1200}
+                  value={heroText}
+                  onChange={(e) => setHeroText(e.target.value)}
+                  placeholder="Paste or type a client request..."
+                />
+              </div>
+
+              <div className="preview-input-box" aria-live="polite">
+                <div className="preview-field-head">
+                  <span className="preview-field-label">Detected wording</span>
+                  {readiness && (
+                    <Badge tone={readiness.readyToQuote ? 'confirmed' : 'neutral'}>
+                      Readiness {readiness.score}%
+                    </Badge>
+                  )}
+                </div>
+                <p className="hero-highlighted-quote">
+                  {heroText.trim()
+                    ? renderHighlightedPreview(heroText, highlightRanges)
+                    : 'Type a request above to highlight confirmed and unclear phrases.'}
+                </p>
+              </div>
+
+              <div className="hero-outcome-list">
+                <div className="hero-outcome-row">
+                  <Badge tone="confirmed">Confirmed ({confirmed.length})</Badge>
+                  <span className="hero-outcome-text">
+                    {confirmed.length > 0
+                      ? confirmed
+                          .slice(0, 2)
+                          .map((c) => c.title)
+                          .join(', ')
+                      : 'None detected yet'}
+                  </span>
+                </div>
+                <div className="hero-outcome-row">
+                  <Badge tone="unclear">Needs clarification ({unclear.length})</Badge>
+                  <span className="hero-outcome-text">
+                    {unclear.length > 0
+                      ? unclear
+                          .slice(0, 2)
+                          .map((u) => `"${u.evidence?.text ?? u.title}"`)
+                          .join(', ')
+                      : 'No ambiguous phrases'}
+                  </span>
+                </div>
+                <div className="hero-outcome-row">
+                  <Badge tone="missing">Missing ({missing.length})</Badge>
+                  <span className="hero-outcome-text">
+                    {missing.length > 0
+                      ? missing
+                          .slice(0, 2)
+                          .map((m) => m.title)
+                          .join(', ')
+                      : 'All key items addressed'}
+                  </span>
+                </div>
+              </div>
+
+              <div className="hero-demo-footer">
+                <span className="hero-demo-note">Runs locally in your browser</span>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={handleCarryToWorkspace}
+                >
+                  Open in Freelancer workspace
+                </button>
+              </div>
+            </div>
+          )}
         </Surface>
       </div>
 
@@ -299,12 +339,12 @@ export function HeroSection({
         onClose={() => setConfirmReplaceOpen(false)}
         labelledBy="replace-draft-title"
       >
-        <h2 id="replace-draft-title" className="section-title" style={{ fontSize: '1.25rem' }}>
+        <h2 id="replace-draft-title" className="dialog-heading">
           Replace your saved workspace draft?
         </h2>
-        <p style={{ color: 'var(--text-secondary)', marginTop: 'var(--space-2)' }}>
-          You already have a saved request in your local workspace. Opening this hero
-          example will replace that draft.
+        <p className="dialog-copy">
+          You already have a saved request in your local workspace. Opening this example will
+          replace that draft.
         </p>
         <div className="hero-actions" style={{ marginTop: 'var(--space-4)' }}>
           <button

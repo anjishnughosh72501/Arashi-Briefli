@@ -11,31 +11,27 @@ export function ForBothSidesSection({ onNavigate }: ForBothSidesSectionProps) {
       className="shell-container landing-section"
       aria-labelledby="both-sides-title"
     >
-      <div className="section-heading-row">
-        <span className="section-eyebrow">Freelancer &amp; client alignment</span>
+      <div className="section-heading-row section-heading-row--center">
         <h2 id="both-sides-title" className="section-title">
-          Designed for both sides of the agreement
+          Designed for both sides of the project
         </h2>
         <p className="section-lead">
-          Clear scoping protects the freelancer&apos;s margin and gives the client
-          confidence in what is included before commitment.
+          Freelancers get structured scoping controls; clients get a calm, plain-language
+          portal to confirm what matters.
         </p>
       </div>
 
       <div className="sides-grid">
         <article className="panel side-card">
           <div className="side-card-head">
-            <span className="role-pill role-pill--freelancer">Freelancer workspace</span>
-            <h3>Analyse, verify, and refine</h3>
-            <p>
-              Paste raw client messages, inspect verbatim evidence offsets, edit the
-              7-section brief, run deterministic QA checks, and review client replies
-              before accepting scope updates.
-            </p>
+            <span className="role-pill role-pill--freelancer">Freelancer</span>
+            <h3>Scope with evidence</h3>
             <ul className="side-benefits-list">
-              <li>Eliminate unstated assumptions before writing a proposal</li>
-              <li>Track P1 quote blockers with an explicit Quote Readiness score</li>
-              <li>Keep full version history and tracked tickets per project</li>
+              <li>Analyze client requests</li>
+              <li>Build structured briefs</li>
+              <li>Identify missing requirements</li>
+              <li>Review client responses</li>
+              <li>Track project readiness</li>
             </ul>
           </div>
           <button
@@ -49,17 +45,14 @@ export function ForBothSidesSection({ onNavigate }: ForBothSidesSectionProps) {
 
         <article className="panel side-card">
           <div className="side-card-head">
-            <span className="role-pill role-pill--client">Client portal</span>
-            <h3>Plain language, clear answers</h3>
-            <p>
-              Clients review the proposed project brief without technical jargon, answer
-              prioritised questions, raise review tickets, and approve drafts or request
-              changes.
-            </p>
+            <span className="role-pill role-pill--client">Client</span>
+            <h3>Review without jargon</h3>
             <ul className="side-benefits-list">
-              <li>See exactly what is confirmed versus awaiting clarification</li>
-              <li>Answer top-priority questions in one focused response</li>
-              <li>Approve drafts or log tracked review tickets transparently</li>
+              <li>Review project scope</li>
+              <li>Answer clarification questions</li>
+              <li>Approve briefs</li>
+              <li>Request changes</li>
+              <li>Track feedback</li>
             </ul>
           </div>
           <button

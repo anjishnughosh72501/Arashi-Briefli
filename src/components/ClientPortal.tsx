@@ -138,9 +138,7 @@ export function ClientPortal({
       );
       return false;
     }
-    if (textToSend === undefined) {
-      setReplyDraft('');
-    } else if (finalText === replyDraft.trim()) {
+    if (textToSend === undefined || finalText === replyDraft.trim()) {
       setReplyDraft('');
     }
     setReplyConfirmation('Response received and queued as pending freelancer review.');
@@ -173,7 +171,7 @@ export function ClientPortal({
 
   return (
     <main className="shell-container client-portal">
-      {/* Client Project Overview */}
+      {/* Client Project Summary Header */}
       <section
         className="panel client-overview-bar"
         aria-labelledby="client-project-title"
@@ -188,17 +186,12 @@ export function ClientPortal({
             </span>
           </div>
           <p className="dashboard-client-meta">
-            Freelancer: <strong>{project.freelancerName}</strong> · Client:{' '}
+            Prepared by <strong>{project.freelancerName}</strong> for{' '}
             <strong>{project.clientName}</strong>
           </p>
           {latestActivity && (
             <p className="client-activity-line">
-              Last activity: {latestActivity.summary} (
-              {new Date(latestActivity.createdAt).toLocaleTimeString([], {
-                hour: '2-digit',
-                minute: '2-digit',
-              })}
-              )
+              Latest update: {latestActivity.summary}
             </p>
           )}
         </div>
@@ -213,7 +206,7 @@ export function ClientPortal({
           </button>
           <button
             type="button"
-            className="btn btn-secondary btn-sm"
+            className="btn btn-ghost btn-sm"
             onClick={onResetDemo}
           >
             Reset demo
@@ -222,42 +215,28 @@ export function ClientPortal({
       </section>
 
       <nav className="panel workflow-step-nav no-print" aria-label="Client portal sections">
-        <span className="field-label" style={{ margin: 0 }}>
-          Jump to
-        </span>
         <div className="workflow-step-links">
-          <a className="workflow-step-pill" href="#client-request">
-            Original request
-          </a>
           <a className="workflow-step-pill" href="#client-brief">
-            Proposed brief
+            Project brief
           </a>
           <a className="workflow-step-pill" href="#client-questions">
             Questions ({publishedQuestions.length})
           </a>
           <a className="workflow-step-pill" href="#client-review">
-            Draft review
+            Approval &amp; changes
           </a>
           <a className="workflow-step-pill" href="#client-tickets">
             Tickets ({(project.tickets ?? []).length})
+          </a>
+          <a className="workflow-step-pill" href="#client-request">
+            Original request
           </a>
         </div>
       </nav>
 
       <div className="client-grid">
-        {/* Left Column: Original Request & Proposed Brief */}
+        {/* Left Column: Published Brief & Transparent Original Request */}
         <div className="client-column">
-          <section
-            id="client-request"
-            className="panel"
-            aria-labelledby="client-original-heading"
-          >
-            <h2 id="client-original-heading" className="panel-title">
-              Your original project request
-            </h2>
-            <div className="client-original-box">{publishedOriginal}</div>
-          </section>
-
           <section
             id="client-brief"
             className="panel"
@@ -280,7 +259,7 @@ export function ClientPortal({
 
             {!project.publishedToClient || !brief ? (
               <div className="empty-state">
-                Your freelancer is currently preparing the proposed brief. Switch to the{' '}
+                Your freelancer is preparing the project brief. Switch to the{' '}
                 <strong>Freelancer</strong> view, analyse the request, and click{' '}
                 <strong>Publish to Client Portal</strong> to review it here.
               </div>
@@ -297,31 +276,52 @@ export function ClientPortal({
                       dates: 'Timeline',
                       responsibilities: 'Responsibilities',
                     };
-                    const content =
-                      section.content === 'To be confirmed'
-                        ? 'Awaiting clarification (To be confirmed)'
-                        : section.content;
+                    const isUnsettled = section.content === 'To be confirmed';
                     return (
-                      <div key={section.id} className="client-brief-block">
+                      <div
+                        key={section.id}
+                        className={`client-brief-block${
+                          isUnsettled ? ' client-brief-block--pending' : ''
+                        }`}
+                      >
                         <h3>{labelMap[section.id] ?? section.title}</h3>
-                        <p>{content}</p>
+                        <p>
+                          {isUnsettled
+                            ? 'Pending your confirmation'
+                            : section.content}
+                        </p>
                       </div>
                     );
                   })}
                 <div className="client-brief-block client-brief-block--outstanding">
-                  <h3>Outstanding decisions</h3>
+                  <h3>Outstanding questions</h3>
                   {publishedQuestions.length === 0 ? (
-                    <p>No outstanding decisions remaining.</p>
+                    <p>Everything in this scope is settled.</p>
                   ) : (
                     <p>
-                      {publishedQuestions.length} item(s) are currently{' '}
-                      <strong>Awaiting clarification</strong> /{' '}
-                      <code>To be confirmed</code>.
+                      {publishedQuestions.length} item(s) still need your confirmation in
+                      the questions panel.
                     </p>
                   )}
                 </div>
               </div>
             )}
+          </section>
+
+          <section
+            id="client-request"
+            className="panel"
+            aria-labelledby="client-original-heading"
+          >
+            <details open>
+              <summary className="demo-tools-summary">
+                <h2 id="client-original-heading" className="panel-title">
+                  Your original project request
+                </h2>
+                <span className="status-badge status-pill--neutral">Source record</span>
+              </summary>
+              <div className="client-original-box">{publishedOriginal}</div>
+            </details>
           </section>
         </div>
 
@@ -438,8 +438,8 @@ export function ClientPortal({
                   </h3>
                 </div>
                 <p className="simulator-hint">
-                  Select a predefined client reply for this scenario or write your own
-                  custom response.
+                  Select a sample client reply for this scenario or write your own custom
+                  response.
                 </p>
 
                 <div
@@ -525,17 +525,15 @@ export function ClientPortal({
             aria-labelledby="client-feedback-heading"
           >
             <h2 id="client-feedback-heading" className="panel-title">
-              Draft review actions
+              Approve or request changes
             </h2>
             <p className="client-feedback-note">
-              Let your freelancer know if the current draft looks good or needs changes.
-              Approving a draft records your feedback — unsettled items still require
-              explicit answers.
+              Let your freelancer know whether this draft matches your expectations.
             </p>
 
             <div className="form-field">
               <label htmlFor="client-feedback-input" className="field-label">
-                Optional comment or change details
+                Comment or change details (optional)
               </label>
               <textarea
                 id="client-feedback-input"
@@ -551,13 +549,6 @@ export function ClientPortal({
               <button
                 type="button"
                 className="btn btn-primary"
-                onClick={() => handleFeedbackAction('approved', 'Looks good!')}
-              >
-                Looks good
-              </button>
-              <button
-                type="button"
-                className="btn btn-secondary"
                 onClick={() =>
                   handleFeedbackAction(
                     'approved',
@@ -570,6 +561,13 @@ export function ClientPortal({
               <button
                 type="button"
                 className="btn btn-secondary"
+                onClick={() => handleFeedbackAction('approved', 'Looks good!')}
+              >
+                Looks good
+              </button>
+              <button
+                type="button"
+                className="btn btn-warning-outline"
                 onClick={() =>
                   handleFeedbackAction(
                     'changes_requested',
@@ -581,7 +579,7 @@ export function ClientPortal({
               </button>
               <button
                 type="button"
-                className="btn btn-secondary"
+                className="btn btn-ghost"
                 onClick={() =>
                   handleFeedbackAction(
                     'comment',

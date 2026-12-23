@@ -1,3 +1,5 @@
+import { ROUTES, navigateTo } from '../../navigation/routes';
+
 export function PrivacyLimitsSection() {
   return (
     <section
@@ -5,42 +7,51 @@ export function PrivacyLimitsSection() {
       className="shell-container landing-section"
       aria-labelledby="privacy-limits-title"
     >
-      <div className="section-heading-row">
-        <span className="section-eyebrow">Privacy &amp; transparency</span>
+      <div className="section-heading-row section-heading-row--center">
         <h2 id="privacy-limits-title" className="section-title">
-          Clear boundaries you can inspect
+          Privacy and clear boundaries
         </h2>
         <p className="section-lead">
-          Briefli is built to be honest about what the software knows, where your data
-          lives, and what still requires human judgement.
+          Know how your data is stored, how optional AI assistance behaves, and where human
+          judgement applies.
         </p>
       </div>
 
       <div className="limits-grid">
         <article className="panel limit-card">
-          <h3>Local browser persistence</h3>
+          <h3>Local browser demo</h3>
           <p>
-            Demo project state stays in your browser&apos;s <code>localStorage</code>.
-            No account, password, or server database is required—and you can clear your
-            data in one click.
+            Demo drafts, questions, and feedback remain in your browser&apos;s local storage
+            with one-click deletion and no account required.
           </p>
         </article>
         <article className="panel limit-card">
-          <h3>Optional AI assist (off by default)</h3>
+          <h3>Authenticated workspaces</h3>
           <p>
-            The deterministic rules engine works completely offline after load. Optional
-            AI assist stays disabled unless you explicitly opt in, and every suggestion
-            remains evidence-checked.
+            Signed-in projects persist in PostgreSQL with Row-Level Security so only invited
+            project members can read or update project records.
           </p>
         </article>
         <article className="panel limit-card">
-          <h3>English-first &amp; drafting aid only</h3>
+          <h3>Optional AI &amp; product limits</h3>
           <p>
-            Extraction patterns are English-first. Briefli is a structured scoping and
-            drafting aid designed to align expectations—not a binding contract or legal
-            advice.
+            AI assistance is off by default and every suggestion is checked against exact
+            client wording. Briefli is an English-first drafting aid, not legal advice.
           </p>
         </article>
+      </div>
+
+      <div className="privacy-link-row">
+        <a
+          href={ROUTES.privacy}
+          className="btn btn-secondary btn-sm"
+          onClick={(e) => {
+            e.preventDefault();
+            navigateTo(ROUTES.privacy);
+          }}
+        >
+          Read full Privacy &amp; AI Disclosure
+        </a>
       </div>
     </section>
   );

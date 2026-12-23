@@ -5,65 +5,94 @@ export function HowItWorksSection() {
       className="shell-container landing-section"
       aria-labelledby="how-it-works-title"
     >
-      <div className="section-heading-row">
-        <span className="section-eyebrow">The problem &amp; workflow</span>
+      <div className="section-heading-row section-heading-row--center">
         <h2 id="how-it-works-title" className="section-title">
-          From scattered messages to structured agreement
+          Three steps from request to agreement
         </h2>
         <p className="section-lead">
-          Most scope creep starts before work begins—when ambiguous client messages are
-          turned into assumptions instead of explicit decisions.
+          Keep every project grounded in what the client actually asked for, what still needs
+          an answer, and what both sides approved.
         </p>
-      </div>
-
-      <div className="problem-compare-grid" aria-label="Problem Briefli solves">
-        <article className="panel problem-card">
-          <span className="section-eyebrow">The scoping problem</span>
-          <h3>Assumptions hidden inside informal requests</h3>
-          <p>
-            Clients write &ldquo;modern site quickly, flexible budget&rdquo; across chat
-            or email. Without an explicit breakdown, freelancers guess deliverables, miss
-            hidden blockers, and quote on incomplete facts.
-          </p>
-        </article>
-
-        <article className="panel problem-card problem-card--solution">
-          <span className="section-eyebrow">The Briefli standard</span>
-          <h3>Every claim verified against exact client words</h3>
-          <p>
-            Briefli extracts what is explicitly confirmed, highlights ambiguous phrases for
-            clarification, and marks unstated decisions as <code>To be confirmed</code>{' '}
-            until the client answers.
-          </p>
-        </article>
       </div>
 
       <div className="steps-grid">
         <article className="panel step-card">
-          <div className="step-number">01 — Capture</div>
-          <h3 className="step-title">Paste the raw client request</h3>
+          <div className="step-icon-row">
+            <span className="step-number">01 — Capture</span>
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+              className="step-icon"
+            >
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="16" y1="13" x2="8" y2="13" />
+              <line x1="16" y1="17" x2="8" y2="17" />
+            </svg>
+          </div>
+          <h3 className="step-title">Capture the original message</h3>
           <p className="step-copy">
-            Drop in an email or chat message, or select one of the realistic demo
-            scenarios. Briefli keeps the original wording intact as a read-only source of
-            record.
+            Paste a client email or chat message. Briefli preserves the original wording as a
+            read-only source of record.
           </p>
         </article>
 
         <article className="panel step-card">
-          <div className="step-number">02 — Clarify</div>
+          <div className="step-icon-row">
+            <span className="step-number">02 — Clarify</span>
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+              className="step-icon"
+            >
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+          </div>
           <h3 className="step-title">Separate facts from gaps</h3>
           <p className="step-copy">
-            Inspect Confirmed items with exact character offsets, Unclear terms flagged
-            for definition, and Missing P1/P2/P3 decisions ranked by quoting impact.
+            Review confirmed items linked to exact quotes alongside unclear phrases and missing
+            quoting decisions.
           </p>
         </article>
 
         <article className="panel step-card">
-          <div className="step-number">03 — Agree</div>
-          <h3 className="step-title">Collaborate and export before quoting</h3>
+          <div className="step-icon-row">
+            <span className="step-number">03 — Agree</span>
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+              className="step-icon"
+            >
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+              <polyline points="22 4 12 14.01 9 11.01" />
+            </svg>
+          </div>
+          <h3 className="step-title">Align and export before quoting</h3>
           <p className="step-copy">
-            Publish questions to the Client Portal, review incoming client replies with
-            proposed resolutions, verify readiness, and export a send-ready project pack.
+            Share questions in the Client Portal, review incoming answers with tracked history,
+            and export a send-ready project pack.
           </p>
         </article>
       </div>

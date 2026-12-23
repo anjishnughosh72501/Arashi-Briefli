@@ -30,10 +30,9 @@ export function FaqCtaSection({ onNavigate }: FaqCtaSectionProps) {
       className="shell-container landing-section"
       aria-labelledby="faq-title"
     >
-      <div className="section-heading-row">
-        <span className="section-eyebrow">Questions</span>
+      <div className="section-heading-row section-heading-row--center">
         <h2 id="faq-title" className="section-title">
-          Frequently asked
+          Frequently asked questions
         </h2>
       </div>
 
@@ -44,20 +43,21 @@ export function FaqCtaSection({ onNavigate }: FaqCtaSectionProps) {
             <FaqChevron />
           </summary>
           <p className="faq-answer">
-            No. Every Confirmed or Unclear item must carry an exact verbatim substring
-            quote from the original request or client reply. Everything else stays
-            marked Missing or <code>To be confirmed</code>.
+            No. Every Confirmed or Unclear item must carry an exact verbatim substring quote
+            from the original request or client reply. Everything else stays marked Missing or
+            To be confirmed.
           </p>
         </details>
 
         <details className="panel faq-item">
           <summary className="faq-question">
-            <span>Do I need an account or API key to use the demo?</span>
+            <span>Do I need an account or API key to try Briefli?</span>
             <FaqChevron />
           </summary>
           <p className="faq-answer">
-            No. The entire deterministic engine, Freelancer workspace, and Client portal
-            run locally in your browser with zero sign-up or API keys.
+            No. The interactive demo, Freelancer workspace, and Client portal run locally in your
+            browser without sign-up or API keys. Accounts are only for collaborative cloud
+            workspaces.
           </p>
         </details>
 
@@ -67,20 +67,16 @@ export function FaqCtaSection({ onNavigate }: FaqCtaSectionProps) {
             <FaqChevron />
           </summary>
           <p className="faq-answer">
-            No. Briefli is a scoping and drafting aid to help freelancers and clients
-            align on facts before quoting. It is not legal advice.
+            No. Briefli is a scoping and drafting aid designed to align expectations before
+            quoting. It does not provide legal advice.
           </p>
         </details>
       </div>
 
       <div className="final-cta-card">
         <div className="final-cta-copy">
-          <span className="section-eyebrow">Clarity before commitment</span>
-          <h2 className="final-cta-headline">Make your next project easier to scope</h2>
-          <p>
-            Explore both the Freelancer workspace and Client portal with seeded demo
-            scenarios or your own project request.
-          </p>
+          <h2 className="final-cta-headline">Make your next project easier to scope.</h2>
+          <p>Start with a client request and turn uncertainty into clarity.</p>
         </div>
         <div className="final-cta-action">
           <button
@@ -88,7 +84,7 @@ export function FaqCtaSection({ onNavigate }: FaqCtaSectionProps) {
             className="btn btn-primary btn-pill btn-lg"
             onClick={() => onNavigate(ROUTES.demo)}
           >
-            Try the demo
+            Try Briefli
           </button>
         </div>
       </div>

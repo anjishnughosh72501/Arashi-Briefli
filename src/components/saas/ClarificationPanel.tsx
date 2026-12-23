@@ -77,7 +77,8 @@ export function ClarificationPanel({
     }
     try {
       await backend.submitClarificationResponse(projectId, questionId, {
-        responseText: text || (isUnknown ? 'Unknown at this time' : 'Needs further clarification'),
+        responseText:
+          text || (isUnknown ? 'Unknown at this time' : 'Needs further clarification'),
         explanation: draftExplanations[questionId] ?? '',
         isUnknown,
         needsClarification: needsClarif,
@@ -119,55 +120,52 @@ export function ClarificationPanel({
   const draftCount = questions.filter((q) => q.status === 'draft').length;
 
   return (
-    <div style={{ display: 'grid', gap: 16 }}>
+    <div className="stack-md">
       {role === 'freelancer' && (
         <Surface padding="md">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-            <h3 style={{ margin: 0 }}>Clarification Questions ({questions.length})</h3>
+          <div className="panel-header">
+            <h2 className="panel-title">Clarification questions ({questions.length})</h2>
             {draftCount > 0 && (
               <Button variant="primary" size="sm" onClick={handlePublishAllDrafts}>
                 Publish {draftCount} draft question{draftCount === 1 ? '' : 's'} to client
               </Button>
             )}
           </div>
-          <div style={{ display: 'grid', gap: 8, marginTop: 12 }}>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <div className="saas-inline-form">
+            <input
+              type="text"
+              value={newQuestionText}
+              onChange={(e) => setNewQuestionText(e.target.value)}
+              placeholder="Add a custom clarification question..."
+              className="field-input"
+            />
+            <select
+              value={newPriority}
+              onChange={(e) => setNewPriority(Number(e.target.value) as 1 | 2 | 3)}
+              className="scenario-select"
+            >
+              <option value={1}>P1 (Critical)</option>
+              <option value={2}>P2 (Important)</option>
+              <option value={3}>P3 (Optional)</option>
+            </select>
+            <label className="ai-toggle-label">
               <input
-                type="text"
-                value={newQuestionText}
-                onChange={(e) => setNewQuestionText(e.target.value)}
-                placeholder="Add a custom clarification question..."
-                className="input-field"
-                style={{ flex: 1, minWidth: 220 }}
+                type="checkbox"
+                checked={publishNow}
+                onChange={(e) => setPublishNow(e.target.checked)}
               />
-              <select
-                value={newPriority}
-                onChange={(e) => setNewPriority(Number(e.target.value) as 1 | 2 | 3)}
-                className="input-field"
-              >
-                <option value={1}>P1 (Critical)</option>
-                <option value={2}>P2 (Important)</option>
-                <option value={3}>P3 (Optional)</option>
-              </select>
-              <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.88rem' }}>
-                <input
-                  type="checkbox"
-                  checked={publishNow}
-                  onChange={(e) => setPublishNow(e.target.checked)}
-                />
-                Publish now
-              </label>
-              <Button variant="secondary" size="sm" onClick={handleCreateQuestion}>
-                Add question
-              </Button>
-            </div>
+              <span>Publish now</span>
+            </label>
+            <Button variant="secondary" size="sm" onClick={handleCreateQuestion}>
+              Add question
+            </Button>
           </div>
         </Surface>
       )}
 
       {questions.length === 0 ? (
         <Surface padding="lg">
-          <p style={{ margin: 0, color: 'var(--text-muted)' }}>
+          <p className="muted-copy">
             {role === 'freelancer'
               ? 'No clarification questions yet. Run analysis or add a question above.'
               : 'No clarification questions have been published to you yet.'}
@@ -182,10 +180,12 @@ export function ClarificationPanel({
 
           return (
             <Surface key={q.id} padding="md">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10, flexWrap: 'wrap' }}>
+              <div className="item-card-top">
                 <div>
-                  <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 6 }}>
-                    <Badge variant={q.priority === 1 ? 'unclear' : 'neutral'}>P{q.priority}</Badge>
+                  <div className="header-actions" style={{ marginBottom: 'var(--space-2)' }}>
+                    <Badge variant={q.priority === 1 ? 'unclear' : 'neutral'}>
+                      P{q.priority}
+                    </Badge>
                     <Badge
                       variant={
                         q.status === 'resolved'
@@ -198,7 +198,7 @@ export function ClarificationPanel({
                       {q.status.toUpperCase()}
                     </Badge>
                   </div>
-                  <div style={{ fontWeight: 600, fontSize: '1rem' }}>{q.question_text}</div>
+                  <div className="item-title">{q.question_text}</div>
                 </div>
                 {role === 'freelancer' && q.status === 'draft' && (
                   <Button
@@ -212,20 +212,11 @@ export function ClarificationPanel({
               </div>
 
               {qResponses.length > 0 && (
-                <div style={{ marginTop: 12, display: 'grid', gap: 8 }}>
+                <div className="stack-sm" style={{ marginTop: 'var(--space-3)' }}>
                   {qResponses.map((resp) => (
-                    <div
-                      key={resp.id}
-                      style={{
-                        padding: 10,
-                        borderRadius: 8,
-                        background: 'var(--surface-2)',
-                        border: '1px solid var(--border)',
-                        fontSize: '0.9rem',
-                      }}
-                    >
-                      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
-                        <strong>Client Response</strong>
+                    <div key={resp.id} className="item-card">
+                      <div className="item-card-top">
+                        <strong>Client response</strong>
                         <Badge
                           variant={
                             resp.review_status === 'accepted'
@@ -238,28 +229,24 @@ export function ClarificationPanel({
                           {resp.review_status.toUpperCase()}
                         </Badge>
                       </div>
-                      <p style={{ margin: '6px 0 4px' }}>{resp.response_text}</p>
+                      <p className="feedback-body-text">{resp.response_text}</p>
                       {resp.explanation && (
-                        <p style={{ margin: '0 0 4px', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
-                          Explanation: {resp.explanation}
-                        </p>
+                        <p className="muted-copy">Explanation: {resp.explanation}</p>
                       )}
                       {resp.is_unknown && (
-                        <span style={{ fontSize: '0.82rem', color: 'var(--status-unclear-ink)' }}>Marked as unknown · </span>
+                        <span className="status-badge status-unclear">Marked as unknown</span>
                       )}
                       {resp.needs_clarification && (
-                        <span style={{ fontSize: '0.82rem', color: 'var(--status-unclear-ink)' }}>
-                          Requested further clarification ·{' '}
+                        <span className="status-badge status-unclear">
+                          Requested further clarification
                         </span>
                       )}
                       {resp.review_note && (
-                        <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-                          Review note: {resp.review_note}
-                        </div>
+                        <div className="muted-copy">Review note: {resp.review_note}</div>
                       )}
 
                       {role === 'freelancer' && resp.review_status === 'pending' && (
-                        <div style={{ display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
+                        <div className="saas-inline-form" style={{ marginTop: 'var(--space-2)' }}>
                           <input
                             type="text"
                             value={reviewNotes[resp.id] ?? ''}
@@ -267,22 +254,21 @@ export function ClarificationPanel({
                               setReviewNotes((p) => ({ ...p, [resp.id]: e.target.value }))
                             }
                             placeholder="Review note (optional)"
-                            className="input-field"
-                            style={{ flex: 1, minWidth: 180 }}
+                            className="field-input"
                           />
                           <Button
                             variant="primary"
                             size="sm"
                             onClick={() => handleReview(resp.id, 'accepted')}
                           >
-                            Accept & resolve
+                            Accept &amp; resolve
                           </Button>
                           <Button
                             variant="secondary"
                             size="sm"
                             onClick={() => handleReview(resp.id, 'rejected')}
                           >
-                            Reject & reopen
+                            Reject &amp; reopen
                           </Button>
                         </div>
                       )}
@@ -292,13 +278,13 @@ export function ClarificationPanel({
               )}
 
               {qAttachments.length > 0 && (
-                <div style={{ marginTop: 8, fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+                <div className="muted-copy" style={{ marginTop: 'var(--space-2)' }}>
                   Attachments: {qAttachments.map((a) => a.file_name).join(', ')}
                 </div>
               )}
 
               {role === 'client' && q.status !== 'resolved' && q.status !== 'draft' && (
-                <div style={{ marginTop: 12, display: 'grid', gap: 8 }}>
+                <div className="form-stack" style={{ marginTop: 'var(--space-3)' }}>
                   <textarea
                     rows={2}
                     value={draftAnswers[q.id] ?? ''}
@@ -306,7 +292,7 @@ export function ClarificationPanel({
                       setDraftAnswers((p) => ({ ...p, [q.id]: e.target.value }))
                     }
                     placeholder="Your answer..."
-                    className="input-field"
+                    className="field-textarea"
                   />
                   <input
                     type="text"
@@ -315,10 +301,10 @@ export function ClarificationPanel({
                       setDraftExplanations((p) => ({ ...p, [q.id]: e.target.value }))
                     }
                     placeholder="Optional context or explanation..."
-                    className="input-field"
+                    className="field-input"
                   />
-                  <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'center', fontSize: '0.88rem' }}>
-                    <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  <div className="form-inline-row">
+                    <label className="ai-toggle-label">
                       <input
                         type="checkbox"
                         checked={Boolean(isUnknownMap[q.id])}
@@ -326,9 +312,9 @@ export function ClarificationPanel({
                           setIsUnknownMap((p) => ({ ...p, [q.id]: e.target.checked }))
                         }
                       />
-                      I don&apos;t know yet
+                      <span>I don&apos;t know yet</span>
                     </label>
-                    <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                    <label className="ai-toggle-label">
                       <input
                         type="checkbox"
                         checked={Boolean(needsClarifMap[q.id])}
@@ -336,9 +322,9 @@ export function ClarificationPanel({
                           setNeedsClarifMap((p) => ({ ...p, [q.id]: e.target.checked }))
                         }
                       />
-                      Need further clarification
+                      <span>Need further clarification</span>
                     </label>
-                    <label style={{ fontSize: '0.85rem' }}>
+                    <label className="field-label" style={{ margin: 0 }}>
                       Attach reference:{' '}
                       <input
                         type="file"

@@ -209,14 +209,16 @@ export function App() {
 
       {isDemoRoute && (
         <div className="demo-banner no-print" role="note">
-          <span>
-            Demo environment — no account required. Project data stays in your browser.
-          </span>
-          <span>
-            {!demoState.storageAvailable
-              ? 'In-memory mode (localStorage unavailable)'
-              : '100% local rules engine · Zero API key required'}
-          </span>
+          <div className="demo-banner-inner">
+            <span>
+              Demo environment — no account required. Project data stays in your browser.
+            </span>
+            <span>
+              {!demoState.storageAvailable
+                ? 'In-memory mode (localStorage unavailable)'
+                : 'Runs locally · No API key required'}
+            </span>
+          </div>
         </div>
       )}
 

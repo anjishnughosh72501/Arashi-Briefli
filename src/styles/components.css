@@ -133,6 +133,41 @@
   font-weight: 600;
 }
 
+.btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-secondary);
+  box-shadow: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--surface-secondary);
+    border-color: transparent;
+    color: var(--text-primary);
+  }
+}
+
+.btn-danger {
+  background: var(--status-missing-bg);
+  border-color: var(--status-missing-border);
+  color: var(--status-missing-ink);
+  box-shadow: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-danger:hover:not(:disabled) {
+    background: var(--status-missing-ink);
+    border-color: var(--status-missing-ink);
+    color: #ffffff;
+  }
+}
+
+.btn-loading {
+  opacity: 0.78;
+  cursor: wait;
+}
+
 .btn-copied {
   background: var(--status-confirmed-bg);
   border-color: var(--status-confirmed-border);
@@ -258,6 +293,27 @@
   margin-top: var(--space-3);
   font-size: 0.875rem;
   font-weight: 500;
+}
+
+.alert-banner--info {
+  border-color: var(--border);
+  background: var(--surface-secondary);
+  color: var(--text-primary);
+  margin-top: 0;
+}
+
+.alert-banner--warning {
+  border-color: var(--status-unclear-border);
+  background: var(--status-unclear-bg);
+  color: var(--status-unclear-ink);
+  margin-top: 0;
+}
+
+.alert-banner--success {
+  border-color: var(--status-confirmed-border);
+  background: var(--status-confirmed-bg);
+  color: var(--status-confirmed-ink);
+  margin-top: 0;
 }
 
 .alert-banner--row {
@@ -1158,6 +1214,23 @@
   box-shadow: var(--shadow-sm);
 }
 
+.ui-surface--subtle {
+  background: var(--surface-secondary);
+  box-shadow: none;
+}
+
+.ui-surface--pad-sm {
+  padding: var(--space-3);
+}
+
+.ui-surface--pad-md {
+  padding: var(--space-4);
+}
+
+.ui-surface--pad-lg {
+  padding: var(--space-5);
+}
+
 .ui-surface--glass {
   background: var(--surface-glass);
   -webkit-backdrop-filter: var(--glass-blur);
@@ -1320,10 +1393,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 44px;
-  min-height: 44px;
-  width: 44px;
-  height: 44px;
+  min-width: 40px;
+  min-height: 40px;
+  width: 40px;
+  height: 40px;
   padding: 0;
   border-radius: var(--radius-control);
   border: 1px solid var(--border);

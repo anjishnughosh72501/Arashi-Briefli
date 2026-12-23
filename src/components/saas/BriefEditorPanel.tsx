@@ -57,7 +57,6 @@ export function BriefEditorPanel({
 
   const isEditable = role === 'freelancer' && selectedVersion?.status === 'draft';
 
-  // Debounced autosave for draft edits
   useEffect(() => {
     if (!isEditable || !selectedVersion) return;
     const changed =
@@ -88,7 +87,16 @@ export function BriefEditorPanel({
     }, 900);
 
     return () => window.clearTimeout(timer);
-  }, [draftTitle, draftSections, isEditable, selectedVersion, backend, projectId, onRefresh, onNotify]);
+  }, [
+    draftTitle,
+    draftSections,
+    isEditable,
+    selectedVersion,
+    backend,
+    projectId,
+    onRefresh,
+    onNotify,
+  ]);
 
   const handlePublish = async () => {
     if (!selectedVersion) return;
@@ -109,7 +117,9 @@ export function BriefEditorPanel({
     try {
       const created = await backend.createDraftFromBriefVersion(projectId, selectedVersion.id);
       setSelectedId(created.id);
-      onNotify(`Created draft v${created.version_number} from v${selectedVersion.version_number}.`);
+      onNotify(
+        `Created draft v${created.version_number} from v${selectedVersion.version_number}.`
+      );
       await onRefresh();
     } catch (err) {
       onNotify(err instanceof Error ? err.message : 'Failed to restore version.');
@@ -151,10 +161,10 @@ export function BriefEditorPanel({
   if (!selectedVersion) {
     return (
       <Surface padding="lg">
-        <h2 style={{ marginTop: 0 }}>Structured Brief</h2>
-        <p style={{ color: 'var(--text-muted)' }}>
+        <h2 className="panel-title">Structured Brief</h2>
+        <p className="muted-copy" style={{ marginTop: 'var(--space-2)' }}>
           {role === 'freelancer'
-            ? 'Run an analysis on the client request to generate the 10-section structured brief.'
+            ? 'Run an analysis on the client request to generate the structured brief.'
             : 'No published brief version is available yet. Your freelancer will publish one shortly.'}
         </p>
       </Surface>
@@ -170,37 +180,44 @@ export function BriefEditorPanel({
   const compareVersion = briefVersions.find((b) => b.id === compareId) ?? null;
 
   return (
-    <div style={{ display: 'grid', gap: 16 }}>
+    <div className="stack-md">
       <Surface padding="md">
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', justifyContent: 'space-between' }}>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
-            <label style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span style={{ fontWeight: 600, fontSize: '0.9rem' }}>Version:</span>
-              <select
-                value={selectedVersion.id}
-                onChange={(e) => setSelectedId(e.target.value)}
-                className="input-field"
-              >
-                {briefVersions.map((v) => (
-                  <option key={v.id} value={v.id}>
-                    v{v.version_number} ({v.status})
-                  </option>
-                ))}
-              </select>
+        <div className="saas-toolbar-row">
+          <div className="header-actions">
+            <label htmlFor="brief-version-select" className="field-label" style={{ margin: 0 }}>
+              Version
             </label>
-            <Badge variant={selectedVersion.status === 'approved' ? 'confirmed' : selectedVersion.status === 'published' ? 'neutral' : 'unclear'}>
+            <select
+              id="brief-version-select"
+              value={selectedVersion.id}
+              onChange={(e) => setSelectedId(e.target.value)}
+              className="scenario-select"
+            >
+              {briefVersions.map((v) => (
+                <option key={v.id} value={v.id}>
+                  v{v.version_number} ({v.status})
+                </option>
+              ))}
+            </select>
+            <Badge
+              variant={
+                selectedVersion.status === 'approved'
+                  ? 'confirmed'
+                  : selectedVersion.status === 'published'
+                    ? 'neutral'
+                    : 'unclear'
+              }
+            >
               {selectedVersion.status.toUpperCase()}
             </Badge>
-            <code style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-              hash: {selectedVersion.content_hash.slice(0, 12)}
-            </code>
-            {saving && <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Saving...</span>}
+            <code className="offset-tag">{selectedVersion.content_hash.slice(0, 12)}</code>
+            {saving && <span className="muted-copy">Saving...</span>}
             {!saving && lastSavedAt && isEditable && (
-              <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Autosaved at {lastSavedAt}</span>
+              <span className="muted-copy">Autosaved at {lastSavedAt}</span>
             )}
           </div>
 
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+          <div className="header-actions">
             {briefVersions.length > 1 && (
               <Button variant="secondary" size="sm" onClick={() => setShowDiff((s) => !s)}>
                 {showDiff ? 'Hide comparison' : 'Compare versions'}
@@ -220,13 +237,20 @@ export function BriefEditorPanel({
         </div>
 
         {showDiff && briefVersions.length > 1 && (
-          <div style={{ marginTop: 14, paddingTop: 14, borderTop: '1px solid var(--border)' }}>
-            <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-              <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>Compare against:</span>
+          <div className="saas-diff-box">
+            <div className="form-inline-row" style={{ marginBottom: 'var(--space-3)' }}>
+              <label htmlFor="brief-compare-select" className="field-label" style={{ margin: 0 }}>
+                Compare against
+              </label>
               <select
-                value={compareId || briefVersions.find((b) => b.id !== selectedVersion.id)?.id || ''}
+                id="brief-compare-select"
+                value={
+                  compareId ||
+                  briefVersions.find((b) => b.id !== selectedVersion.id)?.id ||
+                  ''
+                }
                 onChange={(e) => setCompareId(e.target.value)}
-                className="input-field"
+                className="scenario-select"
               >
                 {briefVersions
                   .filter((b) => b.id !== selectedVersion.id)
@@ -236,28 +260,27 @@ export function BriefEditorPanel({
                     </option>
                   ))}
               </select>
-            </label>
+            </div>
             {(() => {
               const target =
                 compareVersion ?? briefVersions.find((b) => b.id !== selectedVersion.id);
               if (!target) return null;
               return (
-                <div style={{ display: 'grid', gap: 8 }}>
+                <div className="stack-sm">
                   {selectedVersion.sections.map((sec) => {
                     const prev = target.sections.find((s) => s.id === sec.id);
-                    const changed = prev?.content !== sec.content;
-                    if (!changed) return null;
+                    if (prev?.content === sec.content) return null;
                     return (
-                      <div key={sec.id} style={{ padding: 10, borderRadius: 6, background: 'var(--surface-2)', fontSize: '0.88rem' }}>
+                      <div key={sec.id} className="item-card">
                         <strong>{sec.title}</strong>
-                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 6 }}>
+                        <div className="saas-diff-cols">
                           <div>
-                            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>v{target.version_number}</div>
-                            <pre style={{ whiteSpace: 'pre-wrap', margin: 0 }}>{prev?.content || '—'}</pre>
+                            <div className="field-label">v{target.version_number}</div>
+                            <pre className="question-preview-pre">{prev?.content || '—'}</pre>
                           </div>
                           <div>
-                            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>v{selectedVersion.version_number}</div>
-                            <pre style={{ whiteSpace: 'pre-wrap', margin: 0 }}>{sec.content || '—'}</pre>
+                            <div className="field-label">v{selectedVersion.version_number}</div>
+                            <pre className="question-preview-pre">{sec.content || '—'}</pre>
                           </div>
                         </div>
                       </div>
@@ -270,14 +293,15 @@ export function BriefEditorPanel({
         )}
       </Surface>
 
-      {/* 10-section structured brief */}
       <Surface padding="lg">
-        <div style={{ display: 'grid', gap: 16 }}>
+        <div className="stack-md">
           {draftSections.map((section, idx) => (
-            <div key={section.id} style={{ display: 'grid', gap: 6 }}>
-              <label htmlFor={`sec-${section.id}`} style={{ fontWeight: 700, fontSize: '0.98rem' }}>
-                {idx + 1}. {section.title}
-              </label>
+            <div key={section.id} className="brief-section-card">
+              <div className="brief-section-top">
+                <label htmlFor={`sec-${section.id}`} className="brief-section-title">
+                  {idx + 1}. {section.title}
+                </label>
+              </div>
               {isEditable ? (
                 <textarea
                   id={`sec-${section.id}`}
@@ -288,20 +312,11 @@ export function BriefEditorPanel({
                     next[idx] = { ...section, content: e.target.value };
                     setDraftSections(next);
                   }}
-                  className="input-field"
-                  style={{ fontFamily: 'inherit', resize: 'vertical' }}
+                  className="brief-textarea"
                 />
               ) : (
-                <div
-                  style={{
-                    padding: '10px 12px',
-                    borderRadius: 8,
-                    background: 'var(--surface-2)',
-                    whiteSpace: 'pre-wrap',
-                    fontSize: '0.94rem',
-                  }}
-                >
-                  {section.content || 'To be confirmed'}
+                <div className="client-brief-block">
+                  <p>{section.content || 'To be confirmed'}</p>
                 </div>
               )}
             </div>
@@ -309,42 +324,53 @@ export function BriefEditorPanel({
         </div>
       </Surface>
 
-      {/* Client Approval & History */}
       <Surface padding="md">
-        <h3 style={{ marginTop: 0 }}>Approval Status & History (v{selectedVersion.version_number})</h3>
+        <div className="panel-header">
+          <h3 className="panel-title">
+            Approval status &amp; history (v{selectedVersion.version_number})
+          </h3>
+        </div>
         {versionApprovals.length === 0 ? (
-          <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
+          <p className="muted-copy">
             No approval or change-request recorded for v{selectedVersion.version_number} yet.
           </p>
         ) : (
-          <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 12px', display: 'grid', gap: 8 }}>
+          <ul className="item-list" style={{ marginBottom: 'var(--space-3)' }}>
             {versionApprovals.map((app) => (
-              <li key={app.id} style={{ padding: 10, borderRadius: 6, background: 'var(--surface-2)', fontSize: '0.9rem' }}>
-                <strong>{app.decision === 'approved' ? 'Approved' : 'Changes requested'}</strong> ·{' '}
-                <code>{app.version_content_hash.slice(0, 10)}</code> ·{' '}
-                <span style={{ color: 'var(--text-muted)' }}>
-                  {new Date(app.created_at).toLocaleString()}
-                </span>
-                {app.comment && <p style={{ margin: '4px 0 0' }}>{app.comment}</p>}
+              <li key={app.id} className="item-card">
+                <div className="item-card-top">
+                  <strong>
+                    {app.decision === 'approved' ? 'Approved' : 'Changes requested'}
+                  </strong>
+                  <span className="feedback-time">
+                    {new Date(app.created_at).toLocaleString()}
+                  </span>
+                </div>
+                <code className="offset-tag">{app.version_content_hash.slice(0, 10)}</code>
+                {app.comment && <p className="feedback-body-text">{app.comment}</p>}
               </li>
             ))}
           </ul>
         )}
 
         {role === 'client' && selectedVersion.status === 'published' && (
-          <div style={{ display: 'grid', gap: 10, marginTop: 12 }}>
+          <div className="form-stack" style={{ marginTop: 'var(--space-3)' }}>
             <textarea
               rows={2}
               value={approvalComment}
               onChange={(e) => setApprovalComment(e.target.value)}
               placeholder="Optional approval note or requested changes..."
-              className="input-field"
+              className="field-textarea"
             />
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <div className="form-actions">
               <Button variant="primary" size="sm" onClick={() => handleApproval('approved')}>
                 Approve v{selectedVersion.version_number}
               </Button>
-              <Button variant="secondary" size="sm" onClick={() => handleApproval('changes_requested')}>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => handleApproval('changes_requested')}
+              >
                 Request changes
               </Button>
             </div>
@@ -352,31 +378,31 @@ export function BriefEditorPanel({
         )}
       </Surface>
 
-      {/* Comments */}
       <Surface padding="md">
-        <h3 style={{ marginTop: 0 }}>Comments on v{selectedVersion.version_number}</h3>
-        <div style={{ display: 'grid', gap: 8, marginBottom: 12 }}>
+        <div className="panel-header">
+          <h3 className="panel-title">Comments on v{selectedVersion.version_number}</h3>
+        </div>
+        <div className="stack-sm" style={{ marginBottom: 'var(--space-3)' }}>
           {versionComments.length === 0 ? (
-            <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', margin: 0 }}>No comments yet.</p>
+            <p className="muted-copy">No comments yet.</p>
           ) : (
             versionComments.map((c) => (
-              <div key={c.id} style={{ padding: 10, borderRadius: 6, background: 'var(--surface-2)', fontSize: '0.9rem' }}>
-                <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+              <div key={c.id} className="item-card">
+                <div className="feedback-time">
                   {new Date(c.created_at).toLocaleString()}
                 </div>
-                <div>{c.body}</div>
+                <div style={{ marginTop: 4 }}>{c.body}</div>
               </div>
             ))
           )}
         </div>
-        <div style={{ display: 'flex', gap: 8 }}>
+        <div className="saas-inline-form">
           <input
             type="text"
             value={commentText}
             onChange={(e) => setCommentText(e.target.value)}
             placeholder="Add a comment on this brief version..."
-            className="input-field"
-            style={{ flex: 1 }}
+            className="field-input"
           />
           <Button variant="secondary" size="sm" onClick={handleAddComment}>
             Comment

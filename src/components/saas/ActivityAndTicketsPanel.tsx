@@ -41,32 +41,25 @@ export function ActivityAndTicketsPanel({
   if (section === 'activity') {
     return (
       <Surface padding="lg">
-        <h3 style={{ marginTop: 0 }}>Project Activity Timeline ({activityEvents.length})</h3>
+        <div className="panel-header">
+          <h2 className="panel-title">Project Activity Timeline ({activityEvents.length})</h2>
+        </div>
         {activityEvents.length === 0 ? (
-          <p style={{ color: 'var(--text-muted)' }}>No activity recorded yet.</p>
+          <p className="muted-copy">No activity recorded yet.</p>
         ) : (
-          <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 10 }}>
+          <ul className="item-list">
             {activityEvents.map((ev) => (
-              <li
-                key={ev.id}
-                style={{
-                  padding: '10px 12px',
-                  borderRadius: 8,
-                  background: 'var(--surface-2)',
-                  borderLeft: '3px solid var(--accent)',
-                  fontSize: '0.9rem',
-                }}
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
-                  <span>
-                    <Badge variant="neutral">{ev.actor_role.toUpperCase()}</Badge>{' '}
-                    <code style={{ fontSize: '0.78rem' }}>{ev.event_type}</code>
-                  </span>
-                  <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+              <li key={ev.id} className="item-card saas-activity-item">
+                <div className="item-card-top">
+                  <div className="header-actions">
+                    <Badge variant="neutral">{ev.actor_role.toUpperCase()}</Badge>
+                    <code className="offset-tag">{ev.event_type}</code>
+                  </div>
+                  <span className="feedback-time">
                     {new Date(ev.created_at).toLocaleString()}
                   </span>
                 </div>
-                <div style={{ marginTop: 4 }}>{ev.summary}</div>
+                <div className="feedback-body-text">{ev.summary}</div>
               </li>
             ))}
           </ul>
@@ -78,8 +71,8 @@ export function ActivityAndTicketsPanel({
   if (section === 'notifications') {
     return (
       <Surface padding="lg">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: 12 }}>
-          <h3 style={{ margin: 0 }}>Notifications ({notifications.length})</h3>
+        <div className="panel-header">
+          <h2 className="panel-title">Notifications ({notifications.length})</h2>
           {notifications.some((n) => !n.read_at) && (
             <Button
               variant="secondary"
@@ -94,40 +87,33 @@ export function ActivityAndTicketsPanel({
           )}
         </div>
         {notifications.length === 0 ? (
-          <p style={{ color: 'var(--text-muted)', margin: 0 }}>No notifications yet.</p>
+          <p className="muted-copy">No notifications yet.</p>
         ) : (
-          <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 8 }}>
+          <ul className="item-list">
             {notifications.map((n) => (
               <li
                 key={n.id}
-                style={{
-                  padding: 10,
-                  borderRadius: 8,
-                  background: n.read_at ? 'var(--surface-2)' : 'var(--surface-1)',
-                  border: '1px solid var(--border)',
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  gap: 10,
-                }}
+                className={`item-card${n.read_at ? '' : ' item-card--selected'}`}
               >
-                <div>
-                  <strong>{n.title}</strong>{' '}
-                  {!n.read_at && <Badge variant="confirmed">NEW</Badge>}
-                  <div style={{ fontSize: '0.88rem', color: 'var(--text-muted)' }}>{n.body}</div>
+                <div className="item-card-top">
+                  <div className="header-actions">
+                    <strong>{n.title}</strong>
+                    {!n.read_at && <Badge variant="confirmed">NEW</Badge>}
+                  </div>
+                  {!n.read_at && (
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={async () => {
+                        await backend.markNotificationRead(n.id);
+                        await onRefresh();
+                      }}
+                    >
+                      Mark read
+                    </Button>
+                  )}
                 </div>
-                {!n.read_at && (
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={async () => {
-                      await backend.markNotificationRead(n.id);
-                      await onRefresh();
-                    }}
-                  >
-                    Mark read
-                  </Button>
-                )}
+                <div className="feedback-body-text">{n.body}</div>
               </li>
             ))}
           </ul>
@@ -136,17 +122,18 @@ export function ActivityAndTicketsPanel({
     );
   }
 
-  // Tickets view
   return (
-    <div style={{ display: 'grid', gap: 16 }}>
+    <div className="stack-md">
       <Surface padding="md">
-        <h3 style={{ marginTop: 0 }}>Open Support or Review Ticket</h3>
-        <div style={{ display: 'grid', gap: 8 }}>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <div className="panel-header">
+          <h2 className="panel-title">Open support or review ticket</h2>
+        </div>
+        <div className="form-stack">
+          <div className="saas-inline-form">
             <select
               value={kind}
               onChange={(e) => setKind(e.target.value as TicketKind)}
-              className="input-field"
+              className="scenario-select"
             >
               <option value="review">Review request</option>
               <option value="complaint">Complaint / Escalation</option>
@@ -156,8 +143,7 @@ export function ActivityAndTicketsPanel({
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
               placeholder="Ticket subject"
-              className="input-field"
-              style={{ flex: 1, minWidth: 200 }}
+              className="field-input"
             />
           </div>
           <textarea
@@ -165,7 +151,7 @@ export function ActivityAndTicketsPanel({
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             placeholder="Describe the issue or review request..."
-            className="input-field"
+            className="field-textarea"
           />
           <div>
             <Button
@@ -188,9 +174,10 @@ export function ActivityAndTicketsPanel({
 
       {tickets.map((t) => (
         <Surface key={t.id} padding="md">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-            <div>
-              <code>{t.ticket_ref}</code> · <strong>{t.subject}</strong>
+          <div className="item-card-top">
+            <div className="header-actions">
+              <Badge tone="accent">{t.ticket_ref}</Badge>
+              <strong>{t.subject}</strong>
             </div>
             <Badge
               variant={
@@ -204,14 +191,14 @@ export function ActivityAndTicketsPanel({
               {t.status.replace('_', ' ').toUpperCase()}
             </Badge>
           </div>
-          <p style={{ margin: '6px 0', fontSize: '0.9rem' }}>{t.message}</p>
+          <p className="feedback-body-text">{t.message}</p>
           {t.resolution_note && (
-            <div style={{ fontSize: '0.86rem', color: 'var(--text-muted)' }}>
+            <div className="muted-copy" style={{ marginTop: 'var(--space-2)' }}>
               Resolution: {t.resolution_note}
             </div>
           )}
           {role === 'freelancer' && t.status !== 'resolved' && (
-            <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
+            <div className="saas-inline-form" style={{ marginTop: 'var(--space-3)' }}>
               <input
                 type="text"
                 value={resolutionNotes[t.id] ?? ''}
@@ -219,8 +206,7 @@ export function ActivityAndTicketsPanel({
                   setResolutionNotes((p) => ({ ...p, [t.id]: e.target.value }))
                 }
                 placeholder="Resolution or review note..."
-                className="input-field"
-                style={{ flex: 1, minWidth: 180 }}
+                className="field-input"
               />
               {(['in_review', 'resolved'] as TicketStatus[]).map((st) => (
                 <Button

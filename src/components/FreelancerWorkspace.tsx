@@ -1,11 +1,12 @@
+import { useState } from 'react';
 import type { BriefReviewReport } from '../demo/reviewEngine';
 import type { DemoProject, TicketKind, TicketStatus } from '../demo/types';
 import type { GeneratedBrief } from '../engine/brief';
 import type { ReplyProposal } from '../engine/reply';
 import type { Item, Question } from '../engine/types';
-import { AnalysisPane } from './AnalysisPane';
+import { AnalysisPane, type AnalysisTabId } from './AnalysisPane';
 import { ClientFeedbackPanel } from './ClientFeedbackPanel';
-import { FreelancerDashboardHeader } from './FreelancerDashboardHeader';
+import { FreelancerDashboardHeader, type WorkspaceStage } from './FreelancerDashboardHeader';
 import { OriginalPane } from './OriginalPane';
 import { QualityReviewPanel } from './QualityReviewPanel';
 import { ReplyLoopPanel } from './ReplyLoopPanel';
@@ -109,11 +110,35 @@ export function FreelancerWorkspace({
   onCreateTicket,
   onUpdateTicketStatus,
 }: FreelancerWorkspaceProps) {
+  const [analysisTab, setAnalysisTab] = useState<AnalysisTabId>('review');
+  const [activeStage, setActiveStage] = useState<WorkspaceStage>('analysis');
+  const [sourceCollapsed, setSourceCollapsed] = useState(false);
+
+  const handleSelectStage = (stage: WorkspaceStage) => {
+    setActiveStage(stage);
+    if (stage === 'request') {
+      setSourceCollapsed(false);
+    } else if (stage === 'analysis') {
+      setAnalysisTab('review');
+    } else if (stage === 'brief') {
+      setAnalysisTab('brief');
+    } else if (stage === 'questions') {
+      setAnalysisTab('questions');
+    }
+  };
+
+  const handleTabChange = (tab: AnalysisTabId) => {
+    setAnalysisTab(tab);
+    setActiveStage(tab === 'review' ? 'analysis' : tab);
+  };
+
   return (
     <div className="freelancer-page">
       <FreelancerDashboardHeader
         project={project}
+        activeStage={activeStage}
         isAnalysisStale={isAnalysisStale}
+        onSelectStage={handleSelectStage}
         onSelectScenario={onSelectScenario}
         onPublishToClient={onPublishToClient}
         onOpenSendPack={onOpenSendPack}
@@ -132,8 +157,13 @@ export function FreelancerWorkspace({
             onDraftChange={onDraftChange}
             analysis={project.analysis}
             isEditing={isEditing}
+            isCollapsed={sourceCollapsed}
+            onToggleCollapse={() => setSourceCollapsed((prev) => !prev)}
             onAnalyze={onAnalyze}
-            onEditRequest={() => setIsEditing(true)}
+            onEditRequest={() => {
+              setSourceCollapsed(false);
+              setIsEditing(true);
+            }}
             onTryExample={onTryExample}
             onClear={onClear}
             selectedItemId={selectedItemId}
@@ -147,6 +177,8 @@ export function FreelancerWorkspace({
             analysis={project.analysis}
             brief={project.brief}
             questions={project.questions}
+            activeTab={analysisTab}
+            onTabChange={handleTabChange}
             isLoading={isLoading}
             aiNotice={aiNotice}
             selectedItemId={selectedItemId}
@@ -182,9 +214,13 @@ export function FreelancerWorkspace({
           <details className="demo-tools-disclosure no-print">
             <summary className="demo-tools-summary">
               <span>More tools — Quality review, feedback check, and tickets</span>
-              <span className="status-badge status-pill--neutral">Optional</span>
+              <span className="status-badge status-pill--neutral">
+                {(project.feedback?.length ?? 0) + (project.tickets?.length ?? 0) > 0
+                  ? `${project.feedback.length} feedback · ${(project.tickets ?? []).length} tickets`
+                  : 'Optional'}
+              </span>
             </summary>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)', marginTop: 'var(--space-3)' }}>
+            <div className="stack-md" style={{ marginTop: 'var(--space-3)' }}>
               {project.analysis && (
                 <QualityReviewPanel
                   report={reviewReport}

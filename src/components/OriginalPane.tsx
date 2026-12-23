@@ -9,6 +9,8 @@ interface OriginalPaneProps {
   onDraftChange: (value: string) => void;
   analysis: Analysis | null;
   isEditing: boolean;
+  isCollapsed?: boolean;
+  onToggleCollapse?: () => void;
   onAnalyze: () => void;
   onEditRequest: () => void;
   onTryExample: () => void;
@@ -58,6 +60,8 @@ export function OriginalPane({
   onDraftChange,
   analysis,
   isEditing,
+  isCollapsed = false,
+  onToggleCollapse,
   onAnalyze,
   onEditRequest,
   onTryExample,
@@ -121,21 +125,33 @@ export function OriginalPane({
   return (
     <section className="panel" aria-labelledby="original-pane-heading">
       <div className="panel-header">
-        <h2 id="original-pane-heading" className="panel-title">
-          Original request
-        </h2>
         <div className="header-actions">
-          <button type="button" className="btn btn-secondary" onClick={onTryExample}>
+          <h2 id="original-pane-heading" className="panel-title">
+            Original request
+          </h2>
+          {onToggleCollapse && (
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              aria-expanded={!isCollapsed}
+              onClick={onToggleCollapse}
+            >
+              {isCollapsed ? 'Expand' : 'Collapse'}
+            </button>
+          )}
+        </div>
+        <div className="header-actions">
+          <button type="button" className="btn btn-secondary btn-sm" onClick={onTryExample}>
             Try an example
           </button>
           {showReadOnly ? (
-            <button type="button" className="btn" onClick={onEditRequest}>
+            <button type="button" className="btn btn-sm" onClick={onEditRequest}>
               Edit request
             </button>
           ) : null}
           <button
             type="button"
-            className="btn"
+            className="btn btn-sm"
             onClick={() => setConfirmClearOpen(true)}
             disabled={isEmpty && analysis === null}
           >
@@ -149,12 +165,12 @@ export function OriginalPane({
         onClose={() => setConfirmClearOpen(false)}
         labelledBy="confirm-clear-title"
       >
-        <h2 id="confirm-clear-title" style={{ fontSize: '1.25rem' }}>
+        <h2 id="confirm-clear-title" className="dialog-heading">
           Clear current draft?
         </h2>
-        <p style={{ color: 'var(--ink-secondary)', marginTop: 'var(--space-2)' }}>
-          This clears the request text, analysis, brief, and questions from your
-          local workspace.
+        <p className="dialog-copy">
+          This clears the request text, analysis, brief, and questions from your local
+          workspace.
         </p>
         <div className="header-actions" style={{ marginTop: 'var(--space-4)' }}>
           <button
@@ -177,7 +193,13 @@ export function OriginalPane({
         </div>
       </Dialog>
 
-      {showReadOnly ? (
+      {isCollapsed ? (
+        <p className="collapsed-source-summary">
+          {draftText.trim()
+            ? `“${draftText.trim().slice(0, 140)}${draftText.trim().length > 140 ? '…' : ''}”`
+            : 'No request text entered yet.'}
+        </p>
+      ) : showReadOnly ? (
         <div>
           <p className="field-label">
             Read-only original wording (click any Confirmed or Unclear item to highlight)
@@ -226,7 +248,7 @@ export function OriginalPane({
               </div>
               {selectedItem.evidence && (
                 <div className="item-quote" style={{ marginTop: 'var(--space-1)' }}>
-                  Exact quote: “{selectedItem.evidence.text}”
+                  Exact quote: &ldquo;{selectedItem.evidence.text}&rdquo;
                 </div>
               )}
               <p className="item-reason" style={{ marginTop: 'var(--space-1)' }}>
@@ -279,15 +301,14 @@ export function OriginalPane({
             </label>
             {aiAssistEnabled && (
               <p className="ai-privacy-notice">
-                <strong>AI consent notice:</strong> When enabled, your request text is sent
-                to Google Gemini (or Anthropic fallback, if configured) to suggest extra
-                items. Do not include sensitive personal data. All suggestions are still
-                checked against the client’s exact words.
+                <strong>AI consent notice:</strong> When enabled, your request text is sent to
+                Google Gemini (or configured fallback) to suggest extra items. Do not include
+                sensitive personal data. Suggestions are verified against exact client wording.
               </p>
             )}
           </div>
 
-          <div style={{ marginTop: '1rem' }}>
+          <div style={{ marginTop: 'var(--space-4)' }}>
             <button
               type="button"
               className="btn btn-primary"

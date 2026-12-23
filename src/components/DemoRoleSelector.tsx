@@ -66,10 +66,10 @@ export function DemoRoleSelector({ onNavigate, onResetDemo }: DemoRoleSelectorPr
         aria-label="Demo privacy and controls"
       >
         <div>
-          <h2 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '4px' }}>
+          <h2 className="demo-privacy-title">
             Local demo data &amp; controls
           </h2>
-          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
+          <p className="demo-privacy-copy">
             All drafts, questions, client replies, and feedback stay inside your
             browser&apos;s <code>localStorage</code>. Nothing is sent to a server unless
             you enable optional AI assist.

@@ -27,23 +27,48 @@ export function AuthView({ backend, initialInviteToken = '', onAuthenticated }: 
 
   const supabaseReady = backend.mode === 'sandbox' || isSupabaseConfigured();
 
+  const validate = (): string | null => {
+    if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      return 'Please enter a valid email address.';
+    }
+    if (tab !== 'reset' && password.length < 6) {
+      return 'Password must be at least 6 characters.';
+    }
+    if (tab === 'register' && !fullName.trim()) {
+      return 'Please enter your full name.';
+    }
+    return null;
+  };
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
     setNotice(null);
-    setLoading(true);
 
+    const validationError = validate();
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
+
+    setLoading(true);
     try {
       if (tab === 'reset') {
-        await backend.requestPasswordReset(email);
+        await backend.requestPasswordReset(email.trim());
         setNotice('If an account exists for that email, a password reset link has been sent.');
         return;
       }
 
       const session =
         tab === 'login'
-          ? await backend.login({ email, password })
-          : await backend.register({ email, password, fullName, role, company });
+          ? await backend.login({ email: email.trim(), password })
+          : await backend.register({
+              email: email.trim(),
+              password,
+              fullName: fullName.trim(),
+              role,
+              company: company.trim(),
+            });
 
       let joinedProjectId: string | undefined;
       if (inviteToken.trim()) {
@@ -59,169 +84,202 @@ export function AuthView({ backend, initialInviteToken = '', onAuthenticated }: 
   };
 
   return (
-    <div style={{ maxWidth: 480, margin: '48px auto', padding: '0 16px' }}>
-      <Surface padding="lg">
-        <h1 style={{ marginTop: 0, marginBottom: 8, fontSize: '1.5rem' }}>
-          {tab === 'login'
-            ? 'Sign in to Briefli'
-            : tab === 'register'
-              ? 'Create your Briefli account'
-              : 'Reset your password'}
-        </h1>
-        <p style={{ marginTop: 0, color: 'var(--text-muted)', fontSize: '0.95rem' }}>
-          {inviteToken
-            ? 'Sign in or register to accept your project invitation.'
-            : 'Collaborate on evidence-backed project scopes, briefs, and deliverables.'}
-        </p>
+    <main className="shell-container auth-shell">
+      <Surface padding="lg" className="auth-card">
+        <div className="auth-header">
+          <h1 className="auth-title">
+            {tab === 'login'
+              ? 'Sign in to Briefli'
+              : tab === 'register'
+                ? 'Create your Briefli account'
+                : 'Reset your password'}
+          </h1>
+          <p className="auth-subtitle">
+            {inviteToken
+              ? 'Sign in or register to accept your project invitation.'
+              : 'Collaborate on project scopes, briefs, and deliverables with your clients.'}
+          </p>
+        </div>
 
         {!supabaseReady && (
-          <div
-            role="status"
-            style={{
-              padding: '12px 14px',
-              borderRadius: 8,
-              background: 'var(--surface-2)',
-              border: '1px solid var(--border)',
-              marginBottom: 16,
-              fontSize: '0.9rem',
-            }}
-          >
-            <strong>Supabase not configured:</strong> Set <code>VITE_SUPABASE_URL</code> and{' '}
-            <code>VITE_SUPABASE_ANON_KEY</code> to enable live accounts, or explore the{' '}
+          <div className="alert-banner alert-banner--info" role="status">
+            <strong>Workspace authentication is not configured in this preview.</strong> You can
+            explore the{' '}
+            <button
+              type="button"
+              className="link-btn"
+              onClick={() => navigateTo(ROUTES.demo)}
+            >
+              interactive demo
+            </button>{' '}
+            or inspect the{' '}
             <button
               type="button"
               className="link-btn"
               onClick={() => navigateTo(ROUTES.sandbox)}
-              style={{ fontWeight: 600, textDecoration: 'underline', background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: 'inherit' }}
             >
-              Judge Sandbox
+              Evaluation Sandbox
             </button>{' '}
-            without registration.
+            without an account.
           </div>
         )}
 
-        <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
-          <Button
+        <div className="tabs auth-tabs" role="tablist" aria-label="Authentication mode">
+          <button
             type="button"
-            variant={tab === 'login' ? 'primary' : 'secondary'}
-            size="sm"
-            onClick={() => setTab('login')}
+            role="tab"
+            aria-selected={tab === 'login'}
+            className={`tab-btn${tab === 'login' ? ' tab-btn--active' : ''}`}
+            onClick={() => {
+              setTab('login');
+              setError(null);
+            }}
           >
             Sign in
-          </Button>
-          <Button
+          </button>
+          <button
             type="button"
-            variant={tab === 'register' ? 'primary' : 'secondary'}
-            size="sm"
-            onClick={() => setTab('register')}
+            role="tab"
+            aria-selected={tab === 'register'}
+            className={`tab-btn${tab === 'register' ? ' tab-btn--active' : ''}`}
+            onClick={() => {
+              setTab('register');
+              setError(null);
+            }}
           >
             Register
-          </Button>
-          <Button
+          </button>
+          <button
             type="button"
-            variant={tab === 'reset' ? 'primary' : 'secondary'}
-            size="sm"
-            onClick={() => setTab('reset')}
+            role="tab"
+            aria-selected={tab === 'reset'}
+            className={`tab-btn${tab === 'reset' ? ' tab-btn--active' : ''}`}
+            onClick={() => {
+              setTab('reset');
+              setError(null);
+            }}
           >
-            Forgot password
-          </Button>
+            Reset password
+          </button>
         </div>
 
-        <form onSubmit={handleSubmit} style={{ display: 'grid', gap: 12 }}>
+        <form onSubmit={handleSubmit} noValidate className="form-stack">
           {tab === 'register' && (
             <>
-              <label style={{ display: 'grid', gap: 4 }}>
-                <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>Full name</span>
+              <div className="form-field">
+                <label htmlFor="auth-fullname" className="field-label">
+                  Full name
+                </label>
                 <input
+                  id="auth-fullname"
                   type="text"
                   required
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="Alex Rivera"
-                  className="input-field"
+                  className="field-input"
                 />
-              </label>
+              </div>
 
-              <label style={{ display: 'grid', gap: 4 }}>
-                <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>Account type</span>
+              <div className="form-field">
+                <label htmlFor="auth-role" className="field-label">
+                  Account type
+                </label>
                 <select
+                  id="auth-role"
                   value={role}
                   onChange={(e) => setRole(e.target.value as UserRole)}
-                  className="input-field"
+                  className="scenario-select"
                 >
                   <option value="freelancer">Freelancer / Agency</option>
                   <option value="client">Client</option>
                 </select>
-              </label>
+              </div>
 
-              <label style={{ display: 'grid', gap: 4 }}>
-                <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>Company (optional)</span>
+              <div className="form-field">
+                <label htmlFor="auth-company" className="field-label">
+                  Company (optional)
+                </label>
                 <input
+                  id="auth-company"
                   type="text"
                   value={company}
                   onChange={(e) => setCompany(e.target.value)}
                   placeholder="Acme Studio"
-                  className="input-field"
+                  className="field-input"
                 />
-              </label>
+              </div>
             </>
           )}
 
-          <label style={{ display: 'grid', gap: 4 }}>
-            <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>Email address</span>
+          <div className="form-field">
+            <label htmlFor="auth-email" className="field-label">
+              Email address
+            </label>
             <input
+              id="auth-email"
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@company.com"
-              className="input-field"
+              className="field-input"
             />
-          </label>
+          </div>
 
           {tab !== 'reset' && (
-            <label style={{ display: 'grid', gap: 4 }}>
-              <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>Password</span>
+            <div className="form-field">
+              <label htmlFor="auth-password" className="field-label">
+                Password
+              </label>
               <input
+                id="auth-password"
                 type="password"
                 required
                 minLength={6}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="At least 6 characters"
-                className="input-field"
+                className="field-input"
               />
-            </label>
+            </div>
           )}
 
           {tab !== 'reset' && (
-            <label style={{ display: 'grid', gap: 4 }}>
-              <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>
+            <div className="form-field">
+              <label htmlFor="auth-invite" className="field-label">
                 Invitation token (optional)
-              </span>
+              </label>
               <input
+                id="auth-invite"
                 type="text"
                 value={inviteToken}
                 onChange={(e) => setInviteToken(e.target.value)}
                 placeholder="Paste invitation token if joining a client project"
-                className="input-field"
+                className="field-input"
               />
-            </label>
+            </div>
           )}
 
           {error && (
-            <div role="alert" style={{ color: 'var(--status-missing-ink)', fontSize: '0.9rem', fontWeight: 500 }}>
+            <div className="alert-banner" role="alert" style={{ marginTop: 0 }}>
               {error}
             </div>
           )}
 
           {notice && (
-            <div role="status" style={{ color: 'var(--status-confirmed-ink)', fontSize: '0.9rem', fontWeight: 500 }}>
+            <div className="alert-banner alert-banner--success" role="status">
               {notice}
             </div>
           )}
 
-          <Button type="submit" variant="primary" disabled={loading || !supabaseReady}>
+          <Button
+            type="submit"
+            variant="primary"
+            size="lg"
+            loading={loading}
+            disabled={!supabaseReady}
+          >
             {loading
               ? 'Please wait...'
               : tab === 'login'
@@ -231,7 +289,25 @@ export function AuthView({ backend, initialInviteToken = '', onAuthenticated }: 
                   : 'Send reset email'}
           </Button>
         </form>
+
+        <div className="auth-footer-links">
+          <button
+            type="button"
+            className="link-btn"
+            onClick={() => navigateTo(ROUTES.demo)}
+          >
+            Try without an account
+          </button>
+          <span aria-hidden="true">·</span>
+          <button
+            type="button"
+            className="link-btn"
+            onClick={() => navigateTo(ROUTES.privacy)}
+          >
+            Privacy &amp; AI Disclosure
+          </button>
+        </div>
       </Surface>
-    </div>
+    </main>
   );
 }

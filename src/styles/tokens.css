@@ -140,6 +140,14 @@
   /* Layout */
   --container-max: 1140px;
   --workspace-max: 1360px;
+  --sidebar-width: 244px;
+  --sidebar-collapsed-width: 68px;
+
+  /* Legacy Variable Safeguards */
+  --ink-secondary: var(--text-secondary);
+  --accent-danger: var(--status-missing-ink);
+  --accent-danger-bg: var(--status-missing-bg);
+  --accent-danger-border: var(--status-missing-border);
 
   /* Unified Motion & Transition Tokens */
   --duration-fast: 140ms;

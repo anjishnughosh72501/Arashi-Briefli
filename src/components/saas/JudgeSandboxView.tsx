@@ -64,34 +64,21 @@ export function JudgeSandboxView({ onNotify }: JudgeSandboxViewProps) {
   };
 
   return (
-    <div style={{ maxWidth: 1200, margin: '24px auto', padding: '0 16px', display: 'grid', gap: 16 }}>
-      {/* Obvious SIMULATION Banner */}
-      <div
-        role="region"
-        aria-label="Simulation notice"
-        style={{
-          padding: '12px 16px',
-          borderRadius: 10,
-          background: 'var(--surface-2)',
-          border: '2px dashed var(--accent)',
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: 10,
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+    <main className="shell-container sandbox-shell">
+      <div className="sandbox-notice-bar" role="region" aria-label="Simulation notice">
+        <div className="sandbox-notice-copy">
           <Badge variant="unclear">SIMULATION</Badge>
           <strong>Randomized Judge Sandbox</strong>
-          <span style={{ fontSize: '0.9rem', color: 'var(--text-muted)' }}>
-            Isolated in-memory workspace using real domain & analysis services. Never touches
-            production user data.
+          <span className="muted-copy">
+            Isolated in-memory workspace running real domain &amp; analysis services. Never
+            touches production user data.
           </span>
         </div>
         {report && activeUser && (
-          <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-            <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>Inspect as:</span>
+          <div className="header-actions">
+            <span className="field-label" style={{ margin: 0 }}>
+              Inspect as:
+            </span>
             <Button
               variant={perspective === 'freelancer' ? 'primary' : 'secondary'}
               size="sm"
@@ -110,25 +97,33 @@ export function JudgeSandboxView({ onNotify }: JudgeSandboxViewProps) {
         )}
       </div>
 
-      {/* Generator Controls */}
       <Surface padding="lg">
-        <h1 style={{ marginTop: 0, fontSize: '1.45rem' }}>Configure & Run Sandbox Evaluation</h1>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
-          <label style={{ display: 'grid', gap: 4 }}>
-            <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>Reproducible Seed</span>
+        <div className="panel-header">
+          <h1 className="dashboard-project-title">Configure &amp; Run Sandbox Evaluation</h1>
+        </div>
+
+        <div className="sandbox-controls-grid">
+          <div className="form-field">
+            <label htmlFor="sandbox-seed" className="field-label">
+              Reproducible seed
+            </label>
             <input
+              id="sandbox-seed"
               type="number"
               value={seed}
               onChange={(e) => setSeed(Number(e.target.value) || 1)}
-              className="input-field"
+              className="field-input"
             />
-          </label>
-          <label style={{ display: 'grid', gap: 4 }}>
-            <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>Project Domain</span>
+          </div>
+          <div className="form-field">
+            <label htmlFor="sandbox-domain" className="field-label">
+              Project domain
+            </label>
             <select
+              id="sandbox-domain"
               value={domain}
               onChange={(e) => setDomain(e.target.value as ProjectDomain | 'random')}
-              className="input-field"
+              className="scenario-select"
             >
               <option value="random">Random domain</option>
               <option value="website">Website</option>
@@ -141,63 +136,67 @@ export function JudgeSandboxView({ onNotify }: JudgeSandboxViewProps) {
               <option value="mixed">Mixed</option>
               <option value="general">General</option>
             </select>
-          </label>
-          <label style={{ display: 'grid', gap: 4 }}>
-            <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>Ambiguity Level</span>
+          </div>
+          <div className="form-field">
+            <label htmlFor="sandbox-ambiguity" className="field-label">
+              Ambiguity level
+            </label>
             <select
+              id="sandbox-ambiguity"
               value={ambiguity}
               onChange={(e) => setAmbiguity(e.target.value as 'low' | 'medium' | 'high')}
-              className="input-field"
+              className="scenario-select"
             >
               <option value="low">Low</option>
               <option value="medium">Medium</option>
               <option value="high">High</option>
             </select>
-          </label>
+          </div>
         </div>
 
-        <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', marginTop: 12, fontSize: '0.9rem' }}>
-          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+        <div className="sandbox-checkboxes">
+          <label className="ai-toggle-label">
             <input
               type="checkbox"
               checked={includeConflicts}
               onChange={(e) => setIncludeConflicts(e.target.checked)}
             />
-            Inject contradictory requirements / dates
+            <span>Inject contradictory requirements / dates</span>
           </label>
-          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          <label className="ai-toggle-label">
             <input
               type="checkbox"
               checked={missingDeadline}
               onChange={(e) => setMissingDeadline(e.target.checked)}
             />
-            Omit deadline
+            <span>Omit deadline</span>
           </label>
-          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          <label className="ai-toggle-label">
             <input
               type="checkbox"
               checked={missingBudget}
               onChange={(e) => setMissingBudget(e.target.checked)}
             />
-            Omit budget
+            <span>Omit budget</span>
           </label>
         </div>
 
-        <label style={{ display: 'grid', gap: 4, marginTop: 12 }}>
-          <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>
-            Custom Pasted Request (optional — overrides random generator)
-          </span>
+        <div className="form-field" style={{ marginTop: 'var(--space-3)' }}>
+          <label htmlFor="sandbox-custom" className="field-label">
+            Custom pasted request (optional — overrides random generator)
+          </label>
           <textarea
+            id="sandbox-custom"
             rows={3}
             value={customRequest}
             onChange={(e) => setCustomRequest(e.target.value)}
             placeholder="Paste any arbitrary request text to evaluate..."
-            className="input-field"
+            className="field-textarea"
           />
-        </label>
+        </div>
 
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
-          <Button variant="primary" onClick={() => handleRun()} disabled={running}>
+        <div className="form-actions" style={{ marginTop: 'var(--space-4)' }}>
+          <Button variant="primary" onClick={() => handleRun()} loading={running}>
             {running ? 'Running simulation...' : 'Run evaluation & workflow'}
           </Button>
           <Button
@@ -209,11 +208,11 @@ export function JudgeSandboxView({ onNotify }: JudgeSandboxViewProps) {
             }}
             disabled={running}
           >
-            Randomize seed & run
+            Randomize seed &amp; run
           </Button>
           {report && (
             <Button
-              variant="secondary"
+              variant="ghost"
               onClick={() => {
                 setReport(null);
                 setActiveUser(null);
@@ -225,11 +224,10 @@ export function JudgeSandboxView({ onNotify }: JudgeSandboxViewProps) {
         </div>
       </Surface>
 
-      {/* Evaluation Report */}
       {report && (
         <Surface padding="lg">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-            <h2 style={{ margin: 0 }}>Evaluation Report (Seed #{report.seed})</h2>
+          <div className="panel-header">
+            <h2 className="panel-title">Evaluation Report (Seed #{report.seed})</h2>
             <Badge variant={report.failedChecks.length === 0 ? 'confirmed' : 'unclear'}>
               {report.failedChecks.length === 0
                 ? 'ALL CHECKS PASSED'
@@ -237,58 +235,61 @@ export function JudgeSandboxView({ onNotify }: JudgeSandboxViewProps) {
             </Badge>
           </div>
 
-          <div style={{ marginTop: 12, padding: 12, borderRadius: 8, background: 'var(--surface-2)', fontSize: '0.9rem' }}>
-            <strong>Input ({report.domain}):</strong>
-            <p style={{ margin: '6px 0 0' }}>{report.input}</p>
+          <div className="preview-input-box">
+            <div className="field-label">Generated input ({report.domain})</div>
+            <p className="sandbox-input-text">{report.input}</p>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 10, marginTop: 12 }}>
-            <div style={{ padding: 10, borderRadius: 8, background: 'var(--surface-2)' }}>
-              <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Confirmed</div>
-              <strong>{report.confirmedCount}</strong>
+          <div className="saas-stats-grid" style={{ marginTop: 'var(--space-4)' }}>
+            <div className="saas-stat-card">
+              <span className="summary-card-label">Confirmed</span>
+              <strong className="summary-card-value">{report.confirmedCount}</strong>
             </div>
-            <div style={{ padding: 10, borderRadius: 8, background: 'var(--surface-2)' }}>
-              <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Unclear</div>
-              <strong>{report.unclearCount}</strong>
+            <div className="saas-stat-card">
+              <span className="summary-card-label">Unclear</span>
+              <strong className="summary-card-value">{report.unclearCount}</strong>
             </div>
-            <div style={{ padding: 10, borderRadius: 8, background: 'var(--surface-2)' }}>
-              <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Missing</div>
-              <strong>{report.missingCount}</strong>
+            <div className="saas-stat-card">
+              <span className="summary-card-label">Missing</span>
+              <strong className="summary-card-value">{report.missingCount}</strong>
             </div>
-            <div style={{ padding: 10, borderRadius: 8, background: 'var(--surface-2)' }}>
-              <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Conflicts</div>
-              <strong>{report.conflictCount}</strong>
+            <div className="saas-stat-card">
+              <span className="summary-card-label">Conflicts</span>
+              <strong className="summary-card-value">{report.conflictCount}</strong>
             </div>
-            <div style={{ padding: 10, borderRadius: 8, background: 'var(--surface-2)' }}>
-              <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Evidence Verified</div>
-              <strong>
-                {report.evidenceChecks.passedInvariant} / {report.evidenceChecks.totalWithEvidence}
+            <div className="saas-stat-card">
+              <span className="summary-card-label">Evidence verified</span>
+              <strong className="summary-card-value">
+                {report.evidenceChecks.passedInvariant} /{' '}
+                {report.evidenceChecks.totalWithEvidence}
               </strong>
             </div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 12, marginTop: 14 }}>
+          <div className="sandbox-report-cols">
             <div>
-              <h3 style={{ marginTop: 0, fontSize: '1rem' }}>Checks & Expected vs Actual</h3>
-              <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 6, fontSize: '0.88rem' }}>
+              <h3 className="item-group-title">Checks &amp; expected vs actual</h3>
+              <ul className="item-list">
                 {report.allChecks.map((chk) => (
-                  <li key={chk.name} style={{ padding: 8, borderRadius: 6, background: 'var(--surface-2)' }}>
-                    <strong>{chk.passed ? '✓' : '✗'} {chk.name}</strong>
-                    <div style={{ color: 'var(--text-muted)' }}>{chk.detail}</div>
+                  <li key={chk.name} className="item-card">
+                    <strong>
+                      {chk.passed ? '✓' : '✗'} {chk.name}
+                    </strong>
+                    <div className="item-reason">{chk.detail}</div>
                   </li>
                 ))}
               </ul>
             </div>
 
             <div>
-              <h3 style={{ marginTop: 0, fontSize: '1rem' }}>Workflow Operations Completed</h3>
-              <ol style={{ margin: 0, paddingLeft: 18, fontSize: '0.88rem', display: 'grid', gap: 4 }}>
+              <h3 className="item-group-title">Workflow operations completed</h3>
+              <ol className="sandbox-ops-list">
                 {report.workflowOperationsCompleted.map((op) => (
                   <li key={op}>{op}</li>
                 ))}
               </ol>
               {report.conflictsDetected.length > 0 && (
-                <div style={{ marginTop: 10, fontSize: '0.88rem' }}>
+                <div className="alert-banner alert-banner--warning" style={{ marginTop: 'var(--space-3)' }}>
                   <strong>Conflicts:</strong> {report.conflictsDetected.join(' | ')}
                 </div>
               )}
@@ -297,7 +298,6 @@ export function JudgeSandboxView({ onNotify }: JudgeSandboxViewProps) {
         </Surface>
       )}
 
-      {/* Embedded Live Simulated Workspace */}
       {report && activeUser && (
         <SaasWorkspace
           backend={report.backend}
@@ -308,6 +308,6 @@ export function JudgeSandboxView({ onNotify }: JudgeSandboxViewProps) {
           onNotify={onNotify}
         />
       )}
-    </div>
+    </main>
   );
 }
