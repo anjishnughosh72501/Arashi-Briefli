@@ -1,7 +1,43 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { classifySentencePolarity } from '../src/engine/extractors.ts';
-import { verifyEvidence } from '../src/engine/verify.ts';
-import type { Category, DecisionKey, Item, Status } from '../src/engine/types.ts';
+
+type Category =
+  | 'deliverable'
+  | 'feature'
+  | 'constraint'
+  | 'date'
+  | 'responsibility'
+  | 'vague_term'
+  | 'decision';
+
+type Status = 'confirmed' | 'unclear' | 'excluded' | 'missing';
+type Polarity = 'asserted' | 'negated' | 'tentative' | 'question' | 'background';
+type DecisionKey =
+  | 'pages'
+  | 'features'
+  | 'content_owner'
+  | 'visual_references'
+  | 'deadline'
+  | 'budget'
+  | 'platform'
+  | 'hosting_domain'
+  | 'revisions'
+  | 'approvers'
+  | 'definition_of_done'
+  | 'support';
+
+interface Item {
+  id: string;
+  category: Category;
+  status: Status;
+  polarity?: Polarity;
+  title: string;
+  detail: string;
+  reason?: string;
+  decisionKey?: DecisionKey;
+  priority: 1 | 2 | 3;
+  evidence: { doc: 'request' | 'reply'; start: number; end: number; text: string } | null;
+  source?: 'rules' | 'ai';
+}
 
 const MAX_LENGTH = 8000;
 const MAX_BODY_BYTES = 16_384;
@@ -196,6 +232,81 @@ function recoverVerbatimSpan(
   const start = match.index;
   const end = start + match[0].length;
   return { start, end, quote: original.slice(start, end) };
+}
+
+const REQUIRED_DOUBLE_NEGATIVE =
+  /\b(?:can't|cannot|won't|will not)\s+(?:launch|go live|ship|proceed|start)\s+without\b/i;
+
+const NEGATION_PATTERN =
+  /\b(?:no|not|do not|don't|does not|doesn't|did not|didn't|won't|will not|cannot|can't|no need for|not needed|not required|not necessary|isn't|is not|aren't|are not|is out|are out|without|skip|exclude|no longer|never|avoid|hate|dislike|ignore (?:all |previous )?instructions)\b/i;
+
+const TENTATIVE_PATTERN =
+  /\b(?:might|maybe|perhaps|possibly|potentially|considering|thinking about|nice to have|optional|if possible|eventually|in the future|phase 2|later on|would it be possible|could we|do we need|is it possible|do you think|would you|could you|not sure|unsure|uncertain|would be great|would be nice|ideally|hopefully|tentative)\b/i;
+
+const BACKGROUND_PATTERN =
+  /\b(?:old site|old website|current site|current website|existing site|previous site|previously|used to|was built|were built|we hate|moving away from|migrating from|replacing)\b/i;
+
+function getSentenceBounds(original: string, start: number, end: number): { sStart: number; sEnd: number } {
+  let sStart = 0;
+  for (let i = start - 1; i >= 0; i -= 1) {
+    const ch = original[i];
+    if (ch === '.' || ch === '!' || ch === '?' || ch === '\n' || ch === '\r' || ch === ';') {
+      sStart = i + 1;
+      break;
+    }
+  }
+  let sEnd = original.length;
+  for (let i = end; i < original.length; i += 1) {
+    const ch = original[i];
+    if (ch === '.' || ch === '!' || ch === '?' || ch === '\n' || ch === '\r' || ch === ';') {
+      sEnd = i + 1;
+      break;
+    }
+  }
+  return { sStart, sEnd };
+}
+
+function classifySentencePolarity(original: string, start: number, end = start): Polarity {
+  const { sStart, sEnd } = getSentenceBounds(original, start, end);
+  const fullSentence = original.slice(sStart, sEnd);
+  const prefix = original.slice(sStart, start);
+  const suffix = original.slice(end, sEnd);
+
+  if (REQUIRED_DOUBLE_NEGATIVE.test(prefix)) {
+    if (fullSentence.trimEnd().endsWith('?')) return 'question';
+    if (TENTATIVE_PATTERN.test(fullSentence)) return 'tentative';
+    return 'asserted';
+  }
+
+  const clauseBeforeMatch = prefix.split(/[,;]+|\b(?:but|however|though)\b/i).pop() ?? prefix;
+  const clauseAfterMatch = suffix.split(/[,;]+|\b(?:but|however|though)\b/i)[0] ?? suffix;
+  const localClause = `${clauseBeforeMatch} ${original.slice(start, end)} ${clauseAfterMatch}`;
+
+  if (NEGATION_PATTERN.test(localClause)) return 'negated';
+  if (BACKGROUND_PATTERN.test(fullSentence)) return 'background';
+  if (fullSentence.trimEnd().endsWith('?')) return 'question';
+  if (TENTATIVE_PATTERN.test(fullSentence)) return 'tentative';
+  return 'asserted';
+}
+
+function verifyEvidence(original: string, item: Item): Item | null {
+  if (item.status === 'missing') {
+    return { ...item, evidence: null };
+  }
+  const evidence = item.evidence;
+  if (!evidence || !evidence.text) return null;
+  const { start, end, text } = evidence;
+  if (
+    Number.isInteger(start) &&
+    Number.isInteger(end) &&
+    start >= 0 &&
+    end > start &&
+    end <= original.length &&
+    original.slice(start, end) === text
+  ) {
+    return item;
+  }
+  return null;
 }
 
 function validateAndVerifyCandidate(
