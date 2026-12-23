@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Badge, Surface } from '../ui';
+import { Badge, ScrollReveal, Surface, TabTransition } from '../ui';
 
 type ShowcaseTab = 'request' | 'analysis' | 'brief' | 'questions' | 'review';
 
@@ -46,7 +46,7 @@ export function WhatYouGetSection() {
       className="shell-container landing-section"
       aria-labelledby="what-you-get-title"
     >
-      <div className="section-heading-row section-heading-row--center">
+      <ScrollReveal className="section-heading-row section-heading-row--center">
         <h2 id="what-you-get-title" className="section-title">
           Inside the Briefli workspace
         </h2>
@@ -54,9 +54,10 @@ export function WhatYouGetSection() {
           Every stage connects back to real client wording — so both sides agree on scope
           before work begins.
         </p>
-      </div>
+      </ScrollReveal>
 
-      <div id="what-you-get" className="showcase-frame-wrap">
+      <ScrollReveal delay={0.06}>
+        <div id="what-you-get" className="showcase-frame-wrap">
         <div className="showcase-tabs" role="tablist" aria-label="Product capabilities">
           {SHOWCASE_TABS.map((tab) => (
             <button
@@ -82,7 +83,7 @@ export function WhatYouGetSection() {
             <span className="showcase-window-caption">{current.label}</span>
           </div>
 
-          <div className="showcase-window-body">
+          <TabTransition transitionKey={activeTab} className="showcase-window-body">
             <div className="showcase-window-copy">
               <h3>{current.label}</h3>
               <p>{current.summary}</p>
@@ -198,9 +199,10 @@ export function WhatYouGetSection() {
                 </div>
               )}
             </div>
-          </div>
+          </TabTransition>
         </Surface>
       </div>
+      </ScrollReveal>
     </section>
   );
 }

@@ -1,8 +1,9 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import { analyzeRequest } from '../../engine/analyze';
 import { calculateReadiness } from '../../engine/readiness';
 import { ROUTES } from '../../navigation/routes';
-import { Badge, Dialog, Surface } from '../ui';
+import { Badge, Dialog, Surface, TabTransition } from '../ui';
 
 const DEFAULT_HERO_REQUEST =
   'We need a five-page website with a contact form. The launch date is flexible and the budget is still under discussion.';
@@ -74,6 +75,13 @@ export function HeroSection({
   const [interactiveOpen, setInteractiveOpen] = useState(false);
   const [heroText, setHeroText] = useState<string>(DEFAULT_HERO_REQUEST);
   const [confirmReplaceOpen, setConfirmReplaceOpen] = useState(false);
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start start', 'end start'],
+  });
+  const previewY = useTransform(scrollYProgress, [0, 1], [0, -16]);
 
   const analysis = useMemo(() => {
     const trimmed = heroText.trim();
@@ -135,7 +143,11 @@ export function HeroSection({
   };
 
   return (
-    <section className="shell-container hero-section" aria-labelledby="hero-title">
+    <section
+      ref={sectionRef}
+      className="shell-container hero-section"
+      aria-labelledby="hero-title"
+    >
       <div className="hero-grid">
         <div className="hero-copy">
           <h1 id="hero-title" className="hero-headline">
@@ -163,30 +175,32 @@ export function HeroSection({
           </div>
         </div>
 
-        <Surface
-          variant="solid"
-          as="aside"
-          className="hero-demo-card"
-          aria-label="Briefli scope transformation preview"
-        >
-          <div className="preview-card-header">
-            <div className="preview-window-dots" aria-hidden="true">
-              <span />
-              <span />
-              <span />
+        <motion.div style={reduce ? undefined : { y: previewY }}>
+          <Surface
+            variant="solid"
+            as="aside"
+            className="hero-demo-card"
+            aria-label="Briefli scope transformation preview"
+          >
+            <div className="preview-card-header">
+              <div className="preview-window-dots" aria-hidden="true">
+                <span />
+                <span />
+                <span />
+              </div>
+              <span className="preview-label">Scope Brief Preview</span>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                aria-expanded={interactiveOpen}
+                onClick={() => setInteractiveOpen((prev) => !prev)}
+              >
+                {interactiveOpen ? 'Simple view' : 'Try live input'}
+              </button>
             </div>
-            <span className="preview-label">Scope Brief Preview</span>
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm"
-              aria-expanded={interactiveOpen}
-              onClick={() => setInteractiveOpen((prev) => !prev)}
-            >
-              {interactiveOpen ? 'Simple view' : 'Try live input'}
-            </button>
-          </div>
 
-          {!interactiveOpen ? (
+            <TabTransition transitionKey={interactiveOpen ? 'live' : 'simple'}>
+              {!interactiveOpen ? (
             <div className="hero-static-preview">
               <div className="hero-source-card">
                 <div className="hero-source-label">Original request</div>
@@ -331,7 +345,9 @@ export function HeroSection({
               </div>
             </div>
           )}
-        </Surface>
+            </TabTransition>
+          </Surface>
+        </motion.div>
       </div>
 
       <Dialog

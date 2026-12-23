@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { analyzeAndPersistProject } from '../../services/analysisService';
 import type { ProjectWorkspaceBundle, WorkspaceBackend } from '../../services/workspaceBackend';
 import type { NotificationRow, ProfileRow, ProjectRow } from '../../types/database';
-import { Badge, Button, Surface } from '../ui';
+import { Badge, Button, Surface, TabTransition } from '../ui';
 import { ActivityAndTicketsPanel } from './ActivityAndTicketsPanel';
 import { BriefEditorPanel } from './BriefEditorPanel';
 import { ClarificationPanel } from './ClarificationPanel';
@@ -494,7 +494,7 @@ export function SaasWorkspace({
             </p>
           </Surface>
         ) : (
-          <div className="saas-content-body">
+          <TabTransition transitionKey={activeTab} className="saas-content-body">
             {activeTab === 'dashboard' && (
               <div className="stack-md">
                 <Surface padding="lg">
@@ -801,7 +801,7 @@ export function SaasWorkspace({
                 )}
               </div>
             )}
-          </div>
+          </TabTransition>
         )}
       </div>
     </div>

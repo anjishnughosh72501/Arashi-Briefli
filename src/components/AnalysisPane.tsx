@@ -6,6 +6,7 @@ import { BriefTab } from './BriefTab';
 import { QuestionsTab } from './QuestionsTab';
 import { ReadinessMeter } from './ReadinessMeter';
 import { StatusBadge } from './StatusBadge';
+import { TabTransition } from './ui/MotionPrimitives';
 import { Tabs, type TabItem } from './ui/Tabs';
 
 export type AnalysisTabId = 'review' | 'brief' | 'questions';
@@ -456,31 +457,33 @@ export function AnalysisPane({
               </div>
             )}
             <ReadinessMeter readiness={calculateReadiness(analysis)} />
-            {activeTab === 'review' && (
-              <div id="panel-review" role="tabpanel" aria-labelledby="tab-review">
-                {renderReview(analysis)}
-              </div>
-            )}
-            {activeTab === 'brief' && (
-              <div id="panel-brief" role="tabpanel" aria-labelledby="tab-brief">
-                <BriefTab
-                  brief={brief}
-                  onChangeBrief={onChangeBrief}
-                  onAnnounce={onAnnounce}
-                />
-              </div>
-            )}
-            {activeTab === 'questions' && (
-              <div id="panel-questions" role="tabpanel" aria-labelledby="tab-questions">
-                <QuestionsTab
-                  questions={questions}
-                  onChangeQuestions={onChangeQuestions}
-                  onAnnounce={onAnnounce}
-                  onPublishToClient={onPublishToClient}
-                  publishedToClient={publishedToClient}
-                />
-              </div>
-            )}
+            <TabTransition transitionKey={activeTab}>
+              {activeTab === 'review' && (
+                <div id="panel-review" role="tabpanel" aria-labelledby="tab-review">
+                  {renderReview(analysis)}
+                </div>
+              )}
+              {activeTab === 'brief' && (
+                <div id="panel-brief" role="tabpanel" aria-labelledby="tab-brief">
+                  <BriefTab
+                    brief={brief}
+                    onChangeBrief={onChangeBrief}
+                    onAnnounce={onAnnounce}
+                  />
+                </div>
+              )}
+              {activeTab === 'questions' && (
+                <div id="panel-questions" role="tabpanel" aria-labelledby="tab-questions">
+                  <QuestionsTab
+                    questions={questions}
+                    onChangeQuestions={onChangeQuestions}
+                    onAnnounce={onAnnounce}
+                    onPublishToClient={onPublishToClient}
+                    publishedToClient={publishedToClient}
+                  />
+                </div>
+              )}
+            </TabTransition>
           </>
         )}
       </div>

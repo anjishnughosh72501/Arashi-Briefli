@@ -1,3 +1,4 @@
+import { ScrollProgressBar } from './ui';
 import { FaqCtaSection } from './landing/FaqCtaSection';
 import { ForBothSidesSection } from './landing/ForBothSidesSection';
 import { HeroSection } from './landing/HeroSection';
@@ -19,6 +20,7 @@ export function LandingPage({
 }: LandingPageProps) {
   return (
     <main id="main-content" className="landing-main">
+      <ScrollProgressBar />
       <HeroSection
         existingDraft={existingDraft}
         onNavigate={onNavigate}
