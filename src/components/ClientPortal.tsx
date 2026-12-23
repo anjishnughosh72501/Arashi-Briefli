@@ -155,17 +155,28 @@ export function ClientPortal({
         </div>
       </section>
 
+      <nav className="panel workflow-step-nav no-print" aria-label="Client portal sections">
+        <span className="field-label" style={{ margin: 0 }}>Jump to</span>
+        <div className="workflow-step-links">
+          <a className="workflow-step-pill" href="#client-request">Original request</a>
+          <a className="workflow-step-pill" href="#client-brief">Proposed brief</a>
+          <a className="workflow-step-pill" href="#client-questions">Questions ({publishedQuestions.length})</a>
+          <a className="workflow-step-pill" href="#client-review">Draft review</a>
+          <a className="workflow-step-pill" href="#client-tickets">Tickets ({(project.tickets ?? []).length})</a>
+        </div>
+      </nav>
+
       <div className="client-grid">
         {/* Left Column: Original Request & Proposed Brief */}
         <div className="client-column">
-          <section className="panel" aria-labelledby="client-original-heading">
+          <section id="client-request" className="panel" aria-labelledby="client-original-heading">
             <h2 id="client-original-heading" className="panel-title">
               Your original project request
             </h2>
             <div className="client-original-box">{publishedOriginal}</div>
           </section>
 
-          <section className="panel" aria-labelledby="client-brief-heading">
+          <section id="client-brief" className="panel" aria-labelledby="client-brief-heading">
             <div className="panel-header">
               <h2 id="client-brief-heading" className="panel-title">
                 Proposed project brief
@@ -230,7 +241,7 @@ export function ClientPortal({
 
         {/* Right Column: Questions, Response Simulator & Review Actions */}
         <div className="client-column">
-          <section className="panel" aria-labelledby="client-questions-heading">
+          <section id="client-questions" className="panel" aria-labelledby="client-questions-heading">
             <h2 id="client-questions-heading" className="panel-title">
               Questions from your freelancer
             </h2>
@@ -286,7 +297,7 @@ export function ClientPortal({
               <div className="client-form-actions">
                 <button
                   type="submit"
-                  className="btn btn-primary btn-pill"
+                  className="btn btn-primary btn-sm"
                   disabled={!replyDraft.trim()}
                 >
                   Submit response
@@ -397,7 +408,7 @@ export function ClientPortal({
             </details>
           </section>
 
-          <section className="panel" aria-labelledby="client-feedback-heading">
+          <section id="client-review" className="panel" aria-labelledby="client-feedback-heading">
             <h2 id="client-feedback-heading" className="panel-title">
               Draft review actions
             </h2>
@@ -407,17 +418,19 @@ export function ClientPortal({
               explicit answers.
             </p>
 
-            <label htmlFor="client-feedback-input" className="field-label">
-              Optional comment or change details
-            </label>
-            <textarea
-              id="client-feedback-input"
-              className="brief-textarea"
-              rows={2}
-              placeholder="Add any comments or requested changes..."
-              value={feedbackDraft}
-              onChange={(e) => setFeedbackDraft(e.target.value)}
-            />
+            <div className="form-field">
+              <label htmlFor="client-feedback-input" className="field-label">
+                Optional comment or change details
+              </label>
+              <textarea
+                id="client-feedback-input"
+                className="field-textarea"
+                rows={2}
+                placeholder="Add any comments or requested changes..."
+                value={feedbackDraft}
+                onChange={(e) => setFeedbackDraft(e.target.value)}
+              />
+            </div>
 
             <div className="client-feedback-buttons">
               <button
@@ -495,11 +508,13 @@ export function ClientPortal({
             )}
           </section>
 
-          <TicketTrackerPanel
-            role="client"
-            tickets={project.tickets ?? []}
-            onCreateTicket={onCreateTicket}
-          />
+          <div id="client-tickets">
+            <TicketTrackerPanel
+              role="client"
+              tickets={project.tickets ?? []}
+              onCreateTicket={onCreateTicket}
+            />
+          </div>
         </div>
       </div>
     </main>

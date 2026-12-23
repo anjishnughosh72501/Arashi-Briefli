@@ -106,6 +106,20 @@ export function AppHeader({
             <>
               <button
                 type="button"
+                className={`nav-link${route === 'freelancer' ? ' nav-link--active' : ''}`}
+                onClick={() => handleNavClick(ROUTES.freelancer)}
+              >
+                Freelancer
+              </button>
+              <button
+                type="button"
+                className={`nav-link${route === 'client' ? ' nav-link--active' : ''}`}
+                onClick={() => handleNavClick(ROUTES.client)}
+              >
+                Client
+              </button>
+              <button
+                type="button"
                 className="btn btn-secondary btn-sm btn-pill"
                 onClick={() => handleNavClick(ROUTES.demo)}
               >
@@ -120,13 +134,29 @@ export function AppHeader({
               </button>
             </>
           ) : (
-            <button
-              type="button"
-              className="btn btn-primary btn-sm btn-pill"
-              onClick={() => handleNavClick(ROUTES.demo)}
-            >
-              Try the demo
-            </button>
+            <>
+              <button
+                type="button"
+                className="nav-link"
+                onClick={() => handleNavClick(ROUTES.sandbox)}
+              >
+                Judge Sandbox
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm btn-pill"
+                onClick={() => handleNavClick(ROUTES.auth)}
+              >
+                Sign in
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary btn-sm btn-pill"
+                onClick={() => handleNavClick(ROUTES.demo)}
+              >
+                Try the demo
+              </button>
+            </>
           )}
         </nav>
 
@@ -238,13 +268,29 @@ export function AppHeader({
               </button>
             </>
           ) : (
-            <button
-              type="button"
-              className="btn btn-primary btn-sm"
-              onClick={() => handleNavClick(ROUTES.demo)}
-            >
-              Try the demo
-            </button>
+            <>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => handleNavClick(ROUTES.sandbox)}
+              >
+                Judge Sandbox
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => handleNavClick(ROUTES.auth)}
+              >
+                Sign in
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={() => handleNavClick(ROUTES.demo)}
+              >
+                Try the demo
+              </button>
+            </>
           )}
         </nav>
       )}

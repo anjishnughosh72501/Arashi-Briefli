@@ -34,7 +34,7 @@
   border: var(--border-strong);
   border-radius: var(--radius-sm);
   padding: 0 var(--space-4);
-  height: 36px;
+  min-height: 40px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -80,8 +80,8 @@
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background: #e8e8ed;
-  border-color: transparent;
+  background: var(--bg-subtle);
+  border-color: var(--hairline-strong);
 }
 
 .btn-pill {
@@ -89,7 +89,7 @@
 }
 
 .btn-sm {
-  height: 32px;
+  min-height: 36px;
   padding: 0 var(--space-3);
   font-size: 0.8125rem;
 }
@@ -124,30 +124,50 @@
 .request-textarea,
 .brief-textarea,
 .question-textarea,
-.checklist-input {
+.checklist-input,
+.field-input,
+.field-textarea,
+.input-field {
   width: 100%;
   padding: var(--space-3);
   font-family: var(--font-body);
   font-size: 0.9375rem;
-  line-height: 1.55;
+  line-height: 1.5;
   color: var(--ink);
   background: var(--bg-subtle);
   border: var(--border);
   border-radius: var(--radius-sm);
-  resize: vertical;
+  box-sizing: border-box;
   transition:
     background-color 150ms var(--ease-out),
-    border-color 150ms var(--ease-out);
+    border-color 150ms var(--ease-out),
+    box-shadow 150ms var(--ease-out);
+}
+
+.field-input,
+.checklist-input,
+.input-field {
+  min-height: 40px;
+}
+
+.brief-textarea,
+.question-textarea,
+.field-textarea {
+  resize: vertical;
 }
 
 .request-textarea {
   min-height: 220px;
+  resize: vertical;
 }
 
 .request-textarea:focus,
 .brief-textarea:focus,
 .question-textarea:focus,
-.checklist-input:focus {
+.checklist-input:focus,
+.field-input:focus,
+.field-textarea:focus,
+.input-field:focus {
   background: var(--bg-surface);
   border-color: var(--accent-primary);
   outline: none;
@@ -1191,14 +1211,41 @@
   }
 }
 
-/* Phase 4 Accessibility & Workspace Ergonomics */
-.btn-sm,
+/* Workspace Ergonomics & Touch Targets */
 .tab-btn,
-.nav-link,
-.scenario-select {
-  min-height: 44px;
+.nav-link {
+  min-height: 40px;
   display: inline-flex;
   align-items: center;
+}
+
+.scenario-select {
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.form-field .field-label {
+  margin-bottom: 0;
+}
+
+.form-inline-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
 }
 
 .next-step-bar {

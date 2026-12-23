@@ -73,8 +73,8 @@ export function TicketTrackerPanel({
       </div>
 
       {role === 'client' && (
-        <form onSubmit={handleSubmit} className="live-pointer-tester">
-          <div className="header-actions" style={{ justifyContent: 'space-between' }}>
+        <form onSubmit={handleSubmit} className="live-pointer-tester form-stack">
+          <div className="form-inline-row">
             <label htmlFor="ticket-kind-select" className="field-label" style={{ margin: 0 }}>
               Ticket type
             </label>
@@ -89,29 +89,33 @@ export function TicketTrackerPanel({
             </select>
           </div>
 
-          <label htmlFor="ticket-subject-input" className="sr-only">
-            Ticket subject
-          </label>
-          <input
-            id="ticket-subject-input"
-            type="text"
-            className="field-input"
-            value={subject}
-            onChange={(e) => setSubject(e.target.value)}
-            placeholder="Short subject (e.g. Missing deadline in brief)"
-          />
+          <div className="form-field">
+            <label htmlFor="ticket-subject-input" className="field-label">
+              Subject
+            </label>
+            <input
+              id="ticket-subject-input"
+              type="text"
+              className="field-input"
+              value={subject}
+              onChange={(e) => setSubject(e.target.value)}
+              placeholder="Short subject (e.g. Missing deadline in brief)"
+            />
+          </div>
 
-          <label htmlFor="ticket-message-input" className="sr-only">
-            Ticket details
-          </label>
-          <textarea
-            id="ticket-message-input"
-            className="field-textarea"
-            rows={2}
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            placeholder="Describe your complaint or review question..."
-          />
+          <div className="form-field">
+            <label htmlFor="ticket-message-input" className="field-label">
+              Details
+            </label>
+            <textarea
+              id="ticket-message-input"
+              className="field-textarea"
+              rows={3}
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              placeholder="Describe your complaint or review question..."
+            />
+          </div>
 
           <div className="header-actions">
             <button
@@ -125,7 +129,7 @@ export function TicketTrackerPanel({
         </form>
       )}
 
-      <details className="demo-tools-disclosure" style={{ marginBottom: 'var(--space-4)' }}>
+      <details className="demo-tools-disclosure" style={{ marginTop: 0, marginBottom: 'var(--space-4)' }}>
         <summary className="demo-tools-summary">
           <span>Demo options — raise a sample ticket</span>
           <Badge tone="neutral">Optional</Badge>

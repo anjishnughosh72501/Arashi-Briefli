@@ -126,7 +126,7 @@ export function FreelancerWorkspace({
           justAnalyzed ? ' workspace--just-analyzed' : ''
         }`}
       >
-        <div className="no-print workspace-sticky-col">
+        <div id="step-paste" className="no-print workspace-sticky-col">
           <OriginalPane
             draftText={project.originalRequest}
             onDraftChange={onDraftChange}
@@ -142,7 +142,7 @@ export function FreelancerWorkspace({
             onToggleAiAssist={setAiAssistEnabled}
           />
         </div>
-        <div className="right-column">
+        <div id="step-review" className="right-column">
           <AnalysisPane
             analysis={project.analysis}
             brief={project.brief}
@@ -160,7 +160,7 @@ export function FreelancerWorkspace({
             isAnalysisStale={isAnalysisStale}
           />
           {project.analysis && (
-            <div className="no-print">
+            <div id="step-reply" className="no-print">
               <ReplyLoopPanel
                 replyText={replyText}
                 onReplyTextChange={(val) => {

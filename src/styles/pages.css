@@ -381,26 +381,85 @@
 .dashboard-controls {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   gap: var(--space-2);
 }
 
 .scenario-picker {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.scenario-picker .field-label {
+  margin-bottom: 0;
+  white-space: nowrap;
 }
 
 .scenario-select {
   font-family: var(--font-body);
   font-size: 0.875rem;
   font-weight: 500;
-  height: 32px;
+  height: 38px;
   padding: 0 var(--space-3);
   border: var(--border-strong);
   background: var(--bg-surface);
   color: var(--ink);
   border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.scenario-select:focus {
+  border-color: var(--accent-primary);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-primary-soft);
+}
+
+.workflow-step-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+}
+
+.workflow-step-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.workflow-step-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  border: var(--border);
+  background: var(--bg-subtle);
+  color: var(--ink-secondary);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    background-color 150ms var(--ease-out),
+    border-color 150ms var(--ease-out),
+    color 150ms var(--ease-out);
+}
+
+.workflow-step-pill:hover {
+  background: var(--bg-surface);
+  border-color: var(--hairline-strong);
+  color: var(--ink);
+}
+
+.workflow-step-pill--active {
+  background: var(--accent-primary-soft);
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
 }
 
 .summary-cards-grid {
@@ -478,6 +537,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
+  padding-bottom: var(--space-10);
 }
 
 .client-overview-bar {
@@ -505,7 +565,8 @@
 .client-column {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-5);
+  min-width: 0;
 }
 
 .client-original-box {
@@ -587,6 +648,7 @@
   margin-top: var(--space-3);
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-2);
 }
 
@@ -601,7 +663,7 @@
 
 .demo-tools-summary {
   cursor: pointer;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 500;
   color: var(--ink-secondary);
   list-style: none;
@@ -609,6 +671,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
+  min-height: 28px;
 }
 
 .demo-tools-summary::-webkit-details-marker {
@@ -719,6 +782,23 @@
   .tab-btn {
     white-space: nowrap;
     flex-shrink: 0;
+  }
+
+  .workflow-step-nav {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .dashboard-controls {
+    width: 100%;
+  }
+
+  .scenario-picker {
+    width: 100%;
+  }
+
+  .scenario-picker .scenario-select {
+    flex: 1;
   }
 }
 

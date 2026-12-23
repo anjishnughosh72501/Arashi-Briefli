@@ -123,8 +123,30 @@ export function FreelancerDashboardHeader({
         </div>
       </div>
 
-      <div className="panel next-step-bar" role="status" aria-label="Recommended next step">
-        <strong>Next step:</strong> <span>{nextStep}</span>
+      <div className="panel workflow-step-nav" role="navigation" aria-label="Workspace steps">
+        <div className="next-step-bar" style={{ padding: 0 }} role="status" aria-label="Recommended next step">
+          <strong>Next step:</strong> <span>{nextStep}</span>
+        </div>
+        <div className="workflow-step-links">
+          <a
+            className={`workflow-step-pill${!project.analysis ? ' workflow-step-pill--active' : ''}`}
+            href="#step-paste"
+          >
+            1. Paste
+          </a>
+          <a
+            className={`workflow-step-pill${project.analysis && !project.publishedToClient ? ' workflow-step-pill--active' : ''}`}
+            href="#step-review"
+          >
+            2. Review &amp; brief
+          </a>
+          <a
+            className={`workflow-step-pill${project.publishedToClient ? ' workflow-step-pill--active' : ''}`}
+            href="#step-reply"
+          >
+            3. Replies &amp; send
+          </a>
+        </div>
       </div>
 
       <Dialog
