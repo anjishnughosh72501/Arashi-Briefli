@@ -8,38 +8,85 @@ export interface CandidateMatch {
 
 type ClauseModality = 'confirmed' | 'negated' | 'tentative';
 
-const NEGATION_PREFIX =
-  /\b(?:do not|don't|does not|doesn't|did not|didn't|won't|will not|cannot|can't|no need for|not needed|without|skip|exclude|no longer|never|avoid)\b/i;
+const REQUIRED_DOUBLE_NEGATIVE =
+  /\b(?:can't|cannot|won't|will not)\s+(?:launch|go live|ship|proceed|start)\s+without\b/i;
 
-const TENTATIVE_PREFIX =
-  /\b(?:might|maybe|perhaps|possibly|potentially|considering|thinking about|nice to have|optional|if possible|eventually|in the future|phase 2|later on|would it be possible|could we|do we need|is it possible)\b/i;
+const NEGATION_PATTERN =
+  /\b(?:no|not|do not|don't|does not|doesn't|did not|didn't|won't|will not|cannot|can't|no need for|not needed|not required|not necessary|isn't|is not|aren't|are not|without|skip|exclude|no longer|never|avoid|hate|dislike)\b/i;
 
-/**
- * Inspects the local clause preceding `[start, end]` in `original` to avoid
- * promoting negated ("do NOT need authentication") or tentative ("might add a blog",
- * "maybe launch in March") mentions into confirmed requirements.
- * Polite direct requests ("Can you make us a...") remain confirmed.
- */
-function classifyClauseModality(
-  original: string,
-  start: number
-): ClauseModality {
-  let clauseStart = 0;
+const TENTATIVE_PATTERN =
+  /\b(?:might|maybe|perhaps|possibly|potentially|considering|thinking about|nice to have|optional|if possible|eventually|in the future|phase 2|later on|would it be possible|could we|do we need|is it possible|do you think|would you|could you|not sure|unsure|uncertain|would be great|would be nice|ideally|hopefully|tentative)\b/i;
+
+const BACKGROUND_PATTERN =
+  /\b(?:old site|old website|current site|current website|existing site|previous site|previously|used to|was built|were built|we hate|moving away from|migrating from|replacing)\b/i;
+
+function getSentenceBounds(original: string, start: number, end: number): { sStart: number; sEnd: number } {
+  let sStart = 0;
   for (let i = start - 1; i >= 0; i -= 1) {
     const ch = original[i];
     if (ch === '.' || ch === '!' || ch === '?' || ch === '\n' || ch === '\r' || ch === ';') {
-      clauseStart = i + 1;
+      sStart = i + 1;
       break;
     }
   }
+  let sEnd = original.length;
+  for (let i = end; i < original.length; i += 1) {
+    const ch = original[i];
+    if (ch === '.' || ch === '!' || ch === '?' || ch === '\n' || ch === '\r' || ch === ';') {
+      // Include the trailing punctuation so we can detect '?'
+      sEnd = i + 1;
+      break;
+    }
+  }
+  return { sStart, sEnd };
+}
 
-  const prefix = original.slice(clauseStart, start);
-  if (NEGATION_PREFIX.test(prefix)) {
+/**
+ * Inspects the full sentence & clause around `[start, end]` in `original` to avoid
+ * promoting negated, tentative, interrogative, or background mentions into confirmed.
+ */
+export function classifyClauseModality(
+  original: string,
+  start: number,
+  end = start
+): ClauseModality {
+  const { sStart, sEnd } = getSentenceBounds(original, start, end);
+  const fullSentence = original.slice(sStart, sEnd);
+  const prefix = original.slice(sStart, start);
+  const suffix = original.slice(end, sEnd);
+
+  // Double-negative ("can't launch without X") asserts X is required
+  if (REQUIRED_DOUBLE_NEGATIVE.test(prefix)) {
+    if (fullSentence.trimEnd().endsWith('?') || TENTATIVE_PATTERN.test(fullSentence)) {
+      return 'tentative';
+    }
+    return 'confirmed';
+  }
+
+  // Check clause-local negation (before or after match within same clause)
+  const clauseBeforeMatch = prefix.split(/[,;]+|\b(?:but|however|though)\b/i).pop() ?? prefix;
+  const clauseAfterMatch = suffix.split(/[,;]+|\b(?:but|however|though)\b/i)[0] ?? suffix;
+  const localClause = `${clauseBeforeMatch} ${original.slice(start, end)} ${clauseAfterMatch}`;
+
+  if (NEGATION_PATTERN.test(localClause)) {
     return 'negated';
   }
-  if (TENTATIVE_PREFIX.test(prefix)) {
+
+  // Background / past-tense context (e.g., "Our old site was built in WordPress and we hate it.")
+  if (BACKGROUND_PATTERN.test(fullSentence)) {
+    return 'negated';
+  }
+
+  // Interrogative sentence ("Do you think you could do it in 2 weeks?")
+  if (fullSentence.trimEnd().endsWith('?')) {
     return 'tentative';
   }
+
+  // Tentative / hedging anywhere in the sentence
+  if (TENTATIVE_PATTERN.test(fullSentence)) {
+    return 'tentative';
+  }
+
   return 'confirmed';
 }
 
@@ -141,7 +188,7 @@ const CONSTRAINT_PATTERNS: Array<{
   },
   {
     pattern:
-      /(?:budget(?:\s+is|\s+of)?\s*(?:around|up to|under|max|about)?\s*[$£€]\s?\d[\d,]*(?:\.\d{2})?|[$£€]\s?\d[\d,]*(?:\.\d{2})?\s*(?:budget|max|total|fixed)?)/gi,
+      /(?:budget(?:\s+is|\s+of)?\s*(?:around|up to|under|max|about)?\s*(?:(?:[$£€₹]|Rs\.?|INR|USD)\s?\d[\d,]*(?:\.\d{1,2})?(?:\s?(?:k|m|lakhs?|crores?))?|\d[\d,]*(?:\.\d{1,2})?\s*(?:k|m|lakhs?|crores?|USD|INR|Rs\.?))|(?:[$£€₹]|Rs\.?|INR)\s?\d[\d,]*(?:\.\d{1,2})?(?:\s?(?:k|m|lakhs?|crores?))?(?:\s*(?:budget|max|total|fixed|USD|INR))?|\b\d[\d,]*(?:\.\d{1,2})?\s*(?:lakhs?|crores?|USD|INR)\b)/gi,
     decisionKey: 'budget',
     titlePrefix: 'Budget',
   },
@@ -157,11 +204,11 @@ const CONSTRAINT_PATTERNS: Array<{
 ];
 
 const DATE_CONFIRMED_PATTERNS: RegExp[] = [
-  /\b(?:\d{1,2}\s+(?:January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)(?:\s+\d{4})?)\b/gi,
+  /\b(?:\d{1,2}(?:st|nd|rd|th)?\s+(?:January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)(?:\s+\d{4})?)\b/gi,
   /\b(?:(?:January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\s+\d{1,2}(?:st|nd|rd|th)?(?:,?\s+\d{4})?)\b/gi,
   /\b\d{4}-\d{2}-\d{2}\b/g,
   /\b\d{1,2}\/\d{1,2}\/\d{2,4}\b/g,
-  /\bby\s+(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|next\s+(?:Monday|Tuesday|Wednesday|Thursday|Friday|week|month)|the\s+end\s+of\s+(?:the\s+)?(?:week|month)|end\s+of\s+(?:the\s+)?(?:week|month)|EOD|EOW|Q[1-4])\b/gi,
+  /\b(?:by|before)\s+(?:January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec|Diwali|Christmas|New Year|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|next\s+(?:Monday|Tuesday|Wednesday|Thursday|Friday|week|month)|the\s+end\s+of\s+(?:the\s+)?(?:week|month)|end\s+of\s+(?:the\s+)?(?:week|month)|EOD|EOW|Q[1-4])\b/gi,
   /\b(?:in|within)\s+(?:\d+|one|two|three|four|five|six)\s+(?:days?|weeks?|months?)\b/gi,
   /\b(?:end of month|end of the month|end of week|end of the week)\b/gi,
 ];
@@ -204,7 +251,7 @@ export function extractDeliverables(
       if (seenRanges.has(key)) continue;
       seenRanges.add(key);
 
-      const modality = classifyClauseModality(original, start);
+      const modality = classifyClauseModality(original, start, end);
       if (modality === 'negated') continue;
 
       if (modality === 'tentative') {
@@ -256,6 +303,26 @@ export function extractCounts(original: string, nextId: () => string): Candidate
       if (seenRanges.has(key)) continue;
       seenRanges.add(key);
 
+      const modality = classifyClauseModality(original, start, end);
+      if (modality === 'negated') continue;
+      if (modality === 'tentative') {
+        results.push({
+          item: {
+            id: nextId(),
+            category: 'constraint',
+            status: 'unclear',
+            title: `Tentative ${labelPrefix.toLowerCase()}: ${text}`,
+            detail: text,
+            reason: 'Mentioned tentatively or as a question; confirm whether this count is required.',
+            priority: decisionKey === 'pages' ? 1 : 2,
+            evidence: { doc: 'request', start, end, text },
+            source: 'rules',
+          },
+          questionText: `Is "${text}" a firm requirement?`,
+        });
+        continue;
+      }
+
       results.push({
         item: {
           id: nextId(),
@@ -289,7 +356,7 @@ export function extractFeatures(
       const text = match[0];
       const end = start + text.length;
 
-      const modality = classifyClauseModality(original, start);
+      const modality = classifyClauseModality(original, start, end);
       if (modality === 'negated') continue;
 
       if (modality === 'tentative') {
@@ -327,6 +394,17 @@ export function extractFeatures(
   return results;
 }
 
+function isPurelyVagueConstraint(text: string): boolean {
+  let stripped = text
+    .replace(/\b(?:must|should|only|need|want|include|use|for|be|stay|remain|look|feel|work|and|or|very|really|super|quite)\b/gi, ' ')
+    .trim();
+  for (const entry of VAGUE_LEXICON) {
+    entry.pattern.lastIndex = 0;
+    stripped = stripped.replace(entry.pattern, ' ');
+  }
+  return stripped.replace(/[\s,.;:!?-]+/g, '').length === 0;
+}
+
 export function extractConstraints(
   original: string,
   nextId: () => string
@@ -343,7 +421,29 @@ export function extractConstraints(
       const end = start + text.length;
       const overlaps = seenRanges.some((r) => start < r.end && end > r.start);
       if (overlaps || text.length === 0) continue;
+      if (!decisionKey && isPurelyVagueConstraint(text)) continue;
+
+      const modality = classifyClauseModality(original, start, end);
+      if (modality === 'negated') continue;
       seenRanges.push({ start, end });
+
+      if (modality === 'tentative') {
+        results.push({
+          item: {
+            id: nextId(),
+            category: 'constraint',
+            status: 'unclear',
+            title: `Tentative ${titlePrefix}: ${text}`,
+            detail: text,
+            reason: 'Constraint or budget is framed tentatively; confirm before quoting.',
+            priority: decisionKey === 'budget' ? 1 : 2,
+            evidence: { doc: 'request', start, end, text: original.slice(start, end) },
+            source: 'rules',
+          },
+          questionText: `Please confirm whether "${text}" is a firm requirement.`,
+        });
+        continue;
+      }
 
       results.push({
         item: {
@@ -377,7 +477,7 @@ export function extractDates(original: string, nextId: () => string): CandidateM
       if (overlaps) continue;
       seenRanges.push({ start, end });
 
-      const modality = classifyClauseModality(original, start);
+      const modality = classifyClauseModality(original, start, end);
       if (modality === 'negated') continue;
 
       if (modality === 'tentative') {
@@ -431,7 +531,28 @@ export function extractResponsibilities(
       const end = start + text.length;
       const overlaps = seenRanges.some((r) => start < r.end && end > r.start);
       if (overlaps || text.length === 0) continue;
+
+      const modality = classifyClauseModality(original, start, end);
+      if (modality === 'negated') continue;
       seenRanges.push({ start, end });
+
+      if (modality === 'tentative') {
+        results.push({
+          item: {
+            id: nextId(),
+            category: 'responsibility',
+            status: 'unclear',
+            title: 'Tentative responsibility',
+            detail: text,
+            reason: 'Responsibility is framed tentatively; confirm who owns this.',
+            priority: 2,
+            evidence: { doc: 'request', start, end, text: original.slice(start, end) },
+            source: 'rules',
+          },
+          questionText: `Please confirm responsibility for "${text}".`,
+        });
+        continue;
+      }
 
       results.push({
         item: {

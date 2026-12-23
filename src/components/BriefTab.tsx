@@ -23,7 +23,7 @@ export function BriefTab({ brief, onChangeBrief, onAnnounce }: BriefTabProps) {
     onChangeBrief({
       ...brief,
       sections: brief.sections.map((s) =>
-        s.id === sectionId ? { ...s, content: newContent } : s
+        s.id === sectionId ? { ...s, content: newContent, editedByUser: true } : s
       ),
     });
   };
@@ -31,7 +31,12 @@ export function BriefTab({ brief, onChangeBrief, onAnnounce }: BriefTabProps) {
   const handleResetSection = (sectionId: string) => {
     const baseline = initialSectionsRef.current[sectionId];
     if (baseline === undefined) return;
-    handleSectionChange(sectionId, baseline);
+    onChangeBrief({
+      ...brief,
+      sections: brief.sections.map((s) =>
+        s.id === sectionId ? { ...s, content: baseline, editedByUser: false } : s
+      ),
+    });
     onAnnounce('Section restored to generated draft.');
   };
 
@@ -39,7 +44,7 @@ export function BriefTab({ brief, onChangeBrief, onAnnounce }: BriefTabProps) {
     onChangeBrief({
       ...brief,
       checklist: brief.checklist.map((c) =>
-        c.id === entryId ? { ...c, checked: !c.checked } : c
+        c.id === entryId ? { ...c, checked: !c.checked, editedByUser: true } : c
       ),
     });
   };
@@ -48,7 +53,7 @@ export function BriefTab({ brief, onChangeBrief, onAnnounce }: BriefTabProps) {
     onChangeBrief({
       ...brief,
       checklist: brief.checklist.map((c) =>
-        c.id === entryId ? { ...c, label: newLabel } : c
+        c.id === entryId ? { ...c, label: newLabel, editedByUser: true } : c
       ),
     });
   };
@@ -84,9 +89,13 @@ export function BriefTab({ brief, onChangeBrief, onAnnounce }: BriefTabProps) {
 
       <div className="brief-sections">
         {brief.sections.map((section) => {
+          if (!section.editedByUser) {
+            initialSectionsRef.current[section.id] = section.content;
+          }
           const isEdited =
-            initialSectionsRef.current[section.id] !== undefined &&
-            initialSectionsRef.current[section.id] !== section.content;
+            Boolean(section.editedByUser) ||
+            (initialSectionsRef.current[section.id] !== undefined &&
+              initialSectionsRef.current[section.id] !== section.content);
           return (
             <div key={section.id} className="brief-section-card">
               <div className="brief-section-top">

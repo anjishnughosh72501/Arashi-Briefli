@@ -23,7 +23,11 @@ import type {
 } from '../demo/types';
 import { fetchAiAssist, mergeAiItems } from '../engine/ai';
 import { analyzeRequest } from '../engine/analyze';
-import { generateBrief, type GeneratedBrief } from '../engine/brief';
+import {
+  generateBrief,
+  mergeBriefPreservingEdits,
+  type GeneratedBrief,
+} from '../engine/brief';
 import { extractPointers, type SavedPointer } from '../engine/pointers';
 import {
   applyAcceptedProposal,
@@ -92,7 +96,10 @@ export function useDemoWorkspace() {
   const handleAnalyze = async (textToAnalyze = project.originalRequest) => {
     if (!textToAnalyze.trim() || textToAnalyze.length > 8000) return;
     const baseResult = analyzeRequest(textToAnalyze);
-    const nextBrief = generateBrief(baseResult);
+    const nextBrief = mergeBriefPreservingEdits(
+      generateBrief(baseResult),
+      project.brief
+    );
     const withActivity = addActivityEntry(
       project,
       'freelancer',
@@ -130,8 +137,6 @@ export function useDemoWorkspace() {
       setIsLoading(false);
       if (aiRes.notice) setAiNotice(aiRes.notice);
       if (aiRes.items.length > 0) {
-        const merged = mergeAiItems(baseResult, aiRes.items);
-        const mergedBrief = generateBrief(merged);
         const aiPointers: SavedPointer[] = aiRes.items
           .filter((item) => item.evidence)
           .map((item) => ({
@@ -145,12 +150,21 @@ export function useDemoWorkspace() {
             origin: 'ai',
             createdAt: new Date().toISOString(),
           }));
-        const updatedAi = updateProject(updated, {
-          analysis: merged,
-          brief: mergedBrief,
-          savedPointers: mergePointers(updated.savedPointers, aiPointers),
+        setDemoState((prev) => {
+          const currentAnalysis = prev.project.analysis ?? baseResult;
+          const merged = mergeAiItems(currentAnalysis, aiRes.items);
+          const mergedBrief = mergeBriefPreservingEdits(
+            generateBrief(merged),
+            prev.project.brief
+          );
+          const updatedAi = updateProject(prev.project, {
+            analysis: merged,
+            brief: mergedBrief,
+            questions: merged.questions,
+            savedPointers: mergePointers(prev.project.savedPointers, aiPointers),
+          });
+          return { ...prev, project: updatedAi };
         });
-        setDemoState((prev) => ({ ...prev, project: updatedAi }));
       }
     }
   };
@@ -264,7 +278,10 @@ export function useDemoWorkspace() {
     if (!project.analysis) return;
     const applied = applyAcceptedProposal(project.analysis, proposal, replyText);
     if (!applied) return;
-    const nextBrief = generateBrief(applied.analysis);
+    const nextBrief = mergeBriefPreservingEdits(
+      generateBrief(applied.analysis),
+      project.brief
+    );
     const withActivity = addActivityEntry(
       project,
       'freelancer',

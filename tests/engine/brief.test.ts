@@ -4,6 +4,7 @@ import {
   BRIEF_FOOTER,
   BRIEF_HEADER,
   generateBrief,
+  mergeBriefPreservingEdits,
   renderBriefMarkdown,
   renderBriefPlainText,
   TBC,
@@ -45,5 +46,31 @@ describe('brief and checklist generation', () => {
     expect(md).toContain(BRIEF_FOOTER);
     expect(txt).toContain(BRIEF_HEADER);
     expect(txt).toContain(BRIEF_FOOTER);
+  });
+
+  it('preserves user-edited sections and checklist items across re-analysis', () => {
+    const first = generateBrief(analyzeRequest('Build a website.'));
+    const edited = {
+      ...first,
+      sections: first.sections.map((s) =>
+        s.id === 'overview'
+          ? { ...s, content: 'Custom overview written by user.', editedByUser: true }
+          : s
+      ),
+      checklist: first.checklist.map((c, idx) =>
+        idx === 0 ? { ...c, checked: true, label: 'Custom item', editedByUser: true } : c
+      ),
+    };
+
+    const regenerated = generateBrief(analyzeRequest('Build a website with login.'));
+    const merged = mergeBriefPreservingEdits(regenerated, edited);
+
+    expect(merged.sections.find((s) => s.id === 'overview')?.content).toBe(
+      'Custom overview written by user.'
+    );
+    expect(merged.sections.find((s) => s.id === 'overview')?.editedByUser).toBe(true);
+    expect(merged.checklist[0]?.label).toBe('Custom item');
+    expect(merged.checklist[0]?.checked).toBe(true);
+    expect(merged.checklist.some((c) => c.label.includes('login'))).toBe(true);
   });
 });
