@@ -1,13 +1,36 @@
-export type Status = 'confirmed' | 'unclear' | 'missing';
+export type Status = 'confirmed' | 'unclear' | 'missing' | 'conflict' | 'excluded';
+
+export type Polarity =
+  | 'asserted'
+  | 'negated'
+  | 'tentative'
+  | 'question'
+  | 'background';
 
 export type Category =
   | 'deliverable'
   | 'feature'
   | 'constraint'
   | 'date'
+  | 'budget'
   | 'responsibility'
+  | 'platform'
+  | 'dependency'
+  | 'acceptance_criteria'
   | 'vague_term'
-  | 'decision';
+  | 'decision'
+  | 'conflict';
+
+export type ProjectDomain =
+  | 'website'
+  | 'ecommerce'
+  | 'mobile_app'
+  | 'branding'
+  | 'marketing'
+  | 'backend_api'
+  | 'desktop_app'
+  | 'mixed'
+  | 'general';
 
 export type DecisionKey =
   | 'pages'
@@ -37,6 +60,7 @@ export interface Item {
   title: string;
   detail: string;
   evidence: Evidence | null;
+  polarity?: Polarity;
   reason?: string;
   decisionKey?: DecisionKey;
   priority?: 1 | 2 | 3;
@@ -56,4 +80,6 @@ export interface Analysis {
   items: Item[];
   questions: Question[];
   createdAt: string;
+  engineVersion?: string;
+  domain?: ProjectDomain;
 }

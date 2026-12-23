@@ -18,11 +18,13 @@ const PRIORITY_WEIGHTS: Record<1 | 2 | 3, number> = {
 };
 
 export function calculateReadiness(analysis: Analysis): ReadinessResult {
-  const missingKeys = new Set<DecisionKey>(
+  const unsettledKeys = new Set<DecisionKey>(
     analysis.items
-      .filter((i) => i.status === 'missing' && i.decisionKey)
+      .filter((i) => (i.status === 'missing' || i.status === 'conflict') && i.decisionKey)
       .map((i) => i.decisionKey!)
   );
+  const hasConflicts = analysis.items.some((i) => i.status === 'conflict');
+  const hasUnclear = analysis.items.some((i) => i.status === 'unclear');
 
   let totalWeight = 0;
   let settledWeight = 0;
@@ -32,7 +34,7 @@ export function calculateReadiness(analysis: Analysis): ReadinessResult {
   for (const def of DECISION_CHECKLIST) {
     const weight = PRIORITY_WEIGHTS[def.priority];
     totalWeight += weight;
-    const isSettled = !missingKeys.has(def.key);
+    const isSettled = !unsettledKeys.has(def.key);
     if (isSettled) {
       settledWeight += weight;
     }
@@ -45,7 +47,7 @@ export function calculateReadiness(analysis: Analysis): ReadinessResult {
   }
 
   const score = totalWeight > 0 ? Math.round((settledWeight / totalWeight) * 100) : 0;
-  const readyToQuote = p1Total > 0 && p1Settled === p1Total;
+  const readyToQuote = p1Total > 0 && p1Settled === p1Total && !hasConflicts && !hasUnclear;
 
   return {
     score,

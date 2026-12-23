@@ -9,7 +9,7 @@ import { StatusBadge } from './StatusBadge';
 import { Tabs, type TabItem } from './ui/Tabs';
 
 type TabId = 'review' | 'brief' | 'questions';
-type ReviewFilter = 'all' | 'p1' | 'confirmed' | 'unclear' | 'missing';
+type ReviewFilter = 'all' | 'p1' | 'confirmed' | 'unclear' | 'missing' | 'excluded';
 
 interface AnalysisPaneProps {
   analysis: Analysis | null;
@@ -31,6 +31,7 @@ const STATUS_GROUPS: Array<{ status: Status; heading: string }> = [
   { status: 'confirmed', heading: 'Confirmed' },
   { status: 'unclear', heading: 'Unclear' },
   { status: 'missing', heading: 'Missing' },
+  { status: 'excluded', heading: 'Excluded' },
 ];
 
 export function AnalysisPane({
@@ -117,7 +118,12 @@ export function AnalysisPane({
     const q = searchQuery.trim().toLowerCase();
 
     const visibleGroups = STATUS_GROUPS.filter(({ status }) => {
-      if (reviewFilter === 'confirmed' || reviewFilter === 'unclear' || reviewFilter === 'missing') {
+      if (
+        reviewFilter === 'confirmed' ||
+        reviewFilter === 'unclear' ||
+        reviewFilter === 'missing' ||
+        reviewFilter === 'excluded'
+      ) {
         return status === reviewFilter;
       }
       return true;

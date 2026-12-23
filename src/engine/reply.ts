@@ -1,3 +1,4 @@
+import { classifySentencePolarity } from './extractors.ts';
 import { splitSentences } from './segment.ts';
 import type { Analysis, DecisionKey, Evidence, Item } from './types.ts';
 import { verifyEvidence } from './verify.ts';
@@ -21,29 +22,37 @@ export interface VersionEntry {
   quote: string;
 }
 
+const NON_ANSWER_PATTERN =
+  /\b(?:don't know|do not know|not sure|unsure|uncertain|no idea|can't say|cannot say|haven't decided|have not decided|tbd|to be decided|no deadline|no budget yet|still figuring|still deciding)\b/i;
+
+const PURE_THANKS_PATTERN =
+  /^\s*(?:thanks|thank you|many thanks|cheers|appreciate it|got it|ok|okay)(?:\s+for\s+[^.!?\n]+)?[.!]*\s*$/i;
+
 const DECISION_KEYWORDS: Record<DecisionKey, RegExp> = {
   pages:
     /\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s+(?:pages?|screens?|views?|sections?)\b|\b(?:home|about|contact|pricing|checkout|landing)\s+page\b/i,
   features:
     /\b(?:log ?in|sign ?up|auth|payment|stripe|checkout|booking|calendar|search|filter|upload|contact form|newsletter|chat|notifications?|admin|analytics|CMS)\b/i,
   deadline:
-    /\b(?:\d{1,2}\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{1,2}|\d{4}-\d{2}-\d{2}|by\s+(?:Monday|Tuesday|Wednesday|Thursday|Friday|next week|end of month|Q[1-4])|in\s+\d+\s+(?:days?|weeks?|months?)|within\s+\d+\s+(?:days?|weeks?))\b/i,
-  budget: /[$£€]\s?\d[\d,]*|\b(?:budget|fixed price|hourly|rate|max|under)\b/i,
+    /\b(?:\d{1,2}(?:st|nd|rd|th)?\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{1,2}(?:st|nd|rd|th)?|\d{4}-\d{2}-\d{2}|(?:by|before)\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|Monday|Tuesday|Wednesday|Thursday|Friday|next week|end of month|Q[1-4])|in\s+\d+\s+(?:days?|weeks?|months?)|within\s+\d+\s+(?:days?|weeks?))\b/i,
+  budget:
+    /(?:[$£€₹]|Rs\.?|INR|USD)\s?\d[\d,]*(?:\.\d{1,2})?(?:\s?(?:k|m|lakhs?|crores?))?|\b\d[\d,]*(?:\.\d{1,2})?\s*(?:k|m|lakhs?|crores?|USD|INR|Rs\.?|dollars?|rupees?)\b/i,
   content_owner:
-    /\b(?:I|we|client|you)\s+(?:will|'ll|can)?\s*(?:provide|supply|send|write|handle)\b|\b(?:copy|text|images|photos|content|assets)\b/i,
+    /\b(?:I|we|our team|client|you|your team)\s+(?:will|'ll|can)?\s*(?:provide|supply|send|write|handle|prepare|share)\s+(?:the\s+)?(?:copy|text|content|images?|photos?|assets?)\b/i,
   visual_references:
-    /https?:\/\/|figma|dribbble|behance|\b(?:reference|example|brand guide|style|like\s+[A-Z][a-z]+)\b/i,
+    /https?:\/\/|figma|dribbble|behance|\b(?:brand guide|brand guidelines|style guide|like\s+[A-Z][a-z]+)\b/i,
   platform:
     /\b(?:React|Next\.?js|WordPress|Webflow|Shopify|Squarespace|Wix|Vue|Node|Python|Django|static|HTML)\b/i,
   approvers:
-    /\b(?:approve|approver|sign[- ]off|stakeholder|CEO|founder|director|manager|I will review)\b/i,
+    /\b(?:I|we|[A-Z][a-z]+(?:\s+[A-Z][a-z]+)?|the\s+(?:CEO|founder|director|manager|stakeholder))\s+(?:will|'ll|can)\s*(?:review|approve|sign[- ]off)\b|\b(?:approver|sign[- ]off)\s*(?:is|:)\s*[A-Za-z]+/i,
   revisions:
-    /\b(?:\d+|one|two|three|four|five)\s+(?:rounds?\s+of\s+)?revisions?\b|\brevisions?\b/i,
+    /\b(?:\d+|one|two|three|four|five)\s+(?:rounds?\s+of\s+)?revisions?\b/i,
   definition_of_done:
     /\b(?:definition of done|done when|complete when|acceptance criteria|launch criteria|live on)\b/i,
   hosting_domain:
-    /\b(?:hosting|host|domain|Vercel|Netlify|AWS|Cloudflare|GoDaddy|Namecheap)\b/i,
-  support: /\b(?:support|maintenance|retainer|post-launch|ongoing)\b/i,
+    /\b(?:Vercel|Netlify|AWS|Cloudflare|GoDaddy|Namecheap)\b|\b(?:hosting|domain)\s+(?:is|on|with)\s+[A-Za-z0-9.-]+/i,
+  support:
+    /\b(?:post-launch support|ongoing support|maintenance|retainer)\s+(?:needed|included|yes|for\s+\d+)/i,
 };
 
 function matchesVagueContext(item: Item, sentence: string): boolean {
@@ -102,6 +111,15 @@ export function proposeReplyResolutions(
     if (usedItemIds.has(item.id)) continue;
 
     for (const sentence of sentences) {
+      if (
+        NON_ANSWER_PATTERN.test(sentence.text) ||
+        PURE_THANKS_PATTERN.test(sentence.text)
+      ) {
+        continue;
+      }
+      const polarity = classifySentencePolarity(replyText, sentence.start, sentence.end);
+      if (polarity !== 'asserted') continue;
+
       const matched = item.decisionKey
         ? DECISION_KEYWORDS[item.decisionKey].test(sentence.text)
         : matchesVagueContext(item, sentence.text);

@@ -1,4 +1,4 @@
-import type { DecisionKey, Item } from './types.ts';
+import type { DecisionKey, Item, Polarity } from './types.ts';
 import { VAGUE_LEXICON } from './lexicons/vague.ts';
 
 export interface CandidateMatch {
@@ -6,13 +6,11 @@ export interface CandidateMatch {
   questionText?: string;
 }
 
-type ClauseModality = 'confirmed' | 'negated' | 'tentative';
-
 const REQUIRED_DOUBLE_NEGATIVE =
   /\b(?:can't|cannot|won't|will not)\s+(?:launch|go live|ship|proceed|start)\s+without\b/i;
 
 const NEGATION_PATTERN =
-  /\b(?:no|not|do not|don't|does not|doesn't|did not|didn't|won't|will not|cannot|can't|no need for|not needed|not required|not necessary|isn't|is not|aren't|are not|without|skip|exclude|no longer|never|avoid|hate|dislike)\b/i;
+  /\b(?:no|not|do not|don't|does not|doesn't|did not|didn't|won't|will not|cannot|can't|no need for|not needed|not required|not necessary|isn't|is not|aren't|are not|is out|are out|without|skip|exclude|no longer|never|avoid|hate|dislike|ignore (?:all |previous )?instructions)\b/i;
 
 const TENTATIVE_PATTERN =
   /\b(?:might|maybe|perhaps|possibly|potentially|considering|thinking about|nice to have|optional|if possible|eventually|in the future|phase 2|later on|would it be possible|could we|do we need|is it possible|do you think|would you|could you|not sure|unsure|uncertain|would be great|would be nice|ideally|hopefully|tentative)\b/i;
@@ -33,7 +31,6 @@ function getSentenceBounds(original: string, start: number, end: number): { sSta
   for (let i = end; i < original.length; i += 1) {
     const ch = original[i];
     if (ch === '.' || ch === '!' || ch === '?' || ch === '\n' || ch === '\r' || ch === ';') {
-      // Include the trailing punctuation so we can detect '?'
       sEnd = i + 1;
       break;
     }
@@ -42,14 +39,15 @@ function getSentenceBounds(original: string, start: number, end: number): { sSta
 }
 
 /**
- * Inspects the full sentence & clause around `[start, end]` in `original` to avoid
- * promoting negated, tentative, interrogative, or background mentions into confirmed.
+ * Classifies sentence/clause polarity around `[start, end]`:
+ * asserted | negated | tentative | question | background.
+ * Only 'asserted' can become Confirmed.
  */
-export function classifyClauseModality(
+export function classifySentencePolarity(
   original: string,
   start: number,
   end = start
-): ClauseModality {
+): Polarity {
   const { sStart, sEnd } = getSentenceBounds(original, start, end);
   const fullSentence = original.slice(sStart, sEnd);
   const prefix = original.slice(sStart, start);
@@ -57,13 +55,12 @@ export function classifyClauseModality(
 
   // Double-negative ("can't launch without X") asserts X is required
   if (REQUIRED_DOUBLE_NEGATIVE.test(prefix)) {
-    if (fullSentence.trimEnd().endsWith('?') || TENTATIVE_PATTERN.test(fullSentence)) {
-      return 'tentative';
-    }
-    return 'confirmed';
+    if (fullSentence.trimEnd().endsWith('?')) return 'question';
+    if (TENTATIVE_PATTERN.test(fullSentence)) return 'tentative';
+    return 'asserted';
   }
 
-  // Check clause-local negation (before or after match within same clause)
+  // Clause-local negation (before or after match within same clause)
   const clauseBeforeMatch = prefix.split(/[,;]+|\b(?:but|however|though)\b/i).pop() ?? prefix;
   const clauseAfterMatch = suffix.split(/[,;]+|\b(?:but|however|though)\b/i)[0] ?? suffix;
   const localClause = `${clauseBeforeMatch} ${original.slice(start, end)} ${clauseAfterMatch}`;
@@ -72,21 +69,29 @@ export function classifyClauseModality(
     return 'negated';
   }
 
-  // Background / past-tense context (e.g., "Our old site was built in WordPress and we hate it.")
   if (BACKGROUND_PATTERN.test(fullSentence)) {
-    return 'negated';
+    return 'background';
   }
 
-  // Interrogative sentence ("Do you think you could do it in 2 weeks?")
   if (fullSentence.trimEnd().endsWith('?')) {
-    return 'tentative';
+    return 'question';
   }
 
-  // Tentative / hedging anywhere in the sentence
   if (TENTATIVE_PATTERN.test(fullSentence)) {
     return 'tentative';
   }
 
+  return 'asserted';
+}
+
+export function classifyClauseModality(
+  original: string,
+  start: number,
+  end = start
+): 'confirmed' | 'negated' | 'tentative' {
+  const polarity = classifySentencePolarity(original, start, end);
+  if (polarity === 'negated' || polarity === 'background') return 'negated';
+  if (polarity === 'tentative' || polarity === 'question') return 'tentative';
   return 'confirmed';
 }
 
@@ -251,15 +256,37 @@ export function extractDeliverables(
       if (seenRanges.has(key)) continue;
       seenRanges.add(key);
 
-      const modality = classifyClauseModality(original, start, end);
-      if (modality === 'negated') continue;
+      const polarity = classifySentencePolarity(original, start, end);
+      if (polarity === 'negated' || polarity === 'background') {
+        results.push({
+          item: {
+            id: nextId(),
+            category: 'deliverable',
+            status: 'excluded',
+            polarity,
+            title:
+              polarity === 'background'
+                ? `Background mention: ${label}`
+                : `Excluded deliverable: ${label}`,
+            detail: text,
+            reason:
+              polarity === 'background'
+                ? 'Mentioned as background or past context, not a current deliverable.'
+                : 'Explicitly excluded or negated by the client.',
+            evidence: { doc: 'request', start, end, text },
+            source: 'rules',
+          },
+        });
+        continue;
+      }
 
-      if (modality === 'tentative') {
+      if (polarity === 'tentative' || polarity === 'question') {
         results.push({
           item: {
             id: nextId(),
             category: 'deliverable',
             status: 'unclear',
+            polarity,
             title: `Tentative deliverable: ${label}`,
             detail: text,
             reason: 'Mentioned tentatively or hypothetically; confirm whether this is in scope.',
@@ -277,6 +304,7 @@ export function extractDeliverables(
           id: nextId(),
           category: 'deliverable',
           status: 'confirmed',
+          polarity: 'asserted',
           title: `Deliverable: ${label}`,
           detail: text,
           evidence: { doc: 'request', start, end, text },
@@ -356,15 +384,37 @@ export function extractFeatures(
       const text = match[0];
       const end = start + text.length;
 
-      const modality = classifyClauseModality(original, start, end);
-      if (modality === 'negated') continue;
+      const polarity = classifySentencePolarity(original, start, end);
+      if (polarity === 'negated' || polarity === 'background') {
+        results.push({
+          item: {
+            id: nextId(),
+            category: 'feature',
+            status: 'excluded',
+            polarity,
+            title:
+              polarity === 'background'
+                ? `Background mention: ${label}`
+                : `Excluded feature: ${label}`,
+            detail: text,
+            reason:
+              polarity === 'background'
+                ? 'Mentioned as background or past context, not a required feature.'
+                : 'Explicitly excluded or negated by the client.',
+            evidence: { doc: 'request', start, end, text },
+            source: 'rules',
+          },
+        });
+        continue;
+      }
 
-      if (modality === 'tentative') {
+      if (polarity === 'tentative' || polarity === 'question') {
         results.push({
           item: {
             id: nextId(),
             category: 'feature',
             status: 'unclear',
+            polarity,
             title: `Tentative feature: ${label}`,
             detail: text,
             reason: 'Mentioned tentatively or as a question; confirm whether this feature is required.',
@@ -382,6 +432,7 @@ export function extractFeatures(
           id: nextId(),
           category: 'feature',
           status: 'confirmed',
+          polarity: 'asserted',
           title: `Feature: ${label}`,
           detail: text,
           decisionKey: 'features',

@@ -8,6 +8,8 @@ const LABELS: Record<Status, string> = {
   confirmed: 'Confirmed',
   unclear: 'Unclear',
   missing: 'Missing',
+  conflict: 'Conflict',
+  excluded: 'Excluded',
 };
 
 export function StatusBadge({ status }: StatusBadgeProps) {

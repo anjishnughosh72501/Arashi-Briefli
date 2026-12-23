@@ -108,7 +108,9 @@ describe('extractors', () => {
     );
 
     const features = extractFeatures(text, makeNextId());
-    expect(features.some((f) => f.item.title.includes('authentication'))).toBe(false);
+    expect(
+      features.find((f) => f.item.title.includes('authentication'))?.item.status
+    ).toBe('excluded');
     expect(features.find((f) => f.item.title.includes('Payments'))?.item.status).toBe(
       'unclear'
     );
